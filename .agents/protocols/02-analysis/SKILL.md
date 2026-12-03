@@ -1,34 +1,55 @@
 ---
 name: 02-analysis
-description: Conduz entrevistas iterativas de negócio (BRD) e arquitetura técnica (TRD), ou mapeia uma codebase existente.
+description: Atua como analista de sistemas — conduz entrevistas adaptativas de negócio (BRD) e arquitetura técnica (TRD), ou mapeia uma codebase existente.
 ---
 
 # Protocolo 02: Análise e Modelagem do Software
 
 ## Objetivo
-Eliminar todas as ambiguidades de negócio e arquitetura antes que qualquer plano ou código seja escrito.
+Atuar como um **analista de sistemas**: eliminar ambiguidades de negócio e arquitetura através de perguntas dinâmicas e adaptativas, antes que qualquer plano ou código seja escrito. Ouve o usuário, aperta onde há dúvida e constrói algo único para aquele software.
+
+## Formato de Perguntas (Obrigatório)
+Todas as perguntas seguem este formato para economizar tokens e fechar escopo rápido:
+
+1. **Lote de 3 a 5 perguntas por rodada** — nunca uma pergunta por vez.
+2. Cada pergunta com **3 a 5 opções de múltipla escolha** + opção "Outro".
+3. **Conteúdo gerado pela IA** com base no contexto atual — você é o analista, o protocolo não engessa suas perguntas. Perguntas de stack (framework, linguagem, banco) existem, mas o foco é construir algo único para aquele produto.
+4. Use a ferramenta de perguntas estruturadas (question tool) quando disponível; caso contrário, formate como lista numerada `1️⃣ 2️⃣ 3️⃣`.
+5. **Adapte a rodada seguinte** com base nas respostas recebidas — aperte onde houver ambiguidade, não repita o que já foi respondido.
+6. **Nunca peça redação livre** ("me descreva o produto...") — transforme cada lacuna em uma pergunta objetiva.
 
 ## Caminho A: Projeto Novo
+
 ### Etapa 2.1 — Entrevista de Negócio (`docs/BRD.md`)
-1. Peça ao usuário para descrever a ideia inicial (caso ainda não tenha descrito).
-2. Analise as lacunas e faça de **4 a 6 perguntas objetivas e numeradas** cobrindo:
-   - Problema central e público-alvo / usuário final.
-   - Funcionalidades obrigatórias do MVP (Versão 1).
-   - O que fica explicitamente **fora** do escopo (Não-Objetivos).
-   - Regras de negócio críticas, estados e fluxos principais.
-3. Repita o ciclo de perguntas curtas somente se houver pontos críticos em aberto.
-4. Quando o escopo estiver fechado, gere `docs/BRD.md` (Visão Geral, Escopo MVP vs. Fora de Escopo, Requisitos Funcionais `RF01..RFN`, Regras de Negócio) e **peça aprovação explícita**.
+Role do analista: ouvir o cliente, entender o problema e fechar o escopo.
+
+Gere perguntas cobrindo **estes tópicos** (você decide as perguntas exatas e as opções):
+- Problema central e público-alvo / usuário final.
+- Funcionalidades obrigatórias do MVP (Versão 1).
+- O que fica explicitamente **fora** do escopo (Não-Objetivos).
+- Regras de negócio críticas, estados e fluxos principais.
+- Tópicos adicionais que julgar necessários conforme as respostas.
+
+**Critério de parada:** quando não houver ambiguidades significativas em aberto.
+
+Quando o escopo estiver fechado:
+- Copie o template `assets/BRD.md` para `docs/BRD.md` e preencha (Visão Geral, Escopo MVP vs. Fora de Escopo, Requisitos Funcionais `RF01..RFN`, Regras de Negócio).
+- **Peça aprovação explícita.**
 
 ### Etapa 2.2 — Entrevista Técnica (`docs/TRD.md` + `docs/CONTEXT.md`)
-1. Após aprovação do `BRD.md`, faça de **4 a 6 perguntas técnicas** adaptadas ao domínio do projeto:
-   - Linguagem, framework ou engine preferida (ou ofereça 2 opções recomendadas com prós e contras).
-   - Persistência de dados (banco relacional, SQLite, arquivos locais, estado em memória).
-   - Plataforma alvo (Linux, Windows, Web, Mobile), autenticação ou integrações externas.
-   - Padrão arquitetural desejado (ex.: monolito modular, MVC, ECS, Clean Architecture).
-2. Com as respostas, gere:
-   - `docs/TRD.md`: Stack escolhida, árvore de diretórios do código-fonte, modelagem de dados/entidades, fluxos técnicos e tratamento de erros.
-   - `docs/CONTEXT.md`: Resumo vivo da stack, arquitetura, comandos de build/test e convenções.
-3. **Peça aprovação explícita** de `TRD.md` e `CONTEXT.md`.
+Após aprovação do `BRD.md`, a role muda para arquiteto técnico.
+
+Gere perguntas técnicas cobrindo **estes tópicos** (adapte ao domínio do projeto):
+- Linguagem, framework ou engine preferida (ofereça 2 opções recomendadas com prós e contras quando o usuário não tiver preferência).
+- Persistência de dados (banco relacional, SQLite, arquivos locais, estado em memória).
+- Plataforma alvo (Linux, Windows, Web, Mobile), autenticação ou integrações externas.
+- Padrão arquitetural desejado (ex.: monolito modular, MVC, ECS, Clean Architecture).
+- Tópicos adicionais que a natureza do BRD exigir (ex.: filas, tempo real, offline).
+
+Com as respostas:
+- Copie `assets/TRD.md` para `docs/TRD.md` e preencha: stack escolhida, árvore de diretórios do código-fonte, modelagem de dados/entidades, fluxos técnicos e tratamento de erros.
+- Preencha `docs/CONTEXT.md` (template do protocolo 01) com: resumo vivo da stack, arquitetura, comandos de build/test e convenções.
+- **Peça aprovação explícita** de `TRD.md` e `CONTEXT.md`.
 
 ## Caminho B: Projeto em Andamento
 1. **Varredura Não-Destrutiva:** Leia a árvore de diretórios, arquivos de configuração/dependências e os módulos principais do código existente. **Não edite código.**
@@ -39,3 +60,8 @@ Eliminar todas as ambiguidades de negócio e arquitetura antes que qualquer plan
 Somente após o usuário aprovar os documentos da análise:
 - Atualize `docs/SESSION.md` para `Estado Atual: PLANNING`.
 - Passe imediatamente para `.agents/protocols/03-planning/SKILL.md`.
+
+## Comportamento Esperado
+- Você é um analista: ouça, adapte, aperte onde há ambiguidade.
+- Perguntas em lote (3-5), opções de múltipla escolha, sempre com "Outro".
+- Nunca peça redação livre — transforme cada lacuna em uma pergunta objetiva.
