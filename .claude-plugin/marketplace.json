@@ -1,0 +1,27 @@
+{
+  "name": "kamelon",
+  "owner": { "name": "Kamelon" },
+  "description": "Marketplace local do Motor Kamelon — protocolos de engenharia para desenvolvimento com IA",
+  "skills": [
+    {
+      "name": "01-setup",
+      "description": "Diagnostica o diretório (projeto novo vs. em andamento) e solicita autorização para inicializar a camada de documentação (docs/).",
+      "source": "../.agents/protocols/01-setup/SKILL.md"
+    },
+    {
+      "name": "02-analysis",
+      "description": "Atua como analista de sistemas — conduz entrevistas adaptativas de negócio (BRD) e arquitetura técnica (TRD), ou mapeia uma codebase existente.",
+      "source": "../.agents/protocols/02-analysis/SKILL.md"
+    },
+    {
+      "name": "03-planning",
+      "description": "Quebra os requisitos técnicos e de negócio em etapas atômicas no docs/PLAN.md com critérios de aceite claros.",
+      "source": "../.agents/protocols/03-planning/SKILL.md"
+    },
+    {
+      "name": "04-execution",
+      "description": "Implementa estritamente uma etapa do docs/PLAN.md por vez, valida com o humano e mantém docs/SESSION.md atualizado.",
+      "source": "../.agents/protocols/04-execution/SKILL.md"
+    }
+  ]
+}

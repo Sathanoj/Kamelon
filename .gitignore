@@ -3,9 +3,12 @@
 Thumbs.db
 
 # Editores e ferramentas locais
-.vscode/
 .idea/
 *.swp
+
+# VS Code — integração de IA versionada de propósito; o resto é local
+.vscode/*
+!.vscode/settings.json
 
 # Logs
 *.log

@@ -1,0 +1,9 @@
+{
+  "chat.useAgentsMdFile": true,
+  "chat.useNestedAgentsMdFiles": false,
+  "chat.agentSkillsLocations": {
+    ".agents/protocols": true,
+    ".agents/skills": true
+  },
+  "files.eol": "auto"
+}

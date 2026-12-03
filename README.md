@@ -39,4 +39,14 @@ Copie `AGENTS.md` e `.agents/` para a raiz do seu projeto e inicie uma sessão:
 
 > "Inicie o Kamelon"
 
+## Integrações com ferramentas de IA
+
+O Kamelon já vem apontado para as três principais ferramentas:
+
+- **OpenCode** — `.opencode/opencode.json` adiciona `.agents/protocols/` como fonte de skills.
+- **Claude Code** — `.claude-plugin/marketplace.json` registra os 4 protocolos como skills locais.
+- **GitHub Copilot (VS Code)** — `.vscode/settings.json` habilita o `AGENTS.md` e a pasta de protocolos.
+
+> **Nota:** como os protocolos vivem em `.agents/protocols/` (e não em `.agents/skills/`, o padrão), as integrações apontam cada ferramenta para a pasta correta. O OpenCode e o Copilot também continuam descobrindo `.agents/skills/` para habilidades de terceiros.
+
 > **Roadmap:** instalação via linha de comando (`kamelon init`) em qualquer projeto.
