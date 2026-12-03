@@ -12,7 +12,7 @@ Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado)
 1. **Leitura de Base:** Leia `docs/CONTEXT.md`, `docs/BRD.md` e `docs/TRD.md`.
 2. **Análise de Impacto (Obrigatória se for Projeto em Andamento):**
    - Liste no topo do plano quais arquivos existentes serão tocados e quais módulos dependentes correm risco de regressão.
-3. **Criação de `docs/PLAN.md`:** Divida o trabalho em **Etapas Pequenas e Sequenciais** (ex.: Etapa 1: Estrutura base e dependências; Etapa 2: Modelos e persistência; Etapa 3: Regras de negócio...).
+3. **Criação de `docs/PLAN.md`:** Copie o template `assets/PLAN.md` e divida o trabalho em **Etapas Pequenas e Sequenciais** (ex.: Etapa 1: Estrutura base e dependências; Etapa 2: Modelos e persistência; Etapa 3: Regras de negócio...).
    - Cada etapa deve conter obrigatoriamente:
      - **Status:** `[ ] Pendente`
      - **Objetivo:** O que será entregue nesta fatia.

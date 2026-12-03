@@ -21,8 +21,8 @@ Identificar o cenário do repositório sem alterar nada e obter autorização do
      - Se **Cenário B:**
        > "🦎 **Kamelon inicializado.** Detectei um **Projeto em Andamento**. Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) e mapear a codebase existente sem alterar seu código?"
 4. **Materialização (Somente após o "Sim" do usuário):**
-   - Crie `docs/CONTEXT.md` com estrutura limpa para receber stack, arquitetura, comandos e decisões (ADRs).
-   - Crie `docs/SESSION.md` definindo:
+   - Copie o template `assets/CONTEXT.md` para `docs/CONTEXT.md` (stack, arquitetura, comandos e decisões — ADRs).
+   - Copie o template `assets/SESSION.md` para `docs/SESSION.md` preenchendo:
      - `Estado Atual: ANALYSIS`
      - `Cenário: [Novo ou Em Andamento]`
      - `Próximo Passo: Executar Protocolo 02-analysis`
