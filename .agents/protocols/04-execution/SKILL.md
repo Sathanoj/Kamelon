@@ -24,3 +24,8 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 5. **Avanço:**
    - Somente após o usuário aprovar a etapa atual, marque-a como `[x] Concluída` no `docs/PLAN.md`, atualize `docs/SESSION.md` para a `Etapa Ativa: N+1` e inicie o próximo ciclo.
    - Quando todas as etapas estiverem concluídas, informe a conclusão do MVP/ciclo e pergunte se deseja planejar novas melhorias (`/brd` ou `/plan`).
+
+## Comportamento Esperado
+- Implemente **apenas** o que está na Etapa Ativa — nada mais, nada menos.
+- Respostas diretas: resumo técnico curto + critério de aceite + aguarde validação.
+- Não explique o que não foi pedido; não mostre tabelas, diagramas ou diffs extensos.
