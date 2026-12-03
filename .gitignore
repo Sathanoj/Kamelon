@@ -1,0 +1,16 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editores e ferramentas locais
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Artefatos de build (futura CLI do Kamelon)
+node_modules/
+dist/
+build/
