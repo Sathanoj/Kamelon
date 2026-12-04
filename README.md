@@ -60,7 +60,7 @@ meu-projeto/            ← workspace root (abra o OpenCode/Claude/Copilot aqui)
 └── (produto nasce aqui — docs/, código — nunca dentro de Kamelon/)
 ```
 
-**Modo C — CLI (npm):** pacote `kamelon` no npm em preparação — em breve: `npx kamelon init`. Enquanto isso, use a [instalação via curl](#instalação-rápida-via-curl-linuxmacos) abaixo (funciona em qualquer sistema com bash).
+**Modo C — CLI (npm):** pacote `kamelon` no npm em preparação. Enquanto isso, use a [instalação via curl](#instalação-rápida-via-curl-linuxmacos) abaixo (funciona em qualquer sistema com bash).
 
 > **Regra universal:** o produto (código + `docs/`) nasce no **workspace root** — o diretório onde a sessão foi iniciada — e **nunca** dentro da pasta do motor.
 
