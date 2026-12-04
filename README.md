@@ -37,7 +37,7 @@ O Kamelon é um ecossistema completo para transformar qualquer repositório em u
 - **Habilidades** — `skills/`: capacidades pontuais plugáveis (PDF, xlsx, refatoração...), invocadas sob demanda.
 - **Integrações** — OpenCode, Claude Code e GitHub Copilot já apontados para o motor.
 - **Contratos de Qualidade** — dupla aprovação (prova + validação humana), anti-placeholder, anti-hedging, resultado visível em toda etapa.
-- **Instalação** — 3 formas: embutido, subpasta ou CLI (roadmap).
+- **Instalação** — embutido, subpasta, via curl ou CLI npm (em preparação).
 
 ## Ciclo
 
@@ -60,9 +60,30 @@ meu-projeto/            ← workspace root (abra o OpenCode/Claude/Copilot aqui)
 └── (produto nasce aqui — docs/, código — nunca dentro de Kamelon/)
 ```
 
-**Modo C — CLI:** `npx kamelon init` — instala o motor na pasta atual (funciona no Windows, sem instalar nada global). Sem Node? Baixe o `install.sh` do repositório e rode `bash install.sh` (Linux/macOS).
+**Modo C — CLI (npm):** pacote `kamelon` no npm em preparação — em breve: `npx kamelon init`. Enquanto isso, use a [instalação via curl](#instalação-rápida-via-curl-linuxmacos) abaixo (funciona em qualquer sistema com bash).
 
 > **Regra universal:** o produto (código + `docs/`) nasce no **workspace root** — o diretório onde a sessão foi iniciada — e **nunca** dentro da pasta do motor.
+
+## Instalação rápida via curl (Linux/macOS)
+
+Sem precisar baixar o repositório, instale o motor com um comando:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.sh -o kamelon-install.sh
+bash kamelon-install.sh              # instala na pasta atual
+bash kamelon-install.sh meu-app      # instala em meu-app
+bash kamelon-install.sh . --force    # sobrescreve conflitos (cuidado)
+```
+
+Ou direto, sem arquivo intermediário:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.sh)
+```
+
+O script é **não-destrutivo**: não sobrescreve nada que já existir (use `--force` se quiser). Depois de instalado, abra o OpenCode / Claude Code / Copilot na pasta e diga:
+
+> "Inicie o Kamelon"
 
 ## Integrações com ferramentas de IA
 
