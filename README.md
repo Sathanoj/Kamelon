@@ -85,6 +85,22 @@ O script é **não-destrutivo**: não sobrescreve nada que já existir (use `--f
 
 > "Inicie o Kamelon"
 
+## Instalação no Windows (PowerShell)
+
+Sem npm e sem bash — abra o **PowerShell** (Win+X → "Windows PowerShell") na pasta do projeto e cole:
+
+```powershell
+irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
+```
+
+O script é **não-destrutivo** (use `--force` para sobrescrever conflitos). Também funciona salvando o arquivo e rodando `powershell -ExecutionPolicy Bypass -File install.ps1`.
+
+## Plano B: baixar o motor manualmente (qualquer sistema)
+
+1. Baixe <https://github.com/Sathanoj/Kamelon/archive/refs/heads/main.zip>.
+2. Extraia e copie para a **raiz do seu projeto**: `AGENTS.md`, `.agents/`, `.claude-plugin/`, `.opencode/` e `.vscode/`.
+3. Abra o OpenCode / Claude Code / Copilot na pasta e diga: **"Inicie o Kamelon"**.
+
 ## Integrações com ferramentas de IA
 
 O Kamelon já vem apontado para as três principais ferramentas:
