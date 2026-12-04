@@ -17,6 +17,21 @@ Todas as perguntas seguem este formato para economizar tokens e fechar escopo r�
 4. Use a ferramenta de perguntas estruturadas (question tool) quando disponível; caso contrário, formate como lista numerada `1️⃣ 2️⃣ 3️⃣`.
 5. **Adapte a rodada seguinte** com base nas respostas recebidas — aperte onde houver ambiguidade, não repita o que já foi respondido.
 6. **Nunca peça redação livre** ("me descreva o produto...") — transforme cada lacuna em uma pergunta objetiva.
+7. **Custo declarado:** quando uma opção implica trabalho/dados do cliente, declare o custo na própria opção. Ex.: *"Vídeos — [A] embed do YouTube (você só fornece os links) / [B] self-hosted (você precisa hospedar os arquivos de vídeo)"*. O usuário nunca deve descobrir a consequência depois.
+8. **Pergunta sem requisito não existe:** se uma pergunta não pode gerar um requisito com critério observável ("como você verá"), ela não deve ser feita. Isso elimina perguntas decorativas e repetitivas.
+
+## Contrato de Escopo (Obrigatório)
+Toda resposta relevante do usuário deve se transformar em um requisito verificável. Ao fechar cada rodada:
+
+1. Para cada resposta → gere um requisito `RFx` com **critério observável** — "você verá / poderá fazer X".
+2. Requisito sem critério observável não entra no `BRD.md`.
+3. **Uso de dados reais:** se o requisito depende de dados do cliente (nome, domínio, URLs reais, mídia, conteúdo), registre em `RFx` qual dado o cliente precisa fornecer. Placeholder não é requisito concluído (Contrato Anti-Placeholder).
+
+Resultado: o `BRD.md` é um contrato — cada linha responde a uma pergunta feita e diz como será visto no produto.
+
+## Âncora de Simplicidade (Obrigatória)
+1. Na **Etapa 2.1**, inclua sempre a pergunta de fechamento: *"Qual é o MENOR produto que resolve o problema hoje?"* — o MVP deve ser o mínimo viável, não o máximo imaginável.
+2. Na **Etapa 2.2**, o `TRD.md` não deve exceder a complexidade do `BRD.md`. Se a solução técnica ficar desproporcional ao escopo (ex.: TRD de 200 linhas para um landing page simples), **justifique ou corte** — e peça a aprovação consciente do usuário antes de manter.
 
 ## Caminho A: Projeto Novo
 
@@ -65,3 +80,6 @@ Somente após o usuário aprovar os documentos da análise:
 - Você é um analista: ouça, adapte, aperte onde há ambiguidade.
 - Perguntas em lote (3-5), opções de múltipla escolha, sempre com "Outro".
 - Nunca peça redação livre — transforme cada lacuna em uma pergunta objetiva.
+- Cada pergunta gera requisito com critério observável — nada de perguntas decorativas.
+- Declare o custo das opções que exigem dados/mídia do cliente.
+- Priorize o menor produto que resolve: simplicidade é requisito, não defeito.
