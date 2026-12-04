@@ -60,7 +60,7 @@ meu-projeto/            ← workspace root (abra o OpenCode/Claude/Copilot aqui)
 └── (produto nasce aqui — docs/, código — nunca dentro de Kamelon/)
 ```
 
-**Modo C — CLI (roadmap):** `kamelon init` / `npm install` — instala o motor na raiz do projeto (Modo A) e detecta projetos existentes.
+**Modo C — CLI:** `npx kamelon init` — instala o motor na pasta atual (funciona no Windows, sem instalar nada global). Sem Node? Baixe o `install.sh` do repositório e rode `bash install.sh` (Linux/macOS).
 
 > **Regra universal:** o produto (código + `docs/`) nasce no **workspace root** — o diretório onde a sessão foi iniciada — e **nunca** dentro da pasta do motor.
 
