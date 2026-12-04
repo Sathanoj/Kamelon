@@ -2,6 +2,9 @@
 
 O Kamelon é um **Meta-Scaffold**: um protocolo de engenharia que se camufla em qualquer repositório e guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de um software — do escopo ao código — com disciplina de processo e economia de tokens.
 
+> **Status:** pré-pré-alpha (`v0.0.1-alpha`) — núcleo conceitualmente completo, ainda não validado em uso real de produção.
+> **Licença:** ainda **não definida** — publicado sem licença (todos os direitos reservados até decisão).
+
 ## Conceito
 
 - **Não é um catálogo de skills.** É um **processo**.
