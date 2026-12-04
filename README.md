@@ -26,18 +26,40 @@ AGENTS.md                 # Motor central: regras, preamble do agente, máquina 
 └── skills/               # Habilidades reais (PDF, xlsx, etc.) — invocadas sob demanda
 ```
 
+## Ecossistema
+
+O Kamelon é um ecossistema completo para transformar qualquer repositório em um ambiente de desenvolvimento guiado por IA:
+
+- **Núcleo** — `AGENTS.md` (governança + contratos) e `protocols/` (4 fases do ciclo).
+- **Habilidades** — `skills/`: capacidades pontuais plugáveis (PDF, xlsx, refatoração...), invocadas sob demanda.
+- **Integrações** — OpenCode, Claude Code e GitHub Copilot já apontados para o motor.
+- **Contratos de Qualidade** — dupla aprovação (prova + validação humana), anti-placeholder, anti-hedging, resultado visível em toda etapa.
+- **Instalação** — 3 formas: embutido, subpasta ou CLI (roadmap).
+
 ## Ciclo
 
-1. **Setup** — diagnóstico do repositório (novo vs. em andamento) + autorização para criar `docs/`.
-2. **Análise** — a IA entrevista você (negócio → BRD, depois técnica → TRD) com perguntas dinâmicas de múltipla escolha.
-3. **Planejamento** — quebra do escopo em etapas atômicas com critérios de aceite (`docs/PLAN.md`).
-4. **Execução** — uma etapa por vez, validada pelo humano antes de avançar.
+1. **Setup** — diagnóstico do repositório + **detecção de topologia** (onde o produto vai nascer) + autorização para criar `docs/`.
+2. **Análise** — a IA entrevista você (negócio → BRD, depois técnica → TRD) com perguntas dinâmicas, **contrato de escopo** e **âncora de simplicidade**.
+3. **Planejamento** — quebra do escopo em etapas atômicas, **todas com resultado visível** e critério observável (`docs/PLAN.md`).
+4. **Execução** — uma etapa por vez, com **prova registrada** e **validação humana obrigatória** antes de avançar.
 
-## Uso
+## Instalação (3 formas)
 
-Copie `AGENTS.md` e `.agents/` para a raiz do seu projeto e inicie uma sessão:
+**Modo A — Embutido (cópia manual):** baixe/cole `AGENTS.md` + `.agents/` + integrações na raiz do seu projeto e inicie uma sessão:
 
 > "Inicie o Kamelon"
+
+**Modo B — Subpasta:** crie a pasta do projeto, cole a pasta do motor dentro dela e abra a ferramenta na raiz do projeto:
+
+```text
+meu-projeto/            ← workspace root (abra o OpenCode/Claude/Copilot aqui)
+├── Kamelon/            ← motor (AGENTS.md + .agents + integrações)
+└── (produto nasce aqui — docs/, código — nunca dentro de Kamelon/)
+```
+
+**Modo C — CLI (roadmap):** `kamelon init` / `npm install` — instala o motor na raiz do projeto (Modo A) e detecta projetos existentes.
+
+> **Regra universal:** o produto (código + `docs/`) nasce no **workspace root** — o diretório onde a sessão foi iniciada — e **nunca** dentro da pasta do motor.
 
 ## Integrações com ferramentas de IA
 
@@ -48,5 +70,3 @@ O Kamelon já vem apontado para as três principais ferramentas:
 - **GitHub Copilot (VS Code)** — `.vscode/settings.json` habilita o `AGENTS.md` e a pasta de protocolos.
 
 > **Nota:** como os protocolos vivem em `.agents/protocols/` (e não em `.agents/skills/`, o padrão), as integrações apontam cada ferramenta para a pasta correta. O OpenCode e o Copilot também continuam descobrindo `.agents/skills/` para habilidades de terceiros.
-
-> **Roadmap:** instalação via linha de comando (`kamelon init`) em qualquer projeto.
