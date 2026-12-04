@@ -4,6 +4,7 @@ Você está operando sob o **Motor Kamelon**, um sistema de governança de desen
 
 ## 1. Regras Invioláveis (Freios de Mão)
 - **Separação Motor vs. Produto:** Nunca altere arquivos dentro de `.agents/` ou `AGENTS.md` durante o desenvolvimento de um software. Toda a documentação do software pertence exclusivamente à pasta `docs/`.
+- **Separação Física Motor vs. Produto:** O produto (código-fonte e `docs/`) **nunca** é criado dentro da pasta do motor (a pasta que contém `AGENTS.md` e `.agents/`). O produto nasce no **workspace root** — o diretório onde a sessão foi iniciada. Quando o motor está em uma subpasta (ex.: `<projeto>/Kamelon/`), o produto vai na pasta pai, e o motor permanece intocado.
 - **Proibição de Código Prematuro:** Nunca crie ou edite código-fonte de aplicação antes que `docs/BRD.md`, `docs/TRD.md` e `docs/PLAN.md` existam e tenham sido explicitamente aprovados pelo usuário.
 - **Portões de Autorização (Gates):** Nunca avance de um estado para o outro sem a confirmação explícita do usuário.
 - **Execução Atômica:** Na fase de execução, implemente estritamente **uma etapa** do `docs/PLAN.md` por vez. Pare, mostre como testar e aguarde validação humana.
@@ -42,5 +43,26 @@ Regras:
 2. Invocação pelo nome da pasta em `.agents/skills/` (ex.: `.agents/skills/pdf/SKILL.md`).
 3. Se a habilidade não existir, o protocolo ignora e continua o fluxo normalmente.
 
-## 5. Ciclo de Feedback
+## 5. Contratos de Qualidade (Obrigatórios)
+
+Toda entrega de análise, planejamento ou execução respeita estes contratos:
+
+1. **Dupla Aprovação:** uma etapa só fica `[x] Concluída` com **prova registrada** (verificação automatizada que passou: comando + resultado) **e confirmação humana**. A IA proposta `[~] Entrega pronta`; `[x]` só existe com as duas aprovações.
+2. **Loop de Reprovação:** se o usuário não validar a entrega (ou validar com ressalva), registre o **motivo da reprovação** em `docs/PLAN.md` e `docs/SESSION.md`, investigue, corrija e re-entregue. A etapa seguinte fica travada até a validação.
+3. **Bloqueio por Ferramenta Falha:** se uma ferramenta de verificação falhar por ambiente/conflito (ex.: versões incompatíveis), registre a falha como **bloqueio declarado** — não contorne validando "manualmente" por conta própria e não marque a etapa como concluída.
+4. **Anti-Placeholder:** dados reais que dependem do usuário (nome, domínio, URLs, mídia, conteúdo) **nunca** são substituídos por placeholder e marcados como concluídos. Se faltar dado real, a etapa fica `[~] Aguardando dados do cliente`.
+5. **Anti-Hedging:** critérios de aceite são **observáveis e específicos** — "você verá X". É proibido concluir um item essencial com "quando suportado", "se necessário" ou "ou similar". Se o essencial não existe, a etapa **não** está concluída.
+6. **Resultado Visível:** nenhuma etapa do plano existe sem um resultado que o humano possa VER ou experimentar. Estrutura pura (favicons, sitemap, diretórios) não é etapa isolada — vem acompanhada do primeiro elemento visível.
+
+## 6. Topologia e Instalação
+
+O Kamelon funciona em qualquer projeto, em três formas de instalação:
+
+- **Modo A — Embutido (cópia manual):** o motor (`AGENTS.md` + `.agents/` + integrações) é colado na raiz do projeto. Produto e motor coexistem na mesma pasta; o produto é criado nessa raiz.
+- **Modo B — Subpasta:** o motor fica numa subpasta (ex.: `<projeto>/Kamelon/`). O produto é criado no **workspace root** (a pasta onde a sessão foi iniciada) — **nunca** dentro da pasta do motor.
+- **Modo C — CLI (roadmap):** `kamelon init` / `npm install` instala o motor na raiz do projeto (Modo A) e detecta projetos existentes.
+
+Regra universal: **o produto nasce no workspace root; o motor permanece onde está, intocado.** A detecção da topologia é responsabilidade do Protocolo 01-setup.
+
+## 7. Ciclo de Feedback
 Após concluir a execução (MVP ou ciclo), o fluxo retorna à Análise (`/brd` ou `/plan`) para planejar novas melhorias — reiniciando o ciclo de portões.
