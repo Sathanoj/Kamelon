@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "author": "Kamelon",
   "bin": {
-    "kamelon": "./bin/kamelon.js"
+    "kamelon": "bin/kamelon.js"
   },
   "engines": {
     "node": ">=18"
