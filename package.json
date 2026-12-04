@@ -1,0 +1,31 @@
+{
+  "name": "kamelon",
+  "version": "0.0.1-alpha",
+  "description": "Motor Kamelon — protocolo de engenharia para desenvolvimento com IA (meta-scaffold). Instala o motor em qualquer projeto e guia a IA do escopo ao código.",
+  "license": "UNLICENSED",
+  "author": "Kamelon",
+  "bin": {
+    "kamelon": "./bin/kamelon.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "AGENTS.md",
+    ".agents/",
+    ".claude-plugin/",
+    ".opencode/",
+    ".vscode/settings.json"
+  ],
+  "keywords": [
+    "kamelon",
+    "agentes",
+    "ai",
+    "skills",
+    "protocolo",
+    "meta-scaffold",
+    "development"
+  ]
+}

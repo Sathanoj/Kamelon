@@ -30,6 +30,7 @@ def check(ok: bool, label: str) -> None:
 def main() -> int:
     # 1. JSONs de integração
     for jf in (
+        "package.json",
         ".vscode/settings.json",
         ".claude-plugin/marketplace.json",
         ".opencode/opencode.json",
