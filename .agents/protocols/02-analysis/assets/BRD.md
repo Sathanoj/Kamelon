@@ -10,9 +10,10 @@
 <!-- O que fica explicitamente de fora -->
 
 ## Requisitos Funcionais
-| ID | Requisito | Prioridade |
-|----|-----------|------------|
-| RF01 | ... | Alta |
+<!-- Cada requisito tem critério observável: o que o usuário vai VER/fazer (Contrato de Escopo) -->
+| ID | Requisito | Critério Observável (como você verá) | Prioridade |
+|----|-----------|--------------------------------------|------------|
+| RF01 | ... | ... | Alta |
 
 ## Regras de Negócio
 | ID | Regra |
