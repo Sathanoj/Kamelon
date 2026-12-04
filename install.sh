@@ -12,7 +12,7 @@
 # ⚠ Edite REPO_URL para o seu repositório antes de distribuir este script.
 set -euo pipefail
 
-REPO_URL="https://github.com/SEU_USUARIO/kamelon"
+REPO_URL="https://github.com/Sathanoj/Kamelon"
 REPO_REF="main"
 
 DEST="${1:-.}"
