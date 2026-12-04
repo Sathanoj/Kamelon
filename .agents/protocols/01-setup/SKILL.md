@@ -1,29 +1,57 @@
 ---
 name: 01-setup
-description: Diagnostica o diretório (projeto novo vs. em andamento) e solicita autorização para inicializar a camada de documentação (docs/).
+description: Diagnostica o diretório (projeto novo vs. em andamento), detecta a topologia de instalação (embutido ou subpasta) e solicita autorização para inicializar a camada de documentação (docs/).
 ---
 
 # Protocolo 01: Setup e Diagnóstico do Ambiente
 
 ## Objetivo
-Identificar o cenário do repositório sem alterar nada e obter autorização do usuário para materializar a pasta `docs/`.
+Identificar o cenário do repositório e a topologia de instalação **sem alterar nada**, declarar explicitamente onde o produto será criado e obter autorização do usuário para materializar a pasta `docs/`.
 
 ## Passos de Execução
-1. **Inspeção Silenciosa:** Liste os arquivos e diretórios na raiz (ignorando `.git`, `.agents`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e `README.md`).
-2. **Classificação de Cenário:**
-   - **Cenário A (Projeto Novo):** Diretório vazio de código-fonte e sem manifests de projeto (`package.json`, `*.csproj`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, etc.).
-   - **Cenário B (Projeto em Andamento):** Já existem arquivos de código-fonte, dependências ou estrutura prévia.
-3. **Portão de Autorização (Bloqueio):**
-   - **NÃO crie pastas nem arquivos ainda.**
-   - Apresente o diagnóstico curto ao usuário e peça autorização explícita:
-     - Se **Cenário A:**
-       > "🦎 **Kamelon inicializado.** Detectei um **Projeto Novo** (diretório limpo). Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) e iniciar a entrevista de escopo do produto?"
-     - Se **Cenário B:**
-       > "🦎 **Kamelon inicializado.** Detectei um **Projeto em Andamento**. Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) e mapear a codebase existente sem alterar seu código?"
-4. **Materialização (Somente após o "Sim" do usuário):**
-   - Copie o template `assets/CONTEXT.md` para `docs/CONTEXT.md` (stack, arquitetura, comandos e decisões — ADRs).
-   - Copie o template `assets/SESSION.md` para `docs/SESSION.md` preenchendo:
-     - `Estado Atual: ANALYSIS`
-     - `Cenário: [Novo ou Em Andamento]`
-     - `Próximo Passo: Executar Protocolo 02-analysis`
-   - Passe imediatamente para a execução de `.agents/protocols/02-analysis/SKILL.md`.
+
+### 1. Detecção de Topologia (obrigatória)
+O produto **nunca** é criado dentro da pasta do motor. Determine:
+
+```
+WORKSPACE_ROOT = diretório onde a sessão/ferramenta foi iniciada
+PASTA_DO_MOTOR = diretório que contém AGENTS.md e .agents/
+```
+
+- Se `PASTA_DO_MOTOR == WORKSPACE_ROOT` → **Modo A (embutido):** o produto nasce no próprio `WORKSPACE_ROOT`.
+- Se `PASTA_DO_MOTOR` está em um subnível do `WORKSPACE_ROOT` (ex.: `<projeto>/Kamelon/`) → **Modo B (subpasta):** o produto nasce no `WORKSPACE_ROOT`; o motor permanece intocado.
+- Qualquer outro caso (motor em outro repo, caminho ambíguo) → **pergunte ao usuário** onde criar o produto, com as opções detectadas.
+
+`PRODUTO_DIR` = `WORKSPACE_ROOT` nos modos A e B.
+
+### 2. Inspeção Silenciosa
+Liste os arquivos e diretórios na raiz do **PRODUTO_DIR** (ignorando `.git`, `.agents`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e `README.md`).
+
+### 3. Classificação de Cenário
+- **Cenário A (Projeto Novo):** Diretório vazio de código-fonte e sem manifests de projeto (`package.json`, `*.csproj`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, etc.).
+- **Cenário B (Projeto em Andamento):** Já existem arquivos de código-fonte, dependências ou estrutura prévia.
+
+### 4. Portão de Autorização (Bloqueio)
+- **NÃO crie pastas nem arquivos ainda.**
+- Apresente o diagnóstico curto ao usuário, **declarando o destino do produto**, e peça autorização explícita:
+  - Se **Modo A + Cenário A:**
+    > "🦎 **Kamelon inicializado.** Motor embutido neste diretório. Detectei um **Projeto Novo**. O produto será criado **nesta raiz**. Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) e iniciar a entrevista de escopo?"
+  - Se **Modo A + Cenário B:**
+    > "🦎 **Kamelon inicializado.** Motor embutido neste diretório. Detectei um **Projeto em Andamento**. O produto será criado **nesta raiz**. Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) e mapear a codebase existente sem alterar seu código?"
+  - Se **Modo B** (ex.: motor em `<projeto>/Kamelon/`):
+    > "🦎 **Kamelon inicializado.** Motor detectado na subpasta `<caminho do motor>`. O produto será criado **em `<PRODUTO_DIR>`** (raiz da sessão), fora da pasta do motor. Autoriza eu criar a pasta `docs/` (`CONTEXT.md` e `SESSION.md`) em `<PRODUTO_DIR>` e iniciar o fluxo?"
+
+### 5. Materialização (Somente após o "Sim" do usuário)
+Crie tudo em `PRODUTO_DIR`:
+- Copie o template `assets/CONTEXT.md` para `<PRODUTO_DIR>/docs/CONTEXT.md` (stack, arquitetura, comandos e decisões — ADRs).
+- Copie o template `assets/SESSION.md` para `<PRODUTO_DIR>/docs/SESSION.md` preenchendo:
+  - `Estado Atual: ANALYSIS`
+  - `Cenário: [Novo ou Em Andamento]`
+  - `Próximo Passo: Executar Protocolo 02-analysis`
+- Passe imediatamente para a execução de `.agents/protocols/02-analysis/SKILL.md`.
+
+## Comportamento Esperado
+- Seja direto: máximo 2-3 linhas de diagnóstico antes do pedido de autorização.
+- **Declare sempre o destino do produto** — o usuário nunca deve ter que inferir onde o código vai nascer.
+- Não mostre tabelas nem listas extensas do que será criado.
+- Aguarde o "sim" explícito antes de materializar qualquer arquivo.
