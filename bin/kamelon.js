@@ -36,13 +36,33 @@ async function main() {
       const r = await init(dir, { force });
 
       console.log(`🦎 Kamelon instalado em: ${r.dest}`);
-      if (r.installed.length) console.log(`  + instalados: ${r.installed.join(", ")}`);
-      if (r.skipped.length) console.log(`  = já presentes (idênticos, sem alteração): ${r.skipped.length}`);
-      if (r.conflicts.length) {
-        console.log(`  ⚠ conflitos (existentes, NÃO sobrescritos): ${r.conflicts.join(", ")}`);
-        console.log("    Rode com --force se quiser substituir os arquivos conflitantes.");
+      if (r.inProgress) {
+        console.log("  ⚠ Projeto em andamento — seu código NÃO foi alterado.");
+        console.log("    Apenas o motor foi adicionado. Conflitos são pulados com aviso.");
       }
-      const missingSource = r.conflicts.some((c) => c.includes("fonte ausente"));
+      const printGroup = (title, items) => {
+        if (!items.length) return;
+        console.log(`  ${title}:`);
+        for (const it of items) {
+          if (it.kind === "installed") console.log(`    + ${it.label}`);
+          else if (it.kind === "conflict") console.log(`    !! conflito (não sobrescrito): ${it.label} — use --force`);
+          else if (it.kind === "skipped") console.log(`    = já presente (idêntico): ${it.label}`);
+        }
+      };
+      printGroup("Núcleo (obrigatório)", r.core);
+      printGroup("Integrações (OpenCode + Claude Code)", r.integrations);
+      if (r.sensitive) {
+        if (r.sensitive.kind === "installed" || r.sensitive.kind === "conflict" || r.sensitive.kind === "skipped") {
+          printGroup("GitHub Copilot (.vscode)", [r.sensitive]);
+        } else {
+          console.log("  GitHub Copilot (.vscode): pulada —", r.sensitive.reason);
+          console.log("    Para mesclar manualmente, veja 'Integração GitHub Copilot' no README.");
+        }
+      }
+
+      const missingSource = [...r.core, ...r.integrations, r.sensitive].some(
+        (it) => it && it.label && it.label.includes("fonte ausente")
+      );
       if (!missingSource) {
         console.log("\nPróximo passo: abra o OpenCode / Claude Code / Copilot nesta pasta e diga:");
         console.log('  "Inicie o Kamelon"');
