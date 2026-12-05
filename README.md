@@ -8,7 +8,7 @@ O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de
 
 ## Instalação
 
-Instale o motor na raiz do seu projeto. Os scripts são **não-destrutivos**: não sobrescrevem o que já existe (`--force` substitui).
+Instale o motor na raiz do seu projeto — funciona em projeto **novo ou em andamento**. O Kamelon **se camufla** (adiciona suas próprias pastas) **sem invadir**: não altera configs existentes e seu código não é tocado (`--force` nunca sobrescreve um `.vscode/` que já exista).
 
 ### Linux / macOS — 1 linha
 
@@ -25,7 +25,7 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 ### Qualquer sistema — baixar o zip
 
 1. Baixe <https://github.com/Sathanoj/Kamelon/archive/refs/heads/main.zip>
-2. Copie para a raiz do seu projeto: `AGENTS.md`, `.agents/`, `.claude-plugin/`, `.opencode/`, `.vscode/`
+2. Copie para a raiz do seu projeto: `AGENTS.md`, `.agents/`, `.claude-plugin/`, `.opencode/` — e a integração do Copilot apenas se o projeto **não** tem `.vscode/` (veja abaixo)
 
 ### npm (futuro)
 
@@ -34,6 +34,20 @@ npx kamelon init
 ```
 
 Em preparação — quando o pacote for publicado, o comando acima funciona em qualquer sistema (Windows incluso), sem scripts.
+
+### GitHub Copilot — integração manual (se você já tem `.vscode/`)
+
+A instalação cria `.vscode/settings.json` **apenas** quando o projeto **não** tem a pasta `.vscode/` (regra: camuflar, não invadir). Se o seu projeto já tem `.vscode/` (config do VS Code), adicione estas chaves ao seu `settings.json` manualmente:
+
+```json
+{
+  "chat.useAgentsMdFile": true,
+  "chat.agentSkillsLocations": {
+    ".agents/protocols": true,
+    ".agents/skills": true
+  }
+}
+```
 
 ## Uso
 
