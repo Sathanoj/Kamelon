@@ -39,6 +39,12 @@ try {
         $srcItem = Join-Path $motorDir $item
         $dstItem = Join-Path $PWD.Path $item
 
+        # cria a pasta-pai se o item for um arquivo (ex.: .vscode/settings.json)
+        $parent = Split-Path $dstItem -Parent
+        if (-not (Test-Path $parent)) {
+            New-Item -ItemType Directory -Path $parent | Out-Null
+        }
+
         if (Test-Path $dstItem) {
             if ($Force) {
                 Remove-Item $dstItem -Recurse -Force

@@ -48,6 +48,10 @@ mkdir -p "$DEST"
 echo "Instalando em: $DEST"
 
 for item in "${ITEMS[@]}"; do
+  # cria a pasta-pai se o item for um arquivo (ex.: .vscode/settings.json)
+  if [ -f "$SRC/$item" ]; then
+    mkdir -p "$(dirname "$DEST/$item")"
+  fi
   if [ -e "$DEST/$item" ]; then
     if [ "$FORCE" = "1" ]; then
       rm -rf "$DEST/$item"
