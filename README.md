@@ -103,6 +103,15 @@ AGENTS.md                 # Motor central: regras, preamble do agente, máquina 
 
 > Como os protocolos vivem em `.agents/protocols/` (e não em `.agents/skills/`, o padrão), as integrações apontam cada ferramenta para a pasta correta. `.agents/skills/` continua sendo descoberto para habilidades de terceiros.
 
+## Projetos feitos com o Kamelon
+
+Galeria de projetos construídos com o Motor Kamelon:
+
+- [pingpong](https://github.com/Sathanoj/pingpong) — Pong neon arcade (TypeScript + Vite + HTML5 Canvas), construído do zero com o Kamelon.
+- [kamelon-projects](https://github.com/Sathanoj/kamelon-projects) — índice da galeria de projetos.
+
+> Construiu um projeto com o Kamelon? Abra um pull request adicionando-o à lista.
+
 ## Instalação alternativa: subpasta
 
 Você também pode manter o motor separado do produto:
