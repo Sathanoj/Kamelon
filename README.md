@@ -105,12 +105,12 @@ AGENTS.md                 # Motor central: regras, preamble do agente, máquina 
 
 ## Projetos feitos com o Kamelon
 
-Galeria de projetos construídos com o Motor Kamelon:
+Coleção selecionada de projetos construídos com o Motor Kamelon — cada exemplo inclui o processo completo (`docs/` + motor embutido):
 
-- [pingpong](https://github.com/Sathanoj/pingpong) — Pong neon arcade (TypeScript + Vite + HTML5 Canvas), construído do zero com o Kamelon.
-- [kamelon-projects](https://github.com/Sathanoj/kamelon-projects) — índice da galeria de projetos.
+- [pingpong](https://github.com/Sathanoj/kamelon-projects/tree/main/pingpong) — Pong neon arcade (TypeScript + Vite + HTML5 Canvas), construído do zero com o Kamelon.
+- [kamelon-projects](https://github.com/Sathanoj/kamelon-projects) — coleção de exemplos construídos com o motor.
 
-> Construiu um projeto com o Kamelon? Abra um pull request adicionando-o à lista.
+> Construiu um projeto com o Kamelon e quer servir de exemplo? Abra um pull request adicionando-o à coleção.
 
 ## Instalação alternativa: subpasta
 
