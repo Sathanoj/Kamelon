@@ -23,7 +23,12 @@ Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado)
      - **Objetivo:** O que será entregue nesta fatia.
      - **Resultado Visível (obrigatório):** O que o humano vai VER ou experimentar ao final da etapa. Etapa sem resultado visível **não existe** — estrutura pura (favicons, sitemap, diretórios) vem sempre acompanhada do primeiro elemento visível.
      - **Arquivos:** Lista exata de arquivos a criar ou modificar.
-     - **Critério de Aceite (observável):** Ação do HUMANO para validar, em linguagem do cliente — "você verá X no browser", "você clicará em Y e acontece Z". **Proibido** "quando suportado", "se necessário", "ou similar" para itens essenciais (Anti-Hedging).
+      - **Critério de Aceite (observável e específico):** Ação do HUMANO para validar, **com teclas/inputs exatos**. Exemplos:
+        - ✅ "Pressione ↑/↓ no menu — o item destacado muda; pressione Enter — o jogo inicia"
+        - ✅ "Texto do placar tem contraste ≥4.5:1 contra o fundo (WCAG AA)"
+        - ❌ "menu navegável por teclado" (vago)
+        - ❌ "cores neon bonitas" (subjetivo)
+        **Proibido** "quando suportado", "se necessário", "ou similar" para itens essenciais (Anti-Hedging).
      - **Prova (verificação):** Comando automatizado (build/test/lint/validação) que a IA deve rodar e registrar o resultado. Se o ambiente não permite rodar, a etapa registra **bloqueio declarado** — não substitui a validação humana.
      - **Dados do cliente (se houver):** Dados reais necessários (nome, domínio, URLs, mídia). Sem eles, a etapa não pode ser concluída (Anti-Placeholder).
 4. **Contrato de Aceite (revisão do plano):** Ao apresentar o plano, confira que **todo RFx do BRD está coberto por pelo menos uma etapa** e que cada etapa tem critério observável. Requisito sem etapa = plano incompleto.

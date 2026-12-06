@@ -63,6 +63,8 @@ Gere perguntas técnicas cobrindo **estes tópicos** (adapte ao domínio do proj
 
 Com as respostas:
 - Copie `assets/TRD.md` para `docs/TRD.md` e preencha: stack escolhida, árvore de diretórios do código-fonte, modelagem de dados/entidades, fluxos técnicos e tratamento de erros.
+- **Tokens de cor com contraste validado (obrigatório se houver UI):** Para cada cor de texto/fundo, defina token + ratio WCAG AA (≥4.5:1) ou AAA (≥7:1). Ex.: `--neon-text: #00ffff on #0a0a0a (12:1)`. **Proibido** "estilo X" sem tokens.
+- **Matriz de navegação de teclado (obrigatório se houver UI interativa):** Tabela `Tecla → Ação` (ex.: `↑/↓ = seleciona item; ←/→ = altera valor; Enter/Space = confirma; Esc = cancela`).
 - Preencha `docs/CONTEXT.md` (template do protocolo 01) com: resumo vivo da stack, arquitetura, comandos de build/test e convenções.
 - **Peça aprovação explícita** de `TRD.md` e `CONTEXT.md`.
 
