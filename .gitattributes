@@ -1,0 +1,7 @@
+# Exclui infraestrutura de desenvolvimento dos artefatos de release.
+# `git archive` respeita export-ignore -> o pacote publicado contém só o que o usuário usa.
+/.github        export-ignore
+/test           export-ignore
+/issues         export-ignore
+/.gitignore     export-ignore
+/.gitattributes export-ignore

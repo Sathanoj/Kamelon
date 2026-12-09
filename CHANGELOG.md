@@ -13,6 +13,8 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
 ### Adicionado
 - Licença **Apache-2.0** (`LICENSE` + `NOTICE`); `package.json` passa a declarar `Apache-2.0`.
+- Pipeline de release (`.github/workflows/release.yml`): tag `v*` → testes + health-check → `.tar.gz`, `.zip`, `.tgz` e `SHA256SUMS` no GitHub Release, com notas extraídas do CHANGELOG e validação de que a tag casa com `package.json`.
+- `.gitattributes` com `export-ignore`: os artefatos não levam `.github/`, `test/` nem `.gitignore`.
 
 ## [0.0.2] — 2026-12-09
 
@@ -38,7 +40,8 @@ Primeira versão em que a instalação funciona em **todos** os caminhos suporta
 - Saída da instalação agora é por item, com contagem (`+ novo`, `↻ atualizado`, `= idêntico`, `!! conflito`, `· preservado`).
 
 ### Notas
-- `install.ps1` foi reescrito e revisado, mas a execução real acontece no job `windows-latest` do CI — testado pela primeira vez no próximo push.
+- `install.ps1` foi reescrito e **validado no CI em `windows-latest`** (PowerShell real, download + `--force --from` + preservação de skill), run `48231272546`.
+- Todos os jobs verdes: motor, instalação (ubuntu/macos/windows), instaladores shell, regressão "sem git" e Windows/PowerShell.
 
 ## [0.0.1-alpha] — versão inicial
 

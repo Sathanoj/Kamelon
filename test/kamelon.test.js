@@ -186,3 +186,17 @@ test("licença: Apache-2.0 declarada e LICENSE oficial presente", () => {
 
   assert.ok(fs.existsSync(path.join(PKG, "NOTICE")), "NOTICE ausente");
 });
+
+test("notas do release saem do CHANGELOG (K-19)", () => {
+  const { extractVersionSection } = require("../.github/scripts/changelog-notes.js");
+  const pkg = require("../package.json");
+  const changelog = read(path.join(PKG, "CHANGELOG.md"));
+
+  const section = extractVersionSection(changelog, pkg.version);
+  assert.ok(section, "versão atual sem seção no CHANGELOG — release falharia");
+  assert.match(section, new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`));
+  assert.match(section, /### Corrigido/);
+  assert.ok(!section.includes("## [0.0.1-alpha]"), "vazou a seção da versão anterior");
+
+  assert.equal(extractVersionSection(changelog, "9.9.9"), null);
+});
