@@ -38,10 +38,10 @@ jobs:
         run: |
           dest="$(mktemp -d)"
           node bin/kamelon.js init "$dest"
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest/Kamelon"
           node bin/kamelon.js init "$dest" | grep -q "já presente e idêntico"
-          test -f "$dest/AGENTS.md"
-          test -f "$dest/.agents/protocols/01-setup/SKILL.md"
+          test -f "$dest/Kamelon/AGENTS.md"
+          test -f "$dest/Kamelon/.agents/protocols/01-setup/SKILL.md"
 
   # 3. Instaladores de shell: caminho local (--from) e caminho de download
   installer:
@@ -55,16 +55,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: install.sh --from . (pasta local)
+      - name: install.sh --from Kamelon (pasta local)
         run: |
           dest="$(mktemp -d)"
-          bash install.sh "$dest" --from .
+          bash install.sh "$dest" --from Kamelon
           node bin/kamelon.js validate "$dest"
       - name: install.sh --force sem destino (regressão K-02)
         run: |
           dest="$(mktemp -d)"
           cd "$dest"
-          bash "$GITHUB_WORKSPACE/install.sh" --force --from "$GITHUB_WORKSPACE"
+          bash "$GITHUB_WORKSPACE/install.sh" --force --from "$GITHUB_WORKSPACE/Kamelon"
           test -f AGENTS.md
           test ! -e ./--force
       - name: install.sh baixando do GitHub (regressão K-01)
@@ -81,7 +81,7 @@ jobs:
           node bin/kamelon.js validate "$dest"
       - name: install.sh recusa --from com --ref
         run: |
-          if bash install.sh "$(mktemp -d)" --from . --ref v0.0.2; then
+          if bash install.sh "$(mktemp -d)" --from Kamelon --ref v0.0.2; then
             echo "::error::deveria falhar com --from + --ref"; exit 1
           fi
 
