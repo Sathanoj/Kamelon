@@ -1,0 +1,47 @@
+# Changelog
+
+Todas as mudanças relevantes do **Motor Kamelon**.
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e em [SemVer](https://semver.org/lang/pt-BR/), com a regra 0.x do projeto (ver `issues/K-19`):
+
+- **PATCH** — correção compatível (bugs, mensagens, CI)
+- **MINOR** — mudança em protocolo/template/CLI que exige migração
+- **1.0.0** — congelamento do schema de `docs/` e da CLI
+
+Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
+
+## [Não publicado]
+
+### Adicionado
+- Licença **Apache-2.0** (`LICENSE` + `NOTICE`); `package.json` passa a declarar `Apache-2.0`.
+
+## [0.0.2] — 2026-12-09
+
+Primeira versão em que a instalação funciona em **todos** os caminhos suportados.
+
+### Corrigido
+- **Windows:** `install.ps1` procurava `kamelon-main/`, mas o GitHub extrai `Kamelon-main/` (preserva o case do repositório) — a instalação de 1 linha (`irm … | iex`) falhava sempre. Agora o diretório é descoberto dinamicamente (K-01).
+- **Linux/macOS sem git:** o fallback por `curl` do `install.sh` falhava pelo mesmo motivo (K-01).
+- `install.sh --force` como único argumento abortava com `mkdir: opção não reconhecida "--force"` (K-02).
+- `--force` apagava `.agents/skills/` de terceiros. A instalação passou a ser **arquivo por arquivo**: só arquivos do motor são atualizados, e o que é seu é preservado e reportado (K-03).
+- Flags desconhecidas eram ignoradas em silêncio — `kamelon init --dry-run` instalava de verdade. Agora flag desconhecida falha com `exit 1` e disco intocado (K-05).
+- Pacote incompleto gerava `ENOENT` cru; agora o CLI lista as fontes ausentes e sai com código 1 (K-08).
+- `kamelon --version` podia divergir do `package.json`. A versão agora tem fonte única (`package.json`) (K-12).
+
+### Adicionado
+- `--dry-run` (imprime o plano de cópia sem escrever) e `--help` por subcomando.
+- `--from <pasta>` nos instaladores: instala a partir de um pacote/diretório local, sem download — habilita instalação offline a partir dos artefatos de release.
+- 12 testes automatizados (`node --test`) cobrindo instalação, idempotência, conflito, preservação de skill, `.vscode` intocado, `--dry-run`, flags inválidas e `validate`.
+- CI com 5 jobs: motor, matriz de instalação (ubuntu/macos/windows), instaladores de shell, **regressão sem git** e **Windows/PowerShell**.
+- `npm test`, `npm run validate` e `prepublishOnly`.
+
+### Alterado
+- Saída da instalação agora é por item, com contagem (`+ novo`, `↻ atualizado`, `= idêntico`, `!! conflito`, `· preservado`).
+
+### Notas
+- `install.ps1` foi reescrito e revisado, mas a execução real acontece no job `windows-latest` do CI — testado pela primeira vez no próximo push.
+
+## [0.0.1-alpha] — versão inicial
+
+- Motor de governança: `AGENTS.md` + 4 protocolos (Setup → Análise → Planejamento → Execução).
+- Integrações: OpenCode, Claude Code (`.claude-plugin`), GitHub Copilot (`.vscode`).
+- CLI `kamelon init` / `validate`, instaladores `install.sh` e `install.ps1`.

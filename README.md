@@ -2,7 +2,7 @@
 
 O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de **qualquer software** — do escopo ao código — com disciplina de processo e economia de tokens.
 
-> **Status:** pré-pré-alpha (`v0.0.1-alpha`) · **Licença:** não definida (todos os direitos reservados)
+> **Status:** pré-pré-alpha (`v0.0.2`) · **Licença:** [Apache-2.0](LICENSE)
 
 ---
 
@@ -121,3 +121,9 @@ meu-projeto/            ← workspace root (abra a ferramenta aqui)
 ├── Kamelon/            ← motor (AGENTS.md + .agents + integrações)
 └── (produto nasce aqui, nunca dentro de Kamelon/)
 ```
+
+## Licença
+
+**Apache License 2.0** — ver [LICENSE](LICENSE) e [NOTICE](NOTICE).
+
+Uso comercial, modificação e redistribuição são permitidos, inclusive dentro de produto proprietário. Na prática: os arquivos que o Kamelon copia para o seu projeto continuam sob Apache-2.0, mas **não obrigam você a abrir o seu código**. Duas obrigações: manter o aviso de licença/copyright nos arquivos derivados e não usar a marca "Kamelon" para endossar o seu produto (§6).

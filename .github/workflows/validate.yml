@@ -6,9 +6,115 @@ on:
   pull_request:
 
 jobs:
-  validate:
+  # 1. Motor íntegro + testes unitários (rápido, sem rede)
+  motor:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Health-check do motor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Health-check do motor (Node)
+        run: node bin/kamelon.js validate .
+      - name: Health-check do motor (sem npm, Python)
         run: python3 .github/scripts/validate.py
+      - name: Testes unitários
+        run: npm test
+
+  # 2. Instalação real em cada sistema (Node CLI)
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: init + validate + idempotência
+        shell: bash
+        run: |
+          dest="$(mktemp -d)"
+          node bin/kamelon.js init "$dest"
+          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js init "$dest" | grep -q "já presente e idêntico"
+          test -f "$dest/AGENTS.md"
+          test -f "$dest/.agents/protocols/01-setup/SKILL.md"
+
+  # 3. Instaladores de shell: caminho local (--from) e caminho de download
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install.sh --from . (pasta local)
+        run: |
+          dest="$(mktemp -d)"
+          bash install.sh "$dest" --from .
+          node bin/kamelon.js validate "$dest"
+      - name: install.sh --force sem destino (regressão K-02)
+        run: |
+          dest="$(mktemp -d)"
+          cd "$dest"
+          bash "$GITHUB_WORKSPACE/install.sh" --force --from "$GITHUB_WORKSPACE"
+          test -f AGENTS.md
+          test ! -e ./--force
+      - name: install.sh baixando do GitHub (regressão K-01)
+        run: |
+          dest="$(mktemp -d)"
+          bash install.sh "$dest"
+          test -f "$dest/AGENTS.md"
+          node bin/kamelon.js validate "$dest"
+
+  # 4. Regressão K-01: fallback curl (máquina sem git)
+  install-sem-git:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PATH sem git -> tarball precisa ser descoberto dinamicamente
+        run: |
+          sandbox="$(mktemp -d)"
+          dest="$(mktemp -d)"
+          mkdir -p "$sandbox/bin"
+          for b in bash curl tar gzip mktemp rm mkdir cp dirname find cmp cat env ls; do
+            ln -sf "$(command -v $b)" "$sandbox/bin/$b"
+          done
+          env -i HOME="$sandbox" PATH="$sandbox/bin" \
+            /bin/bash install.sh "$dest"
+          test -f "$dest/AGENTS.md"
+          node bin/kamelon.js validate "$dest"
+
+  # 5. Instalador do Windows (PowerShell)
+  install-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install.ps1 (download + descoberta do diretório)
+        shell: powershell
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP ("kamelon-" + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest
+          if ($LASTEXITCODE -ne 0) { throw "install.ps1 falhou (exit $LASTEXITCODE)" }
+          if (-not (Test-Path (Join-Path $dest 'AGENTS.md'))) { throw 'AGENTS.md ausente' }
+      - name: install.ps1 --force --from . (sem rede)
+        shell: powershell
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP ("kamelon-" + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $dest '.agents/skills/minha') -Force | Out-Null
+          Set-Content -Path (Join-Path $dest '.agents/skills/minha/SKILL.md') -Value "---`nname: minha`ndescription: x`n---"
+          & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--force' '--from' $env:GITHUB_WORKSPACE
+          if (-not (Test-Path (Join-Path $dest 'AGENTS.md'))) { throw 'AGENTS.md ausente' }
+          if (-not (Test-Path (Join-Path $dest '.agents/skills/minha/SKILL.md'))) { throw 'skill do usuario apagada' }
