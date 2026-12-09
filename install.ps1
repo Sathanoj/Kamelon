@@ -5,7 +5,7 @@
 #   irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 #
 # Ou, salvando o arquivo:
-#   powershell -ExecutionPolicy Bypass -File install.ps1 [destino] [--force] [--dry-run]
+#   powershell -ExecutionPolicy Bypass -File install.ps1 [destino] [--force] [--dry-run] [--from <pasta>] [--ref <tag>]
 #
 # Regra: camuflar, não invadir — instala arquivo por arquivo, nunca apaga o que
 # não é do motor (ex.: .agents/skills/ suas) e nunca sobrescreve um .vscode/
@@ -22,10 +22,11 @@ $Dest = $null
 $Force = $false
 $Dry = $false
 $From = $null
+$RefOverride = $null
 
 function Show-Usage {
     @'
-Uso: install.ps1 [destino] [--force] [--dry-run] [--from <pasta>]
+Uso: install.ps1 [destino] [--force] [--dry-run] [--from <pasta>] [--ref <tag>]
 
   destino    pasta onde o motor será instalado (default: pasta atual)
   --force    atualiza os arquivos DO MOTOR que você modificou.
@@ -33,6 +34,7 @@ Uso: install.ps1 [destino] [--force] [--dry-run] [--from <pasta>]
              e NUNCA sobrescreve o .vscode/ do projeto.
   --dry-run  mostra o que seria feito, sem escrever nada.
   --from     instala a partir de uma pasta local (sem baixar nada).
+  --ref      instala uma tag/versão específica (ex.: v0.0.2). Default: main.
 '@
 }
 
@@ -46,6 +48,12 @@ for ($i = 0; $i -lt $args.Count; $i++) {
             $i++
             if ($i -ge $args.Count) { throw '--from exige um caminho' }
             $From = $args[$i]
+            continue
+        }
+        '^--ref$' {
+            $i++
+            if ($i -ge $args.Count) { throw '--ref exige uma tag (ex.: --ref v0.0.2)' }
+            $RefOverride = $args[$i]
             continue
         }
         '^(-h|--help)$' { Show-Usage; exit 0 }
@@ -62,6 +70,11 @@ for ($i = 0; $i -lt $args.Count; $i++) {
 }
 if (-not $Dest) { $Dest = $PWD.Path }
 $Dest = [System.IO.Path]::GetFullPath($Dest)
+
+if ($RefOverride) { $Ref = $RefOverride }
+if ($From -and $RefOverride) {
+    throw 'use --from (pasta local) ou --ref (versao remota), nao os dois.'
+}
 
 # --- Origem: pasta local ou download -----------------------------------------
 $tmp = $null
@@ -82,9 +95,20 @@ else {
     New-Item -ItemType Directory -Path $tmp | Out-Null
 
     try {
-        Write-Host "Baixando o motor de $RepoUrl ..."
+        Write-Host "Baixando o motor de $RepoUrl (ref: $Ref) ..."
         $tarball = Join-Path $tmp 'kamelon.tar.gz'
-        Invoke-WebRequest -Uri "$RepoUrl/archive/refs/heads/$Ref.tar.gz" -OutFile $tarball -UseBasicParsing
+        # Tag (refs/tags) ou branch (refs/heads): tenta tag primeiro.
+        try {
+            Invoke-WebRequest -Uri "$RepoUrl/archive/refs/tags/$Ref.tar.gz" -OutFile $tarball -UseBasicParsing
+        }
+        catch {
+            try {
+                Invoke-WebRequest -Uri "$RepoUrl/archive/refs/heads/$Ref.tar.gz" -OutFile $tarball -UseBasicParsing
+            }
+            catch {
+                throw "ref '$Ref' nao encontrada em $RepoUrl. Confira as versoes em $RepoUrl/releases ou use --ref main."
+            }
+        }
 
         $extract = Join-Path $tmp 'src'
         New-Item -ItemType Directory -Path $extract | Out-Null

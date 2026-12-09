@@ -2,7 +2,7 @@
 # install.sh — Instalação do Motor Kamelon (Linux/macOS).
 #
 # Uso:
-#   bash install.sh [destino] [--force] [--dry-run] [--from <pasta>]
+#   bash install.sh [destino] [--force] [--dry-run] [--from <pasta>] [--ref <tag>]
 #
 #   destino    pasta onde o motor será instalado (default: pasta atual)
 #   --force    atualiza os arquivos DO MOTOR que você modificou.
@@ -10,6 +10,7 @@
 #              e NUNCA sobrescreve o .vscode/ do projeto.
 #   --dry-run  mostra o que seria feito, sem escrever nada.
 #   --from     instala a partir de uma pasta local (sem baixar nada).
+#   --ref      instala uma tag/versão específica (ex.: v0.0.2). Default: main.
 #
 # Windows? Prefira: irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 set -euo pipefail
@@ -25,13 +26,14 @@ OWN_INTEGRATIONS=(".claude-plugin" ".opencode")
 
 DEST=""
 FROM=""
+REF=""
 FORCE=0
 DRY=0
 MISSING=0
 
 usage() {
   cat <<'EOF'
-Uso: bash install.sh [destino] [--force] [--dry-run] [--from <pasta>]
+Uso: bash install.sh [destino] [--force] [--dry-run] [--from <pasta>] [--ref <tag>]
 
   destino    pasta onde o motor será instalado (default: pasta atual)
   --force    atualiza os arquivos DO MOTOR que você modificou.
@@ -39,6 +41,7 @@ Uso: bash install.sh [destino] [--force] [--dry-run] [--from <pasta>]
              e NUNCA sobrescreve o .vscode/ do projeto.
   --dry-run  mostra o que seria feito, sem escrever nada.
   --from     instala a partir de uma pasta local (sem baixar nada).
+  --ref      instala uma tag/versão específica (ex.: v0.0.2). Default: main.
 EOF
 }
 
@@ -47,6 +50,14 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --force)   FORCE=1 ;;
     --dry-run) DRY=1 ;;
+    --ref)
+      shift
+      REF="${1:-}"
+      if [ -z "$REF" ]; then
+        echo "❌ --ref exige uma tag (ex.: --ref v0.0.2)" >&2
+        exit 1
+      fi
+      ;;
     --from)
       shift
       FROM="${1:-}"
@@ -68,6 +79,12 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 DEST="${DEST:-.}"
+REPO_REF="${REF:-$REPO_REF}"
+
+if [ -n "$FROM" ] && [ -n "$REF" ]; then
+  echo "❌ use --from (pasta local) ou --ref (versão remota), não os dois." >&2
+  exit 1
+fi
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "❌ Requisito não encontrado: $1"; exit 1; }; }
 
@@ -99,16 +116,27 @@ if [ -n "$FROM" ]; then
 elif command -v git >/dev/null 2>&1; then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  echo "Baixando o motor de $REPO_URL ..."
-  git clone --quiet --depth 1 --branch "$REPO_REF" "$REPO_URL" "$tmp/download"
+  echo "Baixando o motor de $REPO_URL (ref: $REPO_REF) ..."
+  if ! git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$REPO_REF" "$REPO_URL" "$tmp/download" 2>/dev/null; then
+    echo "❌ ref '$REPO_REF' não encontrada em $REPO_URL." >&2
+    echo "   Confira as versões em $REPO_URL/releases ou use --ref main." >&2
+    exit 1
+  fi
   SRC="$tmp/download"
 else
   need curl
   need tar
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
-  echo "Baixando o motor de $REPO_URL (curl) ..."
-  curl -fsSL "$REPO_URL/archive/refs/heads/$REPO_REF.tar.gz" -o "$tmp/kamelon.tar.gz"
+  echo "Baixando o motor de $REPO_URL (ref: $REPO_REF) ..."
+  # Tag (refs/tags) ou branch (refs/heads): tenta tag primeiro.
+  if ! curl -fsSL "$REPO_URL/archive/refs/tags/$REPO_REF.tar.gz" -o "$tmp/kamelon.tar.gz" 2>/dev/null; then
+    if ! curl -fsSL "$REPO_URL/archive/refs/heads/$REPO_REF.tar.gz" -o "$tmp/kamelon.tar.gz" 2>/dev/null; then
+      echo "❌ ref '$REPO_REF' não encontrada em $REPO_URL." >&2
+      echo "   Confira as versões em $REPO_URL/releases ou use --ref main." >&2
+      exit 1
+    fi
+  fi
   tar -xzf "$tmp/kamelon.tar.gz" -C "$tmp"
   if ! SRC="$(resolve_src_from_dir "$tmp")"; then
     echo "❌ Pacote inválido: nenhum diretório com AGENTS.md no download." >&2

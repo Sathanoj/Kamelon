@@ -42,6 +42,32 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 
 Sem `meu-projeto`, instala na pasta atual. O `main.zip` do GitHub continua existindo, mas **muda a cada commit** — para produção, use a release versionada.
 
+### Fixar a versão sem baixar nada à mão
+
+O 1-liner acima instala a `main` (mutável). Para instalar uma versão exata, use `--ref`:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.sh) meu-projeto --ref v0.0.2
+```
+
+```powershell
+$s = irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1; & ([scriptblock]::Create($s)) meu-projeto --ref v0.0.2
+```
+
+Sem git instalado, o instalador baixa `refs/tags/<ref>.tar.gz`; com git, faz `clone --branch <ref>`.
+
+### Flags dos instaladores
+
+| Flag | Efeito |
+|---|---|
+| `<destino>` | pasta onde instalar (default: pasta atual) |
+| `--force` | atualiza arquivos **do motor** que você modificou; nunca apaga os seus nem toca em `.vscode/` existente |
+| `--dry-run` | mostra o plano, não escreve nada |
+| `--from <pasta>` | instala de um pacote/diretório local (offline) |
+| `--ref <tag>` | instala uma versão exata (default: `main`) |
+
+`--from` e `--ref` são exclusivos (um é local, o outro remoto). Flag desconhecida falha com `exit 1` antes de escrever qualquer coisa.
+
 ### npm (futuro)
 
 ```bash

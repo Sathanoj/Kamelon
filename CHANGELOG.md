@@ -19,6 +19,10 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 ### Alterado
 - README aponta para a **release versionada** (`kamelon-<ver>.zip`/`.tar.gz` + `SHA256SUMS`) em vez do `main.zip` mutável, com instruções de instalação offline via `--from`.
 - Build do release fixa `TZ=UTC` (o formato `.zip` grava hora local; UTC torna o rebuild reprodutível).
+- `package.json`: `repository`, `homepage` e `bugs` declarados (exigidos para uma página de pacote útil no npm).
+
+### Adicionado
+- `--ref <tag>` nos instaladores: instala uma versão exata (`--ref v0.0.2`) em vez da `main` mutável. Com git usa `clone --branch`; sem git tenta `refs/tags/<ref>` e cai em `refs/heads/<ref>`. `--from` + `--ref` juntos falham com erro claro.
 
 ## [0.0.2] — 2026-12-09
 

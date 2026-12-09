@@ -161,6 +161,36 @@ test("install.sh --dry-run não escreve", { skip: !hasBash }, () => {
   assert.deepEqual(fs.readdirSync(dest), []);
 });
 
+test("install.sh recusa --from com --ref (semânticas exclusivas)", { skip: !hasBash }, () => {
+  const dest = tmpDir();
+  const r = sh(["--from", PKG, "--ref", "v0.0.2"], dest);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /não os dois/);
+  assert.deepEqual(fs.readdirSync(dest), []);
+});
+
+test("install.sh recusa --ref sem valor", { skip: !hasBash }, () => {
+  const dest = tmpDir();
+  const r = sh(["--ref"], dest);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--ref exige/);
+});
+
+test(
+  "install.sh --ref <tag> baixa a versão exata (rede)",
+  { skip: !hasBash || process.env.KAMELON_NETWORK_TEST !== "1" },
+  () => {
+    const dest = tmpDir();
+    const r = sh([dest, "--ref", "v0.0.2"], dest);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fs.existsSync(path.join(dest, "AGENTS.md")));
+
+    // o artefato da tag não tem o workflow de release (veio de .gitattributes da 0.0.2? não:
+    // v0.0.2 não tinha .gitattributes) -> aqui garantimos apenas que a versão é a pedida.
+    assert.match(r.stdout, /ref: v0\.0\.2/);
+  }
+);
+
 test("versão: package.json é a fonte única (K-12)", () => {
   const pkg = require("../package.json");
   const { PKG_VERSION } = require("../lib/version");

@@ -73,6 +73,17 @@ jobs:
           bash install.sh "$dest"
           test -f "$dest/AGENTS.md"
           node bin/kamelon.js validate "$dest"
+      - name: install.sh --ref <tag> (versão exata)
+        run: |
+          dest="$(mktemp -d)"
+          bash install.sh "$dest" --ref v0.0.2
+          test -f "$dest/AGENTS.md"
+          node bin/kamelon.js validate "$dest"
+      - name: install.sh recusa --from com --ref
+        run: |
+          if bash install.sh "$(mktemp -d)" --from . --ref v0.0.2; then
+            echo "::error::deveria falhar com --from + --ref"; exit 1
+          fi
 
   # 4. Regressão K-01: fallback curl (máquina sem git)
   install-sem-git:
@@ -89,6 +100,18 @@ jobs:
           done
           env -i HOME="$sandbox" PATH="$sandbox/bin" \
             /bin/bash install.sh "$dest"
+          test -f "$dest/AGENTS.md"
+          node bin/kamelon.js validate "$dest"
+      - name: install.sh --ref <tag> sem git (refs/tags via curl)
+        run: |
+          sandbox="$(mktemp -d)"
+          dest="$(mktemp -d)"
+          mkdir -p "$sandbox/bin"
+          for b in bash curl tar gzip mktemp rm mkdir cp dirname find cmp cat env ls; do
+            ln -sf "$(command -v $b)" "$sandbox/bin/$b"
+          done
+          env -i HOME="$sandbox" PATH="$sandbox/bin" \
+            /bin/bash install.sh "$dest" --ref v0.0.2
           test -f "$dest/AGENTS.md"
           node bin/kamelon.js validate "$dest"
 
@@ -118,3 +141,22 @@ jobs:
           & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--force' '--from' $env:GITHUB_WORKSPACE
           if (-not (Test-Path (Join-Path $dest 'AGENTS.md'))) { throw 'AGENTS.md ausente' }
           if (-not (Test-Path (Join-Path $dest '.agents/skills/minha/SKILL.md'))) { throw 'skill do usuario apagada' }
+      - name: install.ps1 --ref <tag> (versao exata)
+        shell: powershell
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP ("kamelon-" + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--ref' 'v0.0.2'
+          if (-not (Test-Path (Join-Path $dest 'AGENTS.md'))) { throw 'AGENTS.md ausente' }
+          if (-not (Test-Path (Join-Path $dest '.agents'))) { throw '.agents ausente' }
+      - name: install.ps1 recusa --from com --ref
+        shell: powershell
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP ("kamelon-" + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          $falhou = $false
+          try {
+            & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--from' $env:GITHUB_WORKSPACE '--ref' 'v0.0.2'
+          } catch { $falhou = $true }
+          if (-not $falhou) { throw 'deveria falhar com --from + --ref' }
+          if (Test-Path (Join-Path $dest 'AGENTS.md')) { throw 'instalou apesar do erro' }
