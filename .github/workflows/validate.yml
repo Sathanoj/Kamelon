@@ -59,7 +59,7 @@ jobs:
         run: |
           dest="$(mktemp -d)"
           bash install.sh "$dest" --from Kamelon
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest"
       - name: install.sh --force sem destino (regressão K-02)
         run: |
           dest="$(mktemp -d)"
@@ -72,13 +72,13 @@ jobs:
           dest="$(mktemp -d)"
           bash install.sh "$dest"
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest"
       - name: install.sh --ref <tag> (versão exata)
         run: |
           dest="$(mktemp -d)"
           bash install.sh "$dest" --ref v0.0.2
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest"
       - name: install.sh recusa --from com --ref
         run: |
           if bash install.sh "$(mktemp -d)" --from Kamelon --ref v0.0.2; then
@@ -101,7 +101,7 @@ jobs:
           env -i HOME="$sandbox" PATH="$sandbox/bin" \
             /bin/bash install.sh "$dest"
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest"
       - name: install.sh --ref <tag> sem git (refs/tags via curl)
         run: |
           sandbox="$(mktemp -d)"
@@ -113,7 +113,7 @@ jobs:
           env -i HOME="$sandbox" PATH="$sandbox/bin" \
             /bin/bash install.sh "$dest" --ref v0.0.2
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate "$dest"
+          node bin/kamelon.js validate --motor "$dest"
 
   # 5. Instalador do Windows (PowerShell)
   install-windows:
