@@ -16,6 +16,10 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 - Pipeline de release (`.github/workflows/release.yml`): tag `v*` → testes + health-check → `.tar.gz`, `.zip`, `.tgz` e `SHA256SUMS` no GitHub Release, com notas extraídas do CHANGELOG e validação de que a tag casa com `package.json`.
 - `.gitattributes` com `export-ignore`: os artefatos não levam `.github/`, `test/` nem `.gitignore`.
 
+### Alterado
+- README aponta para a **release versionada** (`kamelon-<ver>.zip`/`.tar.gz` + `SHA256SUMS`) em vez do `main.zip` mutável, com instruções de instalação offline via `--from`.
+- Build do release fixa `TZ=UTC` (o formato `.zip` grava hora local; UTC torna o rebuild reprodutível).
+
 ## [0.0.2] — 2026-12-09
 
 Primeira versão em que a instalação funciona em **todos** os caminhos suportados.

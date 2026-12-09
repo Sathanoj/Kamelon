@@ -50,6 +50,7 @@ jobs:
       - name: Gerar artefatos
         run: |
           set -euo pipefail
+          export TZ=UTC   # zip grava hora local: fixar UTC torna o rebuild reprodutível
           ver="${GITHUB_REF_NAME#v}"
           mkdir -p dist
 

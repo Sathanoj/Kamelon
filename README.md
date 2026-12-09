@@ -22,10 +22,25 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/instal
 irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 ```
 
-### Qualquer sistema — baixar o zip
+### Qualquer sistema — pacote da versão (recomendado para produção)
 
-1. Baixe <https://github.com/Sathanoj/Kamelon/archive/refs/heads/main.zip>
-2. Copie para a raiz do seu projeto: `AGENTS.md`, `.agents/`, `.claude-plugin/`, `.opencode/` — e a integração do Copilot apenas se o projeto **não** tem `.vscode/` (veja abaixo)
+1. Baixe em <https://github.com/Sathanoj/Kamelon/releases/latest>: `kamelon-<ver>.zip` (Windows) ou `kamelon-<ver>.tar.gz` (Linux/macOS)
+2. Confira a integridade com o `SHA256SUMS` baixado junto:
+   ```bash
+   sha256sum -c SHA256SUMS
+   ```
+   ```powershell
+   Get-FileHash .\kamelon-0.0.2.zip -Algorithm SHA256   # compare com SHA256SUMS
+   ```
+3. Extraia e instale a partir da pasta (funciona offline):
+   ```bash
+   bash kamelon-0.0.2/install.sh meu-projeto --from kamelon-0.0.2
+   ```
+   ```powershell
+   .\kamelon-0.0.2\install.ps1 meu-projeto --from .\kamelon-0.0.2
+   ```
+
+Sem `meu-projeto`, instala na pasta atual. O `main.zip` do GitHub continua existindo, mas **muda a cada commit** — para produção, use a release versionada.
 
 ### npm (futuro)
 
