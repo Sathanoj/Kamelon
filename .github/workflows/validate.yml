@@ -55,16 +55,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: install.sh --from Kamelon (pasta local)
+      - name: install.sh --from . (pasta local)
         run: |
           dest="$(mktemp -d)"
-          bash install.sh "$dest" --from Kamelon
+          bash install.sh "$dest" --from .
           node bin/kamelon.js validate --motor "$dest"
       - name: install.sh --force sem destino (regressão K-02)
         run: |
           dest="$(mktemp -d)"
           cd "$dest"
-          bash "$GITHUB_WORKSPACE/install.sh" --force --from "$GITHUB_WORKSPACE/Kamelon"
+          bash "$GITHUB_WORKSPACE/install.sh" --force --from "$GITHUB_WORKSPACE"
           test -f AGENTS.md
           test ! -e ./--force
       - name: install.sh baixando do GitHub (regressão K-01)
@@ -76,12 +76,12 @@ jobs:
       - name: install.sh --ref <tag> (versão exata)
         run: |
           dest="$(mktemp -d)"
-          bash install.sh "$dest" --ref v0.0.2
+          bash install.sh "$dest" --ref v0.0.3
           test -f "$dest/AGENTS.md"
           node bin/kamelon.js validate --motor "$dest"
       - name: install.sh recusa --from com --ref
         run: |
-          if bash install.sh "$(mktemp -d)" --from Kamelon --ref v0.0.2; then
+          if bash install.sh "$(mktemp -d)" --from . --ref v0.0.3; then
             echo "::error::deveria falhar com --from + --ref"; exit 1
           fi
 
@@ -111,7 +111,7 @@ jobs:
             ln -sf "$(command -v $b)" "$sandbox/bin/$b"
           done
           env -i HOME="$sandbox" PATH="$sandbox/bin" \
-            /bin/bash install.sh "$dest" --ref v0.0.2
+            /bin/bash install.sh "$dest" --ref v0.0.3
           test -f "$dest/AGENTS.md"
           node bin/kamelon.js validate --motor "$dest"
 
@@ -146,7 +146,7 @@ jobs:
         run: |
           $dest = Join-Path $env:RUNNER_TEMP ("kamelon-" + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $dest | Out-Null
-          & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--ref' 'v0.0.2'
+          & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--ref' 'v0.0.3'
           if (-not (Test-Path (Join-Path $dest 'AGENTS.md'))) { throw 'AGENTS.md ausente' }
           if (-not (Test-Path (Join-Path $dest '.agents'))) { throw '.agents ausente' }
       - name: install.ps1 recusa --from com --ref
@@ -156,7 +156,7 @@ jobs:
           New-Item -ItemType Directory -Path $dest | Out-Null
           $falhou = $false
           try {
-            & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--from' $env:GITHUB_WORKSPACE '--ref' 'v0.0.2'
+            & (Join-Path $env:GITHUB_WORKSPACE 'install.ps1') $dest '--from' $env:GITHUB_WORKSPACE '--ref' 'v0.0.3'
           } catch { $falhou = $true }
           if (-not $falhou) { throw 'deveria falhar com --from + --ref' }
           if (Test-Path (Join-Path $dest 'AGENTS.md')) { throw 'instalou apesar do erro' }
