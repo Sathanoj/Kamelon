@@ -231,7 +231,8 @@ test("notas do release saem do CHANGELOG (K-19)", () => {
   const section = extractVersionSection(changelog, pkg.version);
   assert.ok(section, "versão atual sem seção no CHANGELOG — release falharia");
   assert.match(section, new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`));
-  assert.match(section, /### Corrigido/);
+  // Aceita qualquer seção padrão (Corrigido, Adicionado, Alterado, Removido)
+  assert.match(section, /### (Corrigido|Adicionado|Alterado|Removido)/);
   assert.ok(!section.includes("## [0.0.1-alpha]"), "vazou a seção da versão anterior");
 
   assert.equal(extractVersionSection(changelog, "9.9.9"), null);
@@ -277,7 +278,8 @@ test("kamelon doctor: relatório básico", () => {
   cli(["init", dest]);
   const r = cli(["doctor", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Versão instalada: 0\.0\.2/);
+  const pkgVer = require("../package.json").version;
+  assert.match(r.stdout, new RegExp(`Versão instalada: ${pkgVer.replace(/\./g, "\\.")}`));
   assert.match(r.stdout, /Manifesto íntegro/);
   assert.match(r.stdout, /todos os arquivos conferem/);
 });
@@ -305,7 +307,8 @@ test("kamelon status: motor instalado", () => {
   cli(["init", dest]);
   const r = cli(["status", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Versão:.*0\.0\.2/);
+  const pkgVer = require("../package.json").version;
+  assert.match(r.stdout, new RegExp(`Versão:.*${pkgVer.replace(/\./g, "\\.")}`));
   assert.match(r.stdout, /instalado/);
 });
 
@@ -391,7 +394,8 @@ test("kamelon uninstall: sem motor, falha com mensagem clara", () => {
 test("kamelon upgrade: não há upgrade se já está na latest", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  const r = cli(["upgrade", "--motor", motorDir(dest), "--to", "0.0.2"]);
+  const pkgVer = require("../package.json").version;
+  const r = cli(["upgrade", "--motor", motorDir(dest), "--to", pkgVer]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Já está na versão/);
 });

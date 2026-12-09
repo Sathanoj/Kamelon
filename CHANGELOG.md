@@ -11,21 +11,18 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
 ## [Não publicado]
 
-### Alterado
-- README reescrito: fluxo "npm → 1-linha → release" em vez de ordem inversa; eliminada seção "npm (futuro)", "pré-pré-alpha" do status, parágrafos introdutórios inchados e tabela de flags duplicada. Agora tem 140 linhas, metade do que era.
+## [0.0.3] — 2026-12-09
 
 ### Adicionado
-- Licença **Apache-2.0** (`LICENSE` + `NOTICE`); `package.json` passa a declarar `Apache-2.0`.
-- Pipeline de release (`.github/workflows/release.yml`): tag `v*` → testes + health-check → `.tar.gz`, `.zip`, `.tgz` e `SHA256SUMS` no GitHub Release, com notas extraídas do CHANGELOG e validação de que a tag casa com `package.json`.
-- `.gitattributes` com `export-ignore`: os artefatos não levam `.github/`, `test/` nem `.gitignore`.
+- **Modo B (subpasta) funcional** — `kamelon init meu-app` cria `meu-app/Kamelon/` (motor) + `meu-app/docs/` (produto). Flag global `--motor` em todos os subcomandos (K-07).
+- **Marketplace Claude válido** — `.claude-plugin/marketplace.json` com schema oficial (`plugins[]`) + plugin com 4 skills; validação no health-check (K-06).
+- **Manifest + ciclo de vida** — `.agents/.manifest.json` (hashes por arquivo), `kamelon doctor`, `upgrade`, `uninstall`, `status` (K-04).
+- `--ref <tag>` nos instaladores — instala versão exata (`--ref v0.0.2`) em vez da `main` mutável.
 
 ### Alterado
-- README aponta para a **release versionada** (`kamelon-<ver>.zip`/`.tar.gz` + `SHA256SUMS`) em vez do `main.zip` mutável, com instruções de instalação offline via `--from`.
-- Build do release fixa `TZ=UTC` (o formato `.zip` grava hora local; UTC torna o rebuild reprodutível).
-- `package.json`: `repository`, `homepage` e `bugs` declarados (exigidos para uma página de pacote útil no npm).
-
-### Adicionado
-- `--ref <tag>` nos instaladores: instala uma versão exata (`--ref v0.0.2`) em vez da `main` mutável. Com git usa `clone --branch`; sem git tenta `refs/tags/<ref>` e cai em `refs/heads/<ref>`. `--from` + `--ref` juntos falham com erro claro.
+- `kamelon init` cria estrutura subpasta por padrão (antes instalava na raiz).
+- Protocolos usam `MOTOR_DIR` para referências relativas (Modo B).
+- README reescrito: npm first, 140 linhas, sem "futuro"/"pré-pré-alpha".
 
 ## [0.0.2] — 2026-12-09
 
