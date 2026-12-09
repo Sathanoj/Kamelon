@@ -76,7 +76,7 @@ Com as respostas:
 ## Transição de Estado (Portão 2)
 Somente após o usuário aprovar os documentos da análise:
 - Atualize `docs/SESSION.md` para `Estado Atual: PLANNING`.
-- Passe imediatamente para `.agents/protocols/03-planning/SKILL.md`.
+- Passe imediatamente para `MOTOR_DIR/.agents/protocols/03-planning/SKILL.md`.
 
 ## Comportamento Esperado
 - Você é um analista: ouça, adapte, aperte onde há ambiguidade.

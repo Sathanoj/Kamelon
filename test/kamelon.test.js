@@ -34,41 +34,47 @@ test("init instala núcleo e integrações em diretório vazio", () => {
   const r = cli(["init", dest], dest);
   assert.equal(r.status, 0, r.stderr);
 
-  assert.ok(fs.existsSync(path.join(dest, "AGENTS.md")));
-  assert.ok(fs.existsSync(path.join(dest, ".agents/protocols/01-setup/SKILL.md")));
-  assert.ok(fs.existsSync(path.join(dest, ".opencode/opencode.json")));
-  assert.ok(fs.existsSync(path.join(dest, ".claude-plugin/marketplace.json")));
-  assert.ok(fs.existsSync(path.join(dest, ".vscode/settings.json")));
+  const md = path.join(dest, "Kamelon");
+  assert.ok(fs.existsSync(path.join(md, "AGENTS.md")));
+  assert.ok(fs.existsSync(path.join(md, ".agents/protocols/01-setup/SKILL.md")));
+  assert.ok(fs.existsSync(path.join(md, ".opencode/opencode.json")));
+  assert.ok(fs.existsSync(path.join(md, ".claude-plugin/marketplace.json")));
+  assert.ok(fs.existsSync(path.join(md, ".vscode/settings.json")));
+  // docs/ no workspace root
+  assert.ok(fs.existsSync(path.join(dest, "docs")));
 });
 
 test("init é idempotente (segunda execução não altera nada)", () => {
   const dest = tmpDir();
   cli(["init", dest], dest);
-  const before = read(path.join(dest, "AGENTS.md"));
+  const md = path.join(dest, "Kamelon");
+  const before = read(path.join(md, "AGENTS.md"));
 
   const r = cli(["init", dest], dest);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /já presente e idêntico/);
-  assert.equal(read(path.join(dest, "AGENTS.md")), before);
+  assert.equal(read(path.join(md, "AGENTS.md")), before);
 });
 
 test("conflito sem --force não sobrescreve arquivo do motor", () => {
   const dest = tmpDir();
   cli(["init", dest], dest);
-  fs.appendFileSync(path.join(dest, "AGENTS.md"), "\n<!-- custom -->\n");
+  const md = path.join(dest, "Kamelon");
+  fs.appendFileSync(path.join(md, "AGENTS.md"), "\n<!-- custom -->\n");
 
   const r = cli(["init", dest], dest);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /conflito/);
-  assert.match(read(path.join(dest, "AGENTS.md")), /custom/);
+  assert.match(read(path.join(md, "AGENTS.md")), /custom/);
 });
 
 test("--force atualiza arquivo do motor e PRESERVA skills de terceiros", () => {
   const dest = tmpDir();
   cli(["init", dest], dest);
+  const md = path.join(dest, "Kamelon");
 
-  fs.appendFileSync(path.join(dest, "AGENTS.md"), "\n<!-- custom -->\n");
-  const skill = path.join(dest, ".agents/skills/minha-skill/SKILL.md");
+  fs.appendFileSync(path.join(md, "AGENTS.md"), "\n<!-- custom -->\n");
+  const skill = path.join(md, ".agents/skills/minha-skill/SKILL.md");
   fs.mkdirSync(path.dirname(skill), { recursive: true });
   fs.writeFileSync(skill, "---\nname: minha-skill\ndescription: terceiros\n---\n");
 
@@ -76,7 +82,7 @@ test("--force atualiza arquivo do motor e PRESERVA skills de terceiros", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.ok(fs.existsSync(skill), "skill do usuário foi apagada");
   assert.equal(
-    read(path.join(dest, "AGENTS.md")),
+    read(path.join(md, "AGENTS.md")),
     read(path.join(PKG, "AGENTS.md")),
     "arquivo do motor não foi atualizado"
   );
@@ -115,7 +121,7 @@ test("validate: falha sem motor, aprova instalação", () => {
   const dest = tmpDir();
   assert.equal(cli(["validate", dest], dest).status, 1);
   cli(["init", dest], dest);
-  const r = cli(["validate", dest], dest);
+  const r = cli(["validate", "--motor", path.join(dest, "Kamelon")], dest);
   assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /íntegro/);
 });
@@ -233,12 +239,17 @@ test("notas do release saem do CHANGELOG (K-19)", () => {
 
 // --- Testes K-04: Manifesto, doctor, upgrade, uninstall, status ---
 
+// Helper: motor dir é <dest>/Kamelon/
+function motorDir(dest) {
+  return path.join(dest, "Kamelon");
+}
+
 test("kamelon init cria .agents/.manifest.json (K-04)", () => {
   const dest = tmpDir();
   const r = cli(["init", dest]);
   assert.equal(r.status, 0, r.stderr);
 
-  const mf = path.join(dest, ".agents/.manifest.json");
+  const mf = path.join(motorDir(dest), ".agents/.manifest.json");
   assert.ok(fs.existsSync(mf), "manifesto ausente");
   const m = JSON.parse(read(mf));
   assert.equal(m.motor, "kamelon");
@@ -247,7 +258,7 @@ test("kamelon init cria .agents/.manifest.json (K-04)", () => {
   assert.ok(m.files["AGENTS.md"], "AGENTS.md não indexado");
   assert.ok(m.files[".agents/protocols/01-setup/SKILL.md"], "protocolo não indexado");
 
-  // docs/.kamelon-version
+  // docs/.kamelon-version (no workspace root, não no motor)
   const vf = path.join(dest, "docs/.kamelon-version");
   assert.ok(fs.existsSync(vf), "version file ausente");
   assert.equal(read(vf).trim(), require("../package.json").version);
@@ -257,14 +268,14 @@ test("kamelon init --dry-run não cria manifesto", () => {
   const dest = tmpDir();
   const r = cli(["init", dest, "--dry-run"]);
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(!fs.existsSync(path.join(dest, ".agents/.manifest.json")));
+  assert.ok(!fs.existsSync(path.join(motorDir(dest), ".agents/.manifest.json")));
   assert.ok(!fs.existsSync(path.join(dest, "docs/.kamelon-version")));
 });
 
 test("kamelon doctor: relatório básico", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  const r = cli(["doctor", dest]);
+  const r = cli(["doctor", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Versão instalada: 0\.0\.2/);
   assert.match(r.stdout, /Manifesto íntegro/);
@@ -274,8 +285,8 @@ test("kamelon doctor: relatório básico", () => {
 test("kamelon doctor: detecta arquivo ausente", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  fs.rmSync(path.join(dest, "AGENTS.md"));
-  const r = cli(["doctor", dest]);
+  fs.rmSync(path.join(motorDir(dest), "AGENTS.md"));
+  const r = cli(["doctor", "--motor", motorDir(dest)]);
   assert.notEqual(r.status, 0, "deveria falhar");
   assert.match(r.stdout, /AUSENTE/);
 });
@@ -283,8 +294,8 @@ test("kamelon doctor: detecta arquivo ausente", () => {
 test("kamelon doctor: detecta arquivo modificado (exit 0 info)", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  fs.writeFileSync(path.join(dest, "AGENTS.md"), "# adulterado\n");
-  const r = cli(["doctor", dest]);
+  fs.writeFileSync(path.join(motorDir(dest), "AGENTS.md"), "# adulterado\n");
+  const r = cli(["doctor", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, "modificados não causam falha");
   assert.match(r.stdout, /MODIFICADO|modificado/);
 });
@@ -292,7 +303,7 @@ test("kamelon doctor: detecta arquivo modificado (exit 0 info)", () => {
 test("kamelon status: motor instalado", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  const r = cli(["status", dest]);
+  const r = cli(["status", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Versão:.*0\.0\.2/);
   assert.match(r.stdout, /instalado/);
@@ -301,7 +312,7 @@ test("kamelon status: motor instalado", () => {
 test("kamelon status: sem docs/, mostra mensagem adequada", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  const r = cli(["status", dest]);
+  const r = cli(["status", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Sessão.*nenhuma sessão/);
   assert.match(r.stdout, /Plano.*nenhum plano/);
@@ -313,7 +324,7 @@ test("kamelon status: lê docs/ quando existe", () => {
   fs.mkdirSync(path.join(dest, "docs"), { recursive: true });
   fs.writeFileSync(path.join(dest, "docs/SESSION.md"), "## Fase Atual\nANALYSIS\n");
   fs.writeFileSync(path.join(dest, "docs/PLAN.md"), "### Etapa 1\n[x] feito\n### Etapa 2\n[x] feito\n### Etapa 3\n[~] bloqueado\n");
-  const r = cli(["status", dest]);
+  const r = cli(["status", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /fase ANALYSIS/i);
   assert.match(r.stdout, /3 etapa.*2 concluída.*1 bloqueada/);
@@ -326,11 +337,11 @@ test("kamelon uninstall: sem --purge preserva docs/ do usuário", () => {
   fs.mkdirSync(path.join(dest, "docs"), { recursive: true });
   fs.writeFileSync(path.join(dest, "docs/meu-doc.md"), "# Documento do meu projeto\n");
 
-  const r = cli(["uninstall", dest]);
+  const r = cli(["uninstall", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
 
   // Motor foi removido
-  assert.ok(!fs.existsSync(path.join(dest, ".agents/.manifest.json")));
+  assert.ok(!fs.existsSync(path.join(motorDir(dest), ".agents/.manifest.json")));
   // docs do usuário intacto
   assert.ok(fs.existsSync(path.join(dest, "docs/meu-doc.md")));
   // mas .kamelon-version foi removido
@@ -343,7 +354,7 @@ test("kamelon uninstall: --purge remove docs/", () => {
   fs.mkdirSync(path.join(dest, "docs"), { recursive: true });
   fs.writeFileSync(path.join(dest, "docs/meu-doc.md"), "# conteúdo");
 
-  const r = cli(["uninstall", dest, "--purge"]);
+  const r = cli(["uninstall", "--motor", motorDir(dest), "--purge"]);
   assert.equal(r.status, 0, r.stderr);
   assert.ok(!fs.existsSync(path.join(dest, "docs")), "docs/ deveria ter sido removido");
 });
@@ -351,28 +362,28 @@ test("kamelon uninstall: --purge remove docs/", () => {
 test("kamelon uninstall: preserva skills do usuário", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  fs.mkdirSync(path.join(dest, ".agents/skills/minha-skills"), { recursive: true });
-  fs.writeFileSync(path.join(dest, ".agents/skills/minha-skills/SKILL.md"), "---\nname: minha\n---\n");
+  fs.mkdirSync(path.join(motorDir(dest), ".agents/skills/minha-skills"), { recursive: true });
+  fs.writeFileSync(path.join(motorDir(dest), ".agents/skills/minha-skills/SKILL.md"), "---\nname: minha\n---\n");
 
-  const r = cli(["uninstall", dest]);
+  const r = cli(["uninstall", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(fs.existsSync(path.join(dest, ".agents/skills/minha-skills/SKILL.md")), "skill foi apagada");
+  assert.ok(fs.existsSync(path.join(motorDir(dest), ".agents/skills/minha-skills/SKILL.md")), "skill foi apagada");
 });
 
 test("kamelon doctor: detecta skills de terceiro", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  fs.mkdirSync(path.join(dest, ".agents/skills/pdf"), { recursive: true });
-  fs.writeFileSync(path.join(dest, ".agents/skills/pdf/SKILL.md"), "---\nname: pdf\n---\n");
+  fs.mkdirSync(path.join(motorDir(dest), ".agents/skills/pdf"), { recursive: true });
+  fs.writeFileSync(path.join(motorDir(dest), ".agents/skills/pdf/SKILL.md"), "---\nname: pdf\n---\n");
 
-  const r = cli(["doctor", dest]);
+  const r = cli(["doctor", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /skill.*de terceiro.*pdf/);
 });
 
 test("kamelon uninstall: sem motor, falha com mensagem clara", () => {
   const dest = tmpDir();
-  const r = cli(["uninstall", dest]);
+  const r = cli(["uninstall", "--motor", motorDir(dest)]);
   assert.notEqual(r.status, 0, "deveria falhar sem motor");
   assert.match(r.stdout || r.stderr, /não encontrado/);
 });
@@ -380,7 +391,7 @@ test("kamelon uninstall: sem motor, falha com mensagem clara", () => {
 test("kamelon upgrade: não há upgrade se já está na latest", () => {
   const dest = tmpDir();
   cli(["init", dest]);
-  const r = cli(["upgrade", dest, "--to", "0.0.2"]);
+  const r = cli(["upgrade", "--motor", motorDir(dest), "--to", "0.0.2"]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Já está na versão/);
 });
@@ -389,7 +400,7 @@ test("kamelon upgrade --dry-run: plano sem escrever", () => {
   const dest = tmpDir();
   cli(["init", dest]);
   // versão inexistente: o dry-run não baixa, só mostra plano
-  const r = cli(["upgrade", dest, "--dry-run", "--to", "9.9.9-test"]);
+  const r = cli(["upgrade", "--motor", motorDir(dest), "--dry-run", "--to", "9.9.9-test"]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /\(dry-run\)/);
 });

@@ -12,28 +12,30 @@ const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
 
 Uso:
-  kamelon init [dir] [--force] [--dry-run]   Instala o motor em [dir] (default: pasta atual)
-  kamelon validate [dir]                     Health-check do motor instalado em [dir] (default: pasta atual)
-  kamelon doctor [dir]                       Diagnóstico: versão, integridade, conflitos
-  kamelon upgrade [dir] [--to <ver>]         Atualiza o motor para a versão especificada (default: latest)
-  kamelon uninstall [dir] [--purge]          Remove o motor (--purge remove docs/ também)
-  kamelon status [dir]                       Resumo da sessão atual
+  kamelon init [dir] [--force] [--dry-run]   Cria projeto em [dir] com motor em [dir]/Kamelon/
+  kamelon validate [dir] [--motor <path>]    Health-check do motor (default: pasta atual ou --motor)
+  kamelon doctor [dir] [--motor <path>]      Diagnóstico: versão, integridade, conflitos
+  kamelon upgrade [dir] [--to <ver>] [--motor <path>]  Atualiza motor (default: latest)
+  kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
+  kamelon status [dir] [--motor <path>]      Resumo da sessão atual
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
 Exemplos:
-  kamelon init
+  kamelon init meu-app
   kamelon init meu-app --force
   kamelon init --dry-run
-  kamelon doctor
-  kamelon upgrade --to v0.0.3
-  kamelon uninstall
+  kamelon validate --motor Kamelon
+  kamelon doctor --motor Kamelon
+  kamelon upgrade --to v0.0.3 --motor Kamelon
+  kamelon uninstall --motor Kamelon
 `;
 
 const INIT_HELP = `
 Uso: kamelon init [dir] [--force] [--dry-run]
 
-  dir        destino da instalação (default: pasta atual)
+  dir        workspace root do projeto (default: pasta atual).
+             Cria: <dir>/Kamelon/ (motor) + <dir>/docs/ (produto)
   --force    atualiza arquivos do motor que você já modificou
              (nunca remove arquivos seus: skills em .agents/skills/ são preservadas,
              e .vscode/ existente nunca é tocado)
@@ -41,9 +43,10 @@ Uso: kamelon init [dir] [--force] [--dry-run]
 `;
 
 const VALIDATE_HELP = `
-Uso: kamelon validate [dir]
+Uso: kamelon validate [dir] [--motor <path>]
 
   dir        projeto a validar (default: pasta atual)
+  --motor    caminho para o motor (ex.: Kamelon)
 `;
 
 /** Separa flags de posicionais, recusando flags desconhecidas. */
@@ -123,9 +126,20 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] || "help";
 
+  // Parser global para --motor (flag com valor)
+  let motorPath = null;
+  const globalArgs = args.slice(1);
+  for (let i = 0; i < globalArgs.length; i++) {
+    if (globalArgs[i] === "--motor" && i + 1 < globalArgs.length) {
+      motorPath = path.resolve(globalArgs[i + 1]);
+      globalArgs.splice(i, 2);
+      i--;
+    }
+  }
+
   switch (command) {
     case "init": {
-      const { flags, positional, unknown } = parseArgs(args.slice(1), ["--force", "--dry-run", "--help"]);
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--force", "--dry-run", "--help"]);
       if (unknown.length) {
         fail(`flag desconhecida: ${unknown.join(", ")}`, INIT_HELP);
         break;
@@ -141,10 +155,25 @@ async function main() {
 
       const force = flags.has("--force");
       const dryRun = flags.has("--dry-run");
-      const dir = positional[0] || process.cwd();
-      const r = await init(dir, { force, dryRun });
+      const workspaceRoot = positional[0] ? path.resolve(positional[0]) : process.cwd();
+      const motorDir = path.join(workspaceRoot, "Kamelon");
 
-      console.log(`🦎 Kamelon ${dryRun ? "(dry-run) " : ""}em: ${r.dest}`);
+      // Cria docs/ no workspace root
+      if (!dryRun) {
+        const docsDir = path.join(workspaceRoot, "docs");
+        fs.mkdirSync(docsDir, { recursive: true });
+      }
+
+      const r = await init(motorDir, { force, dryRun, workspaceRoot });
+
+      // Escreve manifest + version file no workspace root
+      if (!dryRun) {
+        writeManifest(motorDir, "npm", workspaceRoot);
+      }
+
+      console.log(`🦎 Kamelon ${dryRun ? "(dry-run) " : ""}criado em: ${workspaceRoot}`);
+      console.log(`   Motor: ${motorDir}`);
+      console.log(`   Produto (docs/): ${workspaceRoot}/docs`);
       if (dryRun) console.log("  (dry-run) nada foi escrito no disco.");
       if (r.inProgress) {
         console.log("  ⚠ Projeto em andamento — seu código NÃO foi alterado.");
@@ -175,14 +204,14 @@ async function main() {
       }
 
       if (!dryRun && !r.missing.length && !r.blocked.length) {
-        console.log('\nPróximo passo: abra o OpenCode / Claude Code / Copilot nesta pasta e diga:');
+        console.log('\nPróximo passo: abra o OpenCode / Claude Code / Copilot na pasta do PRODUTO e diga:');
         console.log('  "Inicie o Kamelon"');
       }
       break;
     }
 
     case "validate": {
-      const { positional, unknown, flags } = parseArgs(args.slice(1), ["--help"]);
+      const { positional, unknown, flags } = parseArgs(globalArgs, ["--help", "--motor"]);
       if (unknown.length) {
         fail(`flag desconhecida: ${unknown.join(", ")}`, VALIDATE_HELP);
         break;
@@ -195,7 +224,7 @@ async function main() {
         fail(`esperado no máximo 1 diretório, recebi ${positional.length}`, VALIDATE_HELP);
         break;
       }
-      const dir = positional[0] || process.cwd();
+      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
       const r = validate(dir);
       console.log(r.summary);
       for (const e of r.errors) console.log(e);
@@ -205,8 +234,16 @@ async function main() {
     }
 
     case "doctor": {
-      const { positional } = parseArgs(args.slice(1), ["--help"]);
-      const dir = positional[0] || process.cwd();
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--motor"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(`Uso: kamelon doctor [dir] [--motor <path>]\n\n  --motor  caminho para o motor (ex.: Kamelon)`);
+        break;
+      }
+      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado ou manifesto ausente em", dir);
@@ -248,7 +285,7 @@ async function main() {
     }
 
     case "upgrade": {
-      const upgradeArgs = args.slice(1);
+      const upgradeArgs = globalArgs;
       // Parser que lida com --to <val> (flag com valor)
       const upgradeFlags = new Set();
       const positional = [];
@@ -264,13 +301,13 @@ async function main() {
           positional.push(a);
         }
       }
-      const unknown = [...upgradeFlags].filter((f) => !["--force", "--dry-run", "--help"].includes(f));
+      const unknown = [...upgradeFlags].filter((f) => !["--force", "--dry-run", "--help", "--motor"].includes(f));
       if (unknown.length) {
         fail(`flag desconhecida: ${unknown.join(", ")}`);
         break;
       }
       if (upgradeFlags.has("--help")) {
-        console.log(`Uso: kamelon upgrade [dir] [--force] [--dry-run] [--to <ver>]\n\n  --to <ver>  versão alvo (default: latest publicada no npm)\n  --force     sobrescreve arquivos modificados do motor\n  --dry-run   mostra o plano sem escrever`);
+        console.log(`Uso: kamelon upgrade [dir] [--force] [--dry-run] [--to <ver>] [--motor <path>]\n\n  --to <ver>  versão alvo (default: latest publicada no npm)\n  --force     sobrescreve arquivos modificados do motor\n  --dry-run   mostra o plano sem escrever`);
         break;
       }
       if (positional.length > 1) {
@@ -278,7 +315,7 @@ async function main() {
         break;
       }
 
-      const dir = positional[0] || process.cwd();
+      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado em", dir);
@@ -351,7 +388,11 @@ async function main() {
         printGroup("Integrações", r.integrations);
 
         // Re-escrever manifest com a nova versão
-        writeManifest(dir, "npm");
+        // Detectar workspace root: se motor termina em /Kamelon, pai é workspace
+        const wsRoot = dir.endsWith(path.sep + "Kamelon") || dir === "Kamelon"
+          ? path.dirname(dir)
+          : dir;
+        writeManifest(dir, "npm", wsRoot);
 
         // Arquivos modificados → .kamelon.new/
         if (vr.modified.length) {
@@ -375,13 +416,13 @@ async function main() {
     }
 
     case "uninstall": {
-      const { positional, unknown, flags } = parseArgs(args.slice(1), ["--purge", "--dry-run", "--help"]);
+      const { positional, unknown, flags } = parseArgs(globalArgs, ["--purge", "--dry-run", "--help", "--motor"]);
       if (unknown.length) {
         fail(`flag desconhecida: ${unknown.join(", ")}`);
         break;
       }
       if (flags.has("--help")) {
-        console.log(`Uso: kamelon uninstall [dir] [--purge] [--dry-run]\n\n  --purge   remove docs/ também\n  --dry-run  mostra o que seria removido sem alterar`);
+        console.log(`Uso: kamelon uninstall [dir] [--purge] [--dry-run] [--motor <path>]\n\n  --purge   remove docs/ também\n  --dry-run  mostra o que seria removido sem alterar`);
         break;
       }
       if (positional.length > 1) {
@@ -389,7 +430,7 @@ async function main() {
         break;
       }
 
-      const dir = positional[0] || process.cwd();
+      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado em", dir);
@@ -439,16 +480,19 @@ async function main() {
         }
       }
 
-      // Remove docs/.kamelon-version se não for --purge
-      const versionFile = path.join(dir, "docs/.kamelon-version");
+      // Detectar workspace root: se motor termina em /Kamelon, pai é workspace
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+
+      // Remove docs/.kamelon-version se não for --purge (no workspace root)
+      const versionFile = path.join(wsRoot, "docs/.kamelon-version");
       if (!dryRun && fs.existsSync(versionFile)) {
         if (purge) {
-          fs.rmSync(path.join(dir, "docs"), { recursive: true, force: true });
+          fs.rmSync(path.join(wsRoot, "docs"), { recursive: true, force: true });
         } else {
           // remove só o version file, deixa docs/ do usuário
           fs.rmSync(versionFile);
           // tenta limpar docs/ se vazio
-          try { fs.rmdirSync(path.join(dir, "docs")); } catch {}
+          try { fs.rmdirSync(path.join(wsRoot, "docs")); } catch {}
         }
       }
 
@@ -463,12 +507,20 @@ async function main() {
     }
 
     case "status": {
-      const { positional } = parseArgs(args.slice(1), ["--help"]);
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--motor"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(`Uso: kamelon status [dir] [--motor <path>]\n\n  --motor  caminho para o motor (ex.: Kamelon)`);
+        break;
+      }
       if (positional.length > 1) {
         fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
         break;
       }
-      const dir = positional[0] || process.cwd();
+      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
 
       const manifest = readManifest(dir);
       if (!manifest) {
@@ -477,12 +529,15 @@ async function main() {
         break;
       }
 
+      // Detectar workspace root: se motor termina em /Kamelon, pai é workspace
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+
       console.log(`🦎 Kamelon status — ${dir}`);
       console.log(`   Versão:  ${manifest.version}`);
       console.log(`   Motor:   ${manifest.installedAt ? "instalado" : "desconhecido"}`);
 
-      // docs/SESSION.md
-      const sessionFile = path.join(dir, "docs/SESSION.md");
+      // docs/SESSION.md (no workspace root)
+      const sessionFile = path.join(wsRoot, "docs/SESSION.md");
       if (fs.existsSync(sessionFile)) {
         const sessionContent = fs.readFileSync(sessionFile, "utf8");
         const phaseMatch = sessionContent.match(/## Fase Atual\s*\n\s*(ANALYSIS|PLANNING|EXECUTION)/i);
@@ -492,13 +547,13 @@ async function main() {
         console.log("   Sessão:  nenhuma sessão ativa (docs/SESSION.md não encontrado)");
       }
 
-      // docs/CONTEXT.md
-      if (fs.existsSync(path.join(dir, "docs/CONTEXT.md"))) {
+      // docs/CONTEXT.md (no workspace root)
+      if (fs.existsSync(path.join(wsRoot, "docs/CONTEXT.md"))) {
         console.log("   Contexto: docs/CONTEXT.md presente");
       }
 
-      // docs/PLAN.md
-      const planFile = path.join(dir, "docs/PLAN.md");
+      // docs/PLAN.md (no workspace root)
+      const planFile = path.join(wsRoot, "docs/PLAN.md");
       if (fs.existsSync(planFile)) {
         const planContent = fs.readFileSync(planFile, "utf8");
         const totalSteps = (planContent.match(/^### /gm) || []).length;

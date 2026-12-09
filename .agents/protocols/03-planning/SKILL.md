@@ -36,4 +36,4 @@ Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado)
    - Apresente o resumo das etapas ao usuário e peça aprovação:
      > "Plano gerado em `docs/PLAN.md` com [N] etapas, todas com resultado visível. Autoriza eu iniciar a execução da **Etapa 1**?"
 6. **Transição de Estado:**
-   - Somente após aprovação, atualize `docs/SESSION.md` para `Estado Atual: EXECUTION | Etapa Ativa: 1` e acione `.agents/protocols/04-execution/SKILL.md`.
+   - Somente após aprovação, atualize `docs/SESSION.md` para `Estado Atual: EXECUTION | Etapa Ativa: 1` e acione `MOTOR_DIR/.agents/protocols/04-execution/SKILL.md`.

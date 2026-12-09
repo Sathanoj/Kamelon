@@ -15,14 +15,16 @@ O produto **nunca** é criado dentro da pasta do motor. Determine:
 
 ```
 WORKSPACE_ROOT = diretório onde a sessão/ferramenta foi iniciada
-PASTA_DO_MOTOR = diretório que contém AGENTS.md e .agents/
+MOTOR_DIR      = diretório que contém AGENTS.md e .agents/ (pode ser WORKSPACE_ROOT ou subpasta)
 ```
 
-- Se `PASTA_DO_MOTOR == WORKSPACE_ROOT` → **Modo A (embutido):** o produto nasce no próprio `WORKSPACE_ROOT`.
-- Se `PASTA_DO_MOTOR` está em um subnível do `WORKSPACE_ROOT` (ex.: `<projeto>/Kamelon/`) → **Modo B (subpasta):** o produto nasce no `WORKSPACE_ROOT`; o motor permanece intocado.
+- Se `MOTOR_DIR == WORKSPACE_ROOT` → **Modo A (embutido):** o produto nasce no próprio `WORKSPACE_ROOT`.
+- Se `MOTOR_DIR` está em um subnível do `WORKSPACE_ROOT` (ex.: `<projeto>/Kamelon/`) → **Modo B (subpasta):** o produto nasce no `WORKSPACE_ROOT`; o motor permanece intocado.
 - Qualquer outro caso (motor em outro repo, caminho ambíguo) → **pergunte ao usuário** onde criar o produto, com as opções detectadas.
 
 `PRODUTO_DIR` = `WORKSPACE_ROOT` nos modos A e B.
+
+> **Nota:** Em Modo B, use `MOTOR_DIR` em todas as referências a protocolos/skills (ex.: `MOTOR_DIR/.agents/protocols/02-analysis/SKILL.md`). O Protocolo 01-setup define `MOTOR_DIR` automaticamente.
 
 ### 2. Inspeção Silenciosa
 Liste os arquivos e diretórios na raiz do **PRODUTO_DIR** (ignorando `.git`, `.agents`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e `README.md`).
@@ -48,7 +50,7 @@ Crie tudo em `PRODUTO_DIR`:
   - `Estado Atual: ANALYSIS`
   - `Cenário: [Novo ou Em Andamento]`
   - `Próximo Passo: Executar Protocolo 02-analysis`
-- Passe imediatamente para a execução de `.agents/protocols/02-analysis/SKILL.md`.
+- Passe imediatamente para a execução de `MOTOR_DIR/.agents/protocols/02-analysis/SKILL.md`.
 
 ## Comportamento Esperado
 - Seja direto: máximo 2-3 linhas de diagnóstico antes do pedido de autorização.

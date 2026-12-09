@@ -55,14 +55,16 @@ Toda entrega de análise, planejamento ou execução respeita estes contratos:
 6. **Resultado Visível:** nenhuma etapa do plano existe sem um resultado que o humano possa VER ou experimentar. Estrutura pura (favicons, sitemap, diretórios) não é etapa isolada — vem acompanhada do primeiro elemento visível.
 
 ## 6. Topologia e Instalação
-
+ 
 O Kamelon funciona em qualquer projeto, em três formas de instalação:
-
+ 
 - **Modo A — Embutido (cópia manual):** o motor (`AGENTS.md` + `.agents/` + integrações) é colado na raiz do projeto. Produto e motor coexistem na mesma pasta; o produto é criado nessa raiz.
-- **Modo B — Subpasta:** o motor fica numa subpasta (ex.: `<projeto>/Kamelon/`). O produto é criado no **workspace root** (a pasta onde a sessão foi iniciada) — **nunca** dentro da pasta do motor.
+- **Modo B — Subpasta (padrão do `kamelon init`):** o motor fica numa subpasta `Kamelon/` (ex.: `<projeto>/Kamelon/`). O **workspace root** é o **diretório pai** da pasta do motor — o produto nasce lá, **nunca** dentro de `Kamelon/`. O `AGENTS.md` dentro de `Kamelon/` **deve** declarar explicitamente: "workspace root = diretório pai".
 - **Modo C — CLI (roadmap):** `kamelon init` / `npm install` instala o motor na raiz do projeto (Modo A) e detecta projetos existentes.
-
+ 
 Regra universal: **o produto nasce no workspace root; o motor permanece onde está, intocado.** A detecção da topologia é responsabilidade do Protocolo 01-setup.
+ 
+> **Se o motor está em subpasta (ex.: `Kamelon/`):** a variável `MOTOR_DIR` deve ser usada em todos os caminhos relativos aos protocolos (ex.: `MOTOR_DIR/.agents/protocols/...`). O Protocolo 01-setup define `MOTOR_DIR` automaticamente ao detectar a instalação.
 
 ## 7. Ciclo de Feedback
 Após concluir a execução (MVP ou ciclo), o fluxo retorna à Análise (`/brd` ou `/plan`) para planejar novas melhorias — reiniciando o ciclo de portões.
