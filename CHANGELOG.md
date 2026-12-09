@@ -11,6 +11,9 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
 ## [Não publicado]
 
+### Alterado
+- README reescrito: fluxo "npm → 1-linha → release" em vez de ordem inversa; eliminada seção "npm (futuro)", "pré-pré-alpha" do status, parágrafos introdutórios inchados e tabela de flags duplicada. Agora tem 140 linhas, metade do que era.
+
 ### Adicionado
 - Licença **Apache-2.0** (`LICENSE` + `NOTICE`); `package.json` passa a declarar `Apache-2.0`.
 - Pipeline de release (`.github/workflows/release.yml`): tag `v*` → testes + health-check → `.tar.gz`, `.zip`, `.tgz` e `SHA256SUMS` no GitHub Release, com notas extraídas do CHANGELOG e validação de que a tag casa com `package.json`.
