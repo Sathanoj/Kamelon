@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 "use strict";
 
+const fs = require("node:fs");
+const path = require("node:path");
 const { init } = require("../lib/install");
 const { validate } = require("../lib/validate");
 const { PKG_VERSION } = require("../lib/version");
+const { read: readManifest, verify, detectUserSkills, write: writeManifest } = require("../lib/manifest");
 
 const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
@@ -11,6 +14,10 @@ const HELP = `
 Uso:
   kamelon init [dir] [--force] [--dry-run]   Instala o motor em [dir] (default: pasta atual)
   kamelon validate [dir]                     Health-check do motor instalado em [dir] (default: pasta atual)
+  kamelon doctor [dir]                       Diagnóstico: versão, integridade, conflitos
+  kamelon upgrade [dir] [--to <ver>]         Atualiza o motor para a versão especificada (default: latest)
+  kamelon uninstall [dir] [--purge]          Remove o motor (--purge remove docs/ também)
+  kamelon status [dir]                       Resumo da sessão atual
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
@@ -18,7 +25,9 @@ Exemplos:
   kamelon init
   kamelon init meu-app --force
   kamelon init --dry-run
-  kamelon validate
+  kamelon doctor
+  kamelon upgrade --to v0.0.3
+  kamelon uninstall
 `;
 
 const INIT_HELP = `
@@ -192,6 +201,322 @@ async function main() {
       for (const e of r.errors) console.log(e);
       console.log(r.ok ? "✅ Motor íntegro para distribuição." : "❌ Problemas encontrados.");
       process.exitCode = r.ok ? 0 : 1;
+      break;
+    }
+
+    case "doctor": {
+      const { positional } = parseArgs(args.slice(1), ["--help"]);
+      const dir = positional[0] || process.cwd();
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado ou manifesto ausente em", dir);
+        console.error("   Rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+
+      console.log(`🦎 Kamelon doctor — ${dir}`);
+      console.log(`   Versão instalada: ${manifest.version}`);
+      console.log(`   Instalado em:     ${manifest.installedAt ? new Date(manifest.installedAt).toLocaleString() : "?"}`);
+      console.log(`   Fonte:            ${manifest.source || "?"}`);
+
+      const vr = verify(dir, manifest);
+      if (vr.missing.length) {
+        console.log(`   ❌ ${vr.missing.length} arquivo(s) do motor AUSENTE(S):`);
+        for (const m of vr.missing) console.log(`       ${m}`);
+      }
+      if (vr.modified.length) {
+        console.log(`   ⚠ ${vr.modified.length} arquivo(s) do motor MODIFICADO(S):`);
+        for (const m of vr.modified) console.log(`       ${m}`);
+        console.log("   Use 'kamelon upgrade --force' para sobrescrever com a versão original.");
+      }
+
+      const userSkills = detectUserSkills(dir, manifest);
+      if (userSkills.length) {
+        console.log(`   ✔ ${userSkills.length} skill(s) de terceiro preservada(s): ${userSkills.join(", ")}`);
+      }
+
+      if (vr.missing.length) {
+        process.exitCode = 1;
+        console.log("   ❌ Manifesto com arquivos AUSENTES.");
+      } else if (vr.modified.length) {
+        console.log("   ⚠ Manifesto com arquivos modificados (exit 0 — informativo).");
+      } else {
+        console.log("   ✅ Manifesto íntegro — todos os arquivos conferem.");
+      }
+      break;
+    }
+
+    case "upgrade": {
+      const upgradeArgs = args.slice(1);
+      // Parser que lida com --to <val> (flag com valor)
+      const upgradeFlags = new Set();
+      const positional = [];
+      let targetVersion = "";
+      for (let i = 0; i < upgradeArgs.length; i++) {
+        const a = upgradeArgs[i];
+        if (a === "--to" && i + 1 < upgradeArgs.length) {
+          targetVersion = upgradeArgs[i + 1];
+          i++;
+        } else if (a.startsWith("-")) {
+          upgradeFlags.add(a);
+        } else {
+          positional.push(a);
+        }
+      }
+      const unknown = [...upgradeFlags].filter((f) => !["--force", "--dry-run", "--help"].includes(f));
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (upgradeFlags.has("--help")) {
+        console.log(`Uso: kamelon upgrade [dir] [--force] [--dry-run] [--to <ver>]\n\n  --to <ver>  versão alvo (default: latest publicada no npm)\n  --force     sobrescreve arquivos modificados do motor\n  --dry-run   mostra o plano sem escrever`);
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const dir = positional[0] || process.cwd();
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado em", dir);
+        process.exitCode = 1;
+        break;
+      }
+
+      const force = upgradeFlags.has("--force");
+      const dryRun = upgradeFlags.has("--dry-run");
+
+      if (!targetVersion) {
+        // latest do register npm
+        const { spawnSync } = require("node:child_process");
+        const npmView = spawnSync("npm", ["view", "kamelon", "version"], {
+          encoding: "utf8",
+          timeout: 10000,
+        });
+        if (npmView.status !== 0) {
+          fail("não foi possível obter a versão latest do npm. Use --to <ver> explícito.");
+          break;
+        }
+        targetVersion = npmView.stdout.trim();
+      }
+
+      const currentVersion = manifest.version;
+
+      if (currentVersion === targetVersion) {
+        console.log(`✔ Já está na versão ${currentVersion}. Nada a fazer.`);
+        break;
+      }
+
+      console.log(`🦎 Kamelon upgrade: ${currentVersion} → ${targetVersion}${dryRun ? " (dry-run)" : ""}`);
+
+      // Verificar integridade atual antes
+      const vr = verify(dir, manifest);
+      if (vr.modified.length && !force) {
+        console.log(`   ⚠ ${vr.modified.length} arquivo(s) modificado(s) — serão preservados (use --force para sobrescrever):`);
+        for (const m of vr.modified) console.log(`       ${m}`);
+      }
+
+      if (dryRun) {
+        console.log("   (dry-run) upgrade simulado. Nada foi alterado.");
+        break;
+      }
+
+      // Download da versão alvo via npm
+      const tmpDir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "kamelon-upgrade-"));
+      try {
+        const npmPack = require("node:child_process").spawnSync("npm", ["pack", `kamelon@${targetVersion}`, "--pack-destination", tmpDir], {
+          encoding: "utf8",
+          timeout: 30000,
+        });
+        if (npmPack.status !== 0) {
+          fail(`falha ao baixar kamelon@${targetVersion}: ${npmPack.stderr || npmPack.stdout}`);
+          break;
+        }
+        const tgz = fs.readdirSync(tmpDir).find((f) => f.endsWith(".tgz"));
+        if (!tgz) { fail("arquivo .tgz não encontrado após npm pack"); break; }
+
+        // Extrair
+        require("node:child_process").execSync(`tar -xzf ${path.join(tmpDir, tgz)} -C ${tmpDir}`, { stdio: "pipe" });
+        const srcNew = path.join(tmpDir, "package");
+
+        // Aplicar arquivo por arquivo, usando --force do usuário
+        const { init: runInstall } = require("../lib/install");
+        const r = await runInstall(dir, { force, dryRun });
+
+        console.log(`\n🦎 Upgrade concluído: ${currentVersion} → ${targetVersion}`);
+        printGroup("Núcleo", r.core);
+        printGroup("Integrações", r.integrations);
+
+        // Re-escrever manifest com a nova versão
+        writeManifest(dir, "npm");
+
+        // Arquivos modificados → .kamelon.new/
+        if (vr.modified.length) {
+          const backupDir = path.join(dir, ".kamelon.new");
+          fs.mkdirSync(backupDir, { recursive: true });
+          for (const rel of vr.modified) {
+            const srcFile = path.join(srcNew, rel);
+            const dstFile = path.join(backupDir, rel);
+            if (fs.existsSync(srcFile)) {
+              fs.mkdirSync(path.dirname(dstFile), { recursive: true });
+              fs.copyFileSync(srcFile, dstFile);
+            }
+          }
+          console.log(`   📦 ${vr.modified.length} arquivo(s) da nova versão copiado(s) para .kamelon.new/`);
+          console.log("      Revise e mescle manualmente os que desejar.");
+        }
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
+      break;
+    }
+
+    case "uninstall": {
+      const { positional, unknown, flags } = parseArgs(args.slice(1), ["--purge", "--dry-run", "--help"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(`Uso: kamelon uninstall [dir] [--purge] [--dry-run]\n\n  --purge   remove docs/ também\n  --dry-run  mostra o que seria removido sem alterar`);
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const dir = positional[0] || process.cwd();
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado em", dir);
+        process.exitCode = 1;
+        break;
+      }
+
+      const purge = flags.has("--purge");
+      const dryRun = flags.has("--dry-run");
+
+      console.log(`🦎 Kamelon uninstall — ${dir}${dryRun ? " (dry-run)" : ""}`);
+
+      const removed = [];
+      const preserved = [];
+
+      // Remove arquivos do manifesto (exceto .agents/skills/ do usuário)
+      const userSkills = new Set(
+        detectUserSkills(dir, manifest).map((s) => `.agents/skills/${s}`)
+      );
+
+      for (const rel of Object.keys(manifest.files)) {
+        if (userSkills.has(rel)) {
+          preserved.push(rel);
+          continue;
+        }
+        const full = path.join(dir, rel);
+        if (!fs.existsSync(full)) {
+          removed.push(`${rel} (ausente — ignorado)`);
+          continue;
+        }
+        if (dryRun) {
+          removed.push(`${rel} (seria removido)`);
+        } else {
+          fs.rmSync(full, { recursive: true, force: true });
+          removed.push(rel);
+        }
+      }
+
+      // Remove diretórios vazios deixados para trás
+      if (!dryRun) {
+        for (const rel of Object.keys(manifest.files)) {
+          let d = path.dirname(path.join(dir, rel));
+          while (d !== dir) {
+            try { fs.rmdirSync(d); } catch { break; }
+            d = path.dirname(d);
+          }
+        }
+      }
+
+      // Remove docs/.kamelon-version se não for --purge
+      const versionFile = path.join(dir, "docs/.kamelon-version");
+      if (!dryRun && fs.existsSync(versionFile)) {
+        if (purge) {
+          fs.rmSync(path.join(dir, "docs"), { recursive: true, force: true });
+        } else {
+          // remove só o version file, deixa docs/ do usuário
+          fs.rmSync(versionFile);
+          // tenta limpar docs/ se vazio
+          try { fs.rmdirSync(path.join(dir, "docs")); } catch {}
+        }
+      }
+
+      // Remove o manifesto
+      if (!dryRun) fs.rmSync(path.join(dir, ".agents/.manifest.json"));
+
+      console.log(`   Removidos: ${removed.length} arquivo(s)`);
+      if (preserved.length) console.log(`   Preservados: ${preserved.length} (skills do usuário)`);
+      console.log(`   ✔ Motor removido.`);
+      if (purge) console.log("   ✔ docs/ removido (--purge).");
+      break;
+    }
+
+    case "status": {
+      const { positional } = parseArgs(args.slice(1), ["--help"]);
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+      const dir = positional[0] || process.cwd();
+
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.log("🦎 Kamelon status — motor não encontrado neste diretório.");
+        process.exitCode = 1;
+        break;
+      }
+
+      console.log(`🦎 Kamelon status — ${dir}`);
+      console.log(`   Versão:  ${manifest.version}`);
+      console.log(`   Motor:   ${manifest.installedAt ? "instalado" : "desconhecido"}`);
+
+      // docs/SESSION.md
+      const sessionFile = path.join(dir, "docs/SESSION.md");
+      if (fs.existsSync(sessionFile)) {
+        const sessionContent = fs.readFileSync(sessionFile, "utf8");
+        const phaseMatch = sessionContent.match(/## Fase Atual\s*\n\s*(ANALYSIS|PLANNING|EXECUTION)/i);
+        const phase = phaseMatch ? phaseMatch[1] : "desconhecida";
+        console.log(`   Sessão:  ${path.basename(dir)} — fase ${phase}`);
+      } else {
+        console.log("   Sessão:  nenhuma sessão ativa (docs/SESSION.md não encontrado)");
+      }
+
+      // docs/CONTEXT.md
+      if (fs.existsSync(path.join(dir, "docs/CONTEXT.md"))) {
+        console.log("   Contexto: docs/CONTEXT.md presente");
+      }
+
+      // docs/PLAN.md
+      const planFile = path.join(dir, "docs/PLAN.md");
+      if (fs.existsSync(planFile)) {
+        const planContent = fs.readFileSync(planFile, "utf8");
+        const totalSteps = (planContent.match(/^### /gm) || []).length;
+        const completedSteps = (planContent.match(/\[x\]/g) || []).length;
+        const blockedSteps = (planContent.match(/\[~\]/g) || []).length;
+        console.log(`   Plano:   ${totalSteps} etapa(s), ${completedSteps} concluída(s), ${blockedSteps} bloqueada(s)`);
+      } else {
+        console.log("   Plano:   nenhum plano (docs/PLAN.md não encontrado)");
+      }
+
+      // Integridade
+      const vr = verify(dir, manifest);
+      if (vr.modified.length) {
+        console.log(`   ⚠ ${vr.modified.length} arquivo(s) do motor modificado(s)`);
+      }
+      if (vr.missing.length) {
+        console.log(`   ❌ ${vr.missing.length} arquivo(s) do motor ausente(s)`);
+      }
       break;
     }
 
