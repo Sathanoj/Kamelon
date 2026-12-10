@@ -14,10 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Health-check do motor (Node)
+      - name: Health-check do motor
         run: node bin/kamelon.js validate .
-      - name: Health-check do motor (sem npm, Python)
-        run: python3 .github/scripts/validate.py
       - name: Testes unitários
         run: npm test
       - name: Anti-vazamento — dev/ não aparece no pacote npm

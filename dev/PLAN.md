@@ -9,6 +9,25 @@
 
 ## v0.5.0 — Pacote A + K-15 + K-13
 
+### [x] E6 — K-13: Validador único + CI ajustado
+**Dependências:** E5
+**Descrição:** validate.py removido (duplicado); step Python removido do CI; CI já testa init + instaladores nos 3 SOs.
+**Critério:** .github/scripts/validate.py não existe · CI sem step Python · validate + npm test
+**Prova:**
+```bash
+$ ls .github/scripts/validate.py 2>&1 || echo "✅ validate.py removido"
+ls: cannot access '.github/scripts/validate.py': No such file or directory
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+
+$ npm test | tail -2
+ℹ pass 33  ℹ fail 0
+```
+✅ Aceite verificado.
+
+---
+
 ### [x] E5 — K-14: Validate rigoroso
 **Dependências:** E4
 **Descrição:** AGENTS.md, opencode.json, marketplace.json obrigatórios (antes skip). Sequência de protocolos 01-04. CQ-1..CQ-6 verificados.
