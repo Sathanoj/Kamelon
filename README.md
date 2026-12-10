@@ -2,7 +2,7 @@
 
 O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de **qualquer software** — do escopo ao código — com disciplina de processo e economia de tokens.
 
-> **Versão:** `v0.0.3` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE)
+> **Versão:** `v0.0.4` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE)
 
 ---
 

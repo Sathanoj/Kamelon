@@ -13,11 +13,11 @@ const HELP = `
 
 Uso:
   kamelon init [dir] [--force] [--dry-run]   Cria projeto em [dir] com motor em [dir]/Kamelon/
-  kamelon validate [dir] [--motor <path>]    Health-check do motor (default: pasta atual ou --motor)
+  kamelon validate [dir] [--motor <path>]    Health-check do motor (default: auto-detecta Kamelon/)
   kamelon doctor [dir] [--motor <path>]      Diagnóstico: versão, integridade, conflitos
   kamelon upgrade [dir] [--to <ver>] [--motor <path>]  Atualiza motor (default: latest)
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
-  kamelon status [dir] [--motor <path>]      Resumo da sessão atual
+  kamelon status [dir] [--motor <path>]      Resumo da sessão atual (auto-detecta Kamelon/)
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
@@ -25,9 +25,10 @@ Exemplos:
   kamelon init meu-app
   kamelon init meu-app --force
   kamelon init --dry-run
-  kamelon validate --motor Kamelon
-  kamelon doctor --motor Kamelon
-  kamelon upgrade --to v0.0.3 --motor Kamelon
+  kamelon validate          # auto-detecta Kamelon/ se existir
+  kamelon doctor            # auto-detecta Kamelon/ se existir
+  kamelon status            # auto-detecta Kamelon/ se existir
+  kamelon upgrade --to latest --motor Kamelon
   kamelon uninstall --motor Kamelon
 `;
 
@@ -69,6 +70,16 @@ function fail(message, helpText) {
   console.error(`❌ ${message}`);
   if (helpText) console.error(helpText.trimEnd());
   process.exitCode = 1;
+}
+
+function detectMotorDir(motorPath, positional, cwd) {
+  if (motorPath) return motorPath;
+  const explicit = positional && positional[0];
+  if (explicit) return path.resolve(explicit);
+  // Fallback: se existe ./Kamelon/, usa ele como motor (Modo B)
+  const sub = path.join(cwd, "Kamelon");
+  if (fs.existsSync(path.join(sub, ".agents", ".manifest.json"))) return sub;
+  return cwd;
 }
 
 const DETAIL_VERB = {
@@ -224,7 +235,7 @@ async function main() {
         fail(`esperado no máximo 1 diretório, recebi ${positional.length}`, VALIDATE_HELP);
         break;
       }
-      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
       const r = validate(dir);
       console.log(r.summary);
       for (const e of r.errors) console.log(e);
@@ -243,7 +254,7 @@ async function main() {
         console.log(`Uso: kamelon doctor [dir] [--motor <path>]\n\n  --motor  caminho para o motor (ex.: Kamelon)`);
         break;
       }
-      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado ou manifesto ausente em", dir);
@@ -315,7 +326,7 @@ async function main() {
         break;
       }
 
-      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado em", dir);
@@ -430,7 +441,7 @@ async function main() {
         break;
       }
 
-      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
       const manifest = readManifest(dir);
       if (!manifest) {
         console.error("❌ Motor não encontrado em", dir);
@@ -520,7 +531,7 @@ async function main() {
         fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
         break;
       }
-      const dir = motorPath || (positional[0] ? path.resolve(positional[0]) : process.cwd());
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
 
       const manifest = readManifest(dir);
       if (!manifest) {

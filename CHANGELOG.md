@@ -9,6 +9,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
+## [0.0.4] — 2026-12-09
+
+### Adicionado
+- **Auto-detecção do motor em subpasta** — `kamelon status`, `doctor`, `upgrade`, `uninstall` e `validate` agora detectam automaticamente o motor em `./Kamelon/` quando executados na raiz do projeto, sem necessidade de `--motor Kamelon` (K-09 parcial).
+
+### Corrigido
+- **v0.0.3 não publicada no npm** — `npm publish` agora faz parte do workflow de release.
+
 ## [Não publicado]
 
 ## [0.0.3] — 2026-12-09

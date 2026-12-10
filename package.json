@@ -1,6 +1,6 @@
 {
   "name": "kamelon",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Motor Kamelon — protocolo de engenharia para desenvolvimento com IA (meta-scaffold). Instala o motor em qualquer projeto e guia a IA do escopo ao código.",
   "license": "Apache-2.0",
   "author": "Kamelon",
