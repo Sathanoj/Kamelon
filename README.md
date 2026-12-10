@@ -2,7 +2,7 @@
 
 O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de **qualquer software** — do escopo ao código — com disciplina de processo e economia de tokens.
 
-> **Versão:** `v0.5.1` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE) · **CI:** [![validate](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg)](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml)
+> **Versão:** `v0.6.0` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE) · **CI:** [![validate](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg)](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml)
 
 ---
 
@@ -42,8 +42,8 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
 
 ```bash
-tar -xzf kamelon-0.5.1.tar.gz
-bash kamelon-0.5.1/install.sh meu-projeto --from kamelon-0.5.1
+tar -xzf kamelon-0.6.0.tar.gz
+bash kamelon-0.6.0/install.sh meu-projeto --from kamelon-0.6.0
 ```
 
 ### Flags dos instaladores
@@ -54,7 +54,7 @@ bash kamelon-0.5.1/install.sh meu-projeto --from kamelon-0.5.1
 | `--force` | atualiza arquivos do motor que você modificou; nunca apaga os seus |
 | `--dry-run` | mostra o plano, não escreve nada |
 | `--from <pasta>` | instala de um pacote/diretório local (offline) |
-| `--ref <tag>` | instala uma versão exata (`--ref v0.5.1`) em vez da `main` |
+| `--ref <tag>` | instala uma versão exata (`--ref v0.6.0`) em vez da `main` |
 
 `--from` e `--ref` são exclusivos. Flag desconhecida falha antes de escrever qualquer coisa.
 

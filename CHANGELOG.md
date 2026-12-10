@@ -50,6 +50,25 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 - **README alinhado à v0.5.0 (K-20)** — versão no header e nos exemplos de release, comportamento real do `init` (`<dir>/Kamelon/` + `docs/`), tabela com os 7 comandos da CLI, CQ-1 a CQ-6 nomeados, links de comunidade e árvore de diretórios.
 - **`check-docs` reprovava os próprios templates (K-21)** — `Etapa Ativa` e `Status` agora toleram `**` e backticks que o motor gera; um projeto novo preenchido no formato oficial passa com 14/0.
 
+## [0.6.0] — 2026-12-10
+
+### Adicionado
+- **Gate executável contra fato duplicado** — `scripts/release-check.js`: 112 verificações sem dependências (versão única, CLI × README, plugin.json × frontmatter, manifesto dev, contrato atual, higiene). Roda como `npm run release-check` e é o primeiro job do CI (`release-check` antes da matriz de sistema).
+- **Ecossistema motor-dev (K-23)** — manifesto `dev/manifest.json` com skills inventariadas; skill `dev:health` para varredura automática na abertura da sessão (skills vivas/mortas, gate, issues); `MOTOR_DEV.md` com diagnóstico automático como passo 1.
+- **Validação de skills no gate** — `release-check.js` verifica que toda skill do manifesto tem SKILL.md com frontmatching, e que toda skill em disco está registrada (sem skills órfãs).
+- **Concorrência no CI** — `concurrency` adicionada ao `validate.yml` para cancelar execuções duplicadas.
+
+### Corrigido
+- **CI `validate` vermelho desde a v0.5.0 (K-22)** — passos `--ref` instalavam tag antiga e rodavam validador atual. Agora afirmam instalação + ref + ref inexistente falha; contrato estrito em `--from .`.
+- **plugin.json com descrições divergentes do SKILL.md** — 3 skills (01-setup, 03-planning, 04-execution) estavam dessincronizadas; corrigido para igualar ao frontmatter.
+- **README com contagens hardcoded** — "38 verificações" e "13 verificações" removidos; versão, tar e `--ref` atualizados de 0.5.0 para 0.5.1.
+- **release-verify skill envelhecida** — substituída por 3 linhas: "rode `node scripts/release-check.js`".
+
+### Alterado
+- `npm run check` agora inclui validate + test + release-check.
+- `validate.yml` job `release-check` roda primeiro (falha rápido).
+- Tabela de comandos do README ganha `kamelon help`.
+
 ## [Não publicado]
 
 ### Corrigido
