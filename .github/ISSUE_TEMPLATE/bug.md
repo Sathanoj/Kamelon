@@ -28,9 +28,9 @@ kamelon --version
 
 ## Passos para reproduzir
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Informações adicionais
 

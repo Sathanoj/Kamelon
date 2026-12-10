@@ -24,3 +24,4 @@ Aqui o motor vira o **produto** e o protocolo Kamelon adapta-se a este repositó
 | Skill | Descrição |
 |---|---|
 | `find-issues` | Auditoria crítica do motor: levanta problemas reais com evidência reproduzível |
+| `release-verify` | Auditoria pré-release: integridade, português, consistência, versionamento |

@@ -7,6 +7,7 @@ Skills **exclusivas** do desenvolvimento do motor. Não embarcam no pacote do us
 | Nome | Descrição | Chamada |
 |---|---|---|
 | `find-issues` | Auditoria crítica do motor com evidência reproduzível | `read dev/skills/find-issues/SKILL.md` |
+| `release-verify` | Auditoria pré-release: integridade, português, consistência, versionamento | `read dev/skills/release-verify/SKILL.md` |
 
 ## Regras
 1. Toda skill tem frontmatter (`name`, `description`).

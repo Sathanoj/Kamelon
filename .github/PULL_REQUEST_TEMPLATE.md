@@ -4,7 +4,7 @@ Resolve #N
 
 ## O que mudou
 
-- 
+-
 
 ## Prova (comando + saída)
 
