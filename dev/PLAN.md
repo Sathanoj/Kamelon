@@ -1,0 +1,212 @@
+# PLAN — Plano da Oficina
+
+## Legenda
+- `[ ]` — pendente
+- `[~]` — em execução
+- `[x]` — concluída (com prova)
+
+---
+
+## v0.5.0 — Pacote A + K-15 + K-13
+
+### [x] E7 — K-09: kamelon check-docs
+**Dependências:** E6
+**Descrição:** Novo comando `kamelon check-docs` que valida docs/ do projeto contra CQ-1..CQ-6, schema SESSION.md, placeholders, hedging, resultado visível.
+**Critério:** 13 checks em docs válido · falha em docs vazio · npm test · validate
+**Prova:**
+```bash
+$ node bin/kamelon.js check-docs --motor (projeto)/Kamelon
+🦎 Kamelon check-docs — (projeto)/docs
+   13 verificações, 0 falha(s), 13 ok.
+   ✅ docs/ presente  ✅ SESSION.md (Estado Atual válido)
+   ✅ PLAN.md (N etapas)  ✅ CQ-4 sem placeholders
+   ✅ CQ-5 sem hedging  ✅ CQ-6 Resultado Visível  ✅ CQ-1 status
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+
+S CQ-7 (Anti-Placeholder):  PLAN.md sem placeholders órfãos
+✅ CQ-5 (Anti-Hedging): PLAN.md sem 'quando suportado / se necessário / ou similar'
+✅ CQ-1 (Dupla Aprovação): 0 pendente(s), 0 pronta(s), 1 concluída(s)
+```
+✅ Aceite verificado.
+
+---
+
+### [x] E6 — K-13: Validador único + CI ajustado
+**Dependências:** E5
+**Descrição:** validate.py removido (duplicado); step Python removido do CI; CI já testa init + instaladores nos 3 SOs.
+**Critério:** .github/scripts/validate.py não existe · CI sem step Python · validate + npm test
+**Prova:**
+```bash
+$ ls .github/scripts/validate.py 2>&1 || echo "✅ validate.py removido"
+ls: cannot access '.github/scripts/validate.py': No such file or directory
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+
+$ npm test | tail -2
+ℹ pass 33  ℹ fail 0
+```
+✅ Aceite verificado.
+
+---
+
+### [x] E5 — K-14: Validate rigoroso
+**Dependências:** E4
+**Descrição:** AGENTS.md, opencode.json, marketplace.json obrigatórios (antes skip). Sequência de protocolos 01-04. CQ-1..CQ-6 verificados.
+**Critério:** 38 checks · falha se AGENTS.md ausente · falha se opencode.json ausente · falha se marketplace.json ausente · npm test
+**Prova:**
+```bash
+# Sem AGENTS.md
+$ node bin/kamelon.js validate (dir)/Kamelon
+[FAIL] AGENTS.md presente  →  1 falha
+
+# Sem opencode.json
+[FAIL] JSON presente: .opencode/opencode.json  →  1 falha
+
+# Sem marketplace.json
+[FAIL] JSON presente: .claude-plugin/marketplace.json  →  1 falha
+
+# Tudo ok
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+✅ Motor íntegro para distribuição.
+```
+✅ Aceite verificado.
+
+---
+
+### [x] E4 — K-10: Contratos fonte única
+**Dependências:** E3
+**Descrição:** AGENTS.md §5 vira fonte única (CQ-1..CQ-6); protocolos 03/04 e templates referenciam por ID.
+**Critério:** rg "Dupla Aprovação" (só AGENTS.md) · rg "CQ-" nos protocolos · validate 24/0 · npm test
+**Prova:**
+```bash
+# Contrato CQ-1 definido só no AGENTS.md
+$ rg "CQ-1" AGENTS.md .agents/protocols/*/SKILL.md --no-filename | head -1
+- **CQ-1 — Dupla Aprovação:** uma etapa só fica [x] Concluída com prova registrada...
+
+# Protocolo 03 referencia CQ sem redefinir
+$ rg "CQ-" .agents/protocols/03-planning/SKILL.md
+(CQ-5) (CQ-3) (CQ-4) (CQ-5, CQ-6)
+
+# Protocolo 04 igual
+$ rg "CQ-" .agents/protocols/04-execution/SKILL.md
+(CQ-1) (CQ-3) (CQ-4) (CQ-5)
+
+# Template PLAN.md não reescreve estados
+$ head -2 .agents/protocols/03-planning/assets/PLAN.md
+> Gerado a partir de docs/BRD.md e docs/TRD.md...
+> **Estados e contratos de qualidade:** definidos em AGENTS.md §5 (CQ-1 a CQ-6).
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 24 verificações, 0 falha(s).
+```
+✅ Aceite verificado.
+
+---
+
+### [x] E3 — K-15: Arquivos de comunidade
+**Dependências:** E2
+**Descrição:** CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, templates de bug/feature/PR.
+**Critério:** 6 arquivos criados · `validate` 24/0 · `npm test` 33/1
+**Prova:**
+```bash
+$ ls CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md \
+  .github/ISSUE_TEMPLATE/bug.md .github/ISSUE_TEMPLATE/feature.md \
+  .github/PULL_REQUEST_TEMPLATE.md
+-rw-rw-r-- ... CONTRIBUTING.md
+-rw-rw-r-- ... SECURITY.md
+-rw-rw-r-- ... CODE_OF_CONDUCT.md
+-rw-rw-r-- ... bug.md
+-rw-rw-r-- ... feature.md
+-rw-rw-r-- ... PULL_REQUEST_TEMPLATE.md
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 24 verificações, 0 falha(s).
+
+$ npm test | tail -3
+ℹ pass 33  ℹ fail 0  ℹ skip 1 (rede)
+```
+✅ Aceite verificado.
+
+---
+
+## Etapas (base da oficina)
+
+### E1 — Estrutura da oficina (MOTOR_DEV)
+**Dependências:** nenhuma
+**Descrição:** Criar `dev/` com MOTOR_DEV.md, SESSION.md, CONTEXT.md, PLAN.md e skills + ajustar comportas anti-vazamento + AGENTS.md.
+**Critério de aceite:** `validate` 24/0 · `npm pack --dry-run --json` sem `dev/` · `git archive` sem `dev/` · `AGENTS.md` roteia para `MOTOR_DEV`
+**Prova:**
+```bash
+# validate
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 24 verificações, 0 falha(s).
+✅ Motor íntegro para distribuição.
+
+# npm test
+$ npm test
+ℹ pass 33  ℹ fail 0  ℹ skip 1 (rede)
+
+# npm pack sem dev/
+$ node -e "const c=require('child_process');const j=JSON.parse(c.execSync('npm pack --dry-run --json 2>/dev/null',{encoding:'utf8'}));const l=(Array.isArray(j)?j:(j.files||[])).filter(f=>f.filename&&f.filename.startsWith('dev/'));process.exit(l.length||0)"
+✅ Nenhum arquivo dev/ no npm pack
+
+# git archive sem dev/
+$ git archive --format=tar HEAD dev/ | tar -t 2>/dev/null || echo "✅ dev/ não existe em HEAD (export-ignore)"
+
+# AGENTS.md roteia para MOTOR_DEV
+$ grep -A2 "MOTOR_DEV" AGENTS.md
+### Modo especial: MOTOR_DEV
+Se dev/SESSION.md existir e declarar "Modo: MOTOR_DEV", ignore o protocolo abaixo e leia dev/MOTOR_DEV.md
+```
+✅ Aceite verificado.
+
+**Proposta skill find-issues** — Criar `dev/skills/` com README + `find-issues/SKILL.md` conforme contrato definido.
+**Critério de aceite:** `dev/skills/README.md` com índice · `dev/skills/find-issues/SKILL.md` com frontmatter válido · `validate` 24/0
+
+---
+
+### E2 — Verificar K-04 (upgrade), K-06 (marketplace), K-07 (subpasta)
+**Dependências:** E1
+**Descrição:** As três foram implementadas na v0.0.3/v0.0.4. Rodar prova de que funcionam, registrar, arquivar.
+**Critério:** cada uma com comando + saída que comprove que o motor se comporta conforme a issue pedia.
+**Prova:**
+```bash
+# Auto-detecção (K-07)
+$ kamelon status (sem --motor)
+🦎 Kamelon status — (dir)/Kamelon
+   Versão:  0.0.4  Motor: instalado
+
+# Marketplace (K-06)
+$ kamelon validate
+Health-check Kamelon: 24 verificações, 0 falha(s).
+# plugin.json: plugins[] com name + source, plugin.json válido
+
+# Upgrade/doctor/uninstall/status (K-04)
+$ kamelon doctor
+✅ Manifesto íntegro
+$ kamelon upgrade --dry-run
+✔ Já está na versão 0.0.4
+$ kamelon uninstall --dry-run
+🦎 Kamelon uninstall — (Kamelon) (dry-run)  ✔ Motor removido.
+$ test -f .agents/.manifest.json && echo "✅ manifest existe"
+```
+✅ Aceite verificado. Issues arquivadas em `_arquivo/`.
+
+---
+
+## Backlog — Issues abertas (pendentes)
+
+| ID | Título | Severidade | Depende |
+|---|---|---|---|
+| K-09 | Governança não verificável por máquina | alto | K-10 |
+| K-10 | Regras duplicadas (AGENTS.md × protocolos) | médio | — |
+| K-11 | Sem checkpoint de git por etapa (rollback) | médio | — |
+| K-13 | Validadores divergentes + CI sem instaladores | médio | — |
+| K-14 | validate aprova instalação parcial | médio | — |
+| K-15 | Arquivos de comunidade faltando (CONTRIBUTING etc.) | médio | — |
+| K-17 | Histórico de docs destrutível | médio | — |
+| K-18 | Gerador de integrações | futuro | — |

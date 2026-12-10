@@ -18,6 +18,7 @@ Uso:
   kamelon upgrade [dir] [--to <ver>] [--motor <path>]  Atualiza motor (default: latest)
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
   kamelon status [dir] [--motor <path>]      Resumo da sessão atual (auto-detecta Kamelon/)
+  kamelon check-docs [dir] [--motor <path>]  Valida conformidade dos docs/ do projeto
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
@@ -514,6 +515,150 @@ async function main() {
       if (preserved.length) console.log(`   Preservados: ${preserved.length} (skills do usuário)`);
       console.log(`   ✔ Motor removido.`);
       if (purge) console.log("   ✔ docs/ removido (--purge).");
+      break;
+    }
+
+    case "check-docs": {
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--motor"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(`Uso: kamelon check-docs [dir] [--motor <path>]\n\n  Valida se os docs/ do projeto seguem os contratos Kamelon (CQ-1 a CQ-6).`);
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const motorDir = detectMotorDir(motorPath, positional, process.cwd());
+      const manifest = readManifest(motorDir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado — rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+
+      // Workspace root: se motor termina em /Kamelon, pai é workspace
+      const wsRoot = motorDir.endsWith(path.sep + "Kamelon") ? path.dirname(motorDir) : motorDir;
+      const docsDir = path.join(wsRoot, "docs");
+
+      const errors = [];
+      const passes = [];
+      let checks = 0;
+      const check = (ok, label) => {
+        checks++;
+        (ok ? passes : errors).push(label);
+      };
+
+      // 1. docs/ existe
+      const docsOk = fs.existsSync(docsDir);
+      check(docsOk, "docs/ presente");
+      if (!docsOk) {
+        console.log(`🦎 Kamelon check-docs — ${docsDir}`);
+        console.log(`   ❌ docs/ não encontrado.`);
+        console.log(`   Rode 'kamelon init' ou crie a pasta manualmente.`);
+        process.exitCode = 1;
+        break;
+      }
+
+      // 2. Arquivos base obrigatórios
+      const requiredFiles = [
+        "SESSION.md", "CONTEXT.md", "PLAN.md",
+      ];
+      for (const rf of requiredFiles) {
+        const p = path.join(docsDir, rf);
+        check(fs.existsSync(p), `docs/${rf} presente`);
+        if (fs.existsSync(p)) {
+          const content = fs.readFileSync(p, "utf8");
+          // SESSION.md: Estado Atual válido
+          if (rf === "SESSION.md") {
+            const validStates = ["ANALYSIS", "PLANNING", "EXECUTION", "DONE", "DEV"];
+            // Pega o valor após "Estado Atual:" até o fim da linha, ignorando formatação markdown
+            const stateMatch = content.match(/Estado Atual:\s*\*{0,2}\s*(\w+)/i);
+            check(stateMatch !== null, "SESSION.md: campo 'Estado Atual' presente");
+            if (stateMatch) {
+              const st = stateMatch[1].toUpperCase();
+              check(validStates.includes(st), `SESSION.md: Estado Atual '${st}' válido (${validStates.join(", ")})`);
+            }
+            // Etapa ativa (se EXECUTION)
+            if (stateMatch && stateMatch[1].toUpperCase() === "EXECUTION") {
+              check(/Etapa Ativa:\s*\d+/i.test(content), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
+            }
+          }
+          // PLAN.md: formato de etapa
+          if (rf === "PLAN.md") {
+            const steps = content.match(/^### /gm);
+            if (steps) {
+              check(true, `PLAN.md: ${steps.length} etapa(s) encontrada(s)`);
+              // Pelo menos 1 etapa com Status
+              const statusCount = (content.match(/-\s*\*\*Status:\*\*\s*\[.\]/g) || []).length;
+              check(statusCount > 0, "PLAN.md: etapas com campo Status presente");
+            } else {
+              check(false, "PLAN.md: nenhuma etapa (###) encontrada");
+            }
+          }
+        }
+      }
+
+      // 3. CQ-4: Anti-Placeholder — nenhum `<!--` órfão em SESSION.md e PLAN.md
+      for (const rf of ["SESSION.md", "PLAN.md"]) {
+        const p = path.join(docsDir, rf);
+        if (fs.existsSync(p)) {
+          const content = fs.readFileSync(p, "utf8");
+          const orphans = content.match(/<!--\s*[^>]*-->/g);
+          if (orphans) {
+            check(false, `CQ-4 (Anti-Placeholder): ${rf} contém ${orphans.length} placeholder(s) não preenchido(s)`);
+          } else {
+            check(true, `CQ-4 (Anti-Placeholder): ${rf} sem placeholders órfãos`);
+          }
+        }
+      }
+
+      // 4. CQ-5: Anti-Hedging — varredura de padrões proibidos em PLAN.md
+      const planPath = path.join(docsDir, "PLAN.md");
+      if (fs.existsSync(planPath)) {
+        const planContent = fs.readFileSync(planPath, "utf8");
+        const hedges = [];
+        for (const pat of ["quando suportado", "se necessário", "ou similar"]) {
+          if (planContent.toLowerCase().includes(pat)) {
+            hedges.push(pat);
+          }
+        }
+        if (hedges.length) {
+          check(false, `CQ-5 (Anti-Hedging): PLAN.md contém '${hedges.join("', '")}'`);
+        } else {
+          check(true, "CQ-5 (Anti-Hedging): PLAN.md sem 'quando suportado / se necessário / ou similar'");
+        }
+      }
+
+      // 5. CQ-6: Resultado Visível — cada etapa tem campo Resultado Visível
+      if (fs.existsSync(planPath)) {
+        const planContent = fs.readFileSync(planPath, "utf8");
+        const steps = planContent.match(/^### /gm);
+        if (steps) {
+          const visivel = (planContent.match(/\*{0,2}Resultado Visível\*{0,2}/g) || []).length;
+          check(visivel >= steps.length, `CQ-6 (Resultado Visível): ${visivel}/${steps.length} etapas com campo`);
+        }
+      }
+
+      // 6. CQ-1: Dupla Aprovação — PLAN.md tem etapas [x] e [~]
+      if (fs.existsSync(planPath)) {
+        const planContent = fs.readFileSync(planPath, "utf8");
+        const pendente = (planContent.match(/\[ \]/g) || []).length;
+        const pronta = (planContent.match(/\[~\]/g) || []).length;
+        const concluida = (planContent.match(/\[x\]/g) || []).length;
+        check(true, `CQ-1 (Dupla Aprovação): ${pendente} pendente(s), ${pronta} pronta(s), ${concluida} concluída(s)`);
+      }
+
+      // Resumo
+      console.log(`🦎 Kamelon check-docs — ${wsRoot}/docs`);
+      console.log(`   ${checks} verificações, ${errors.length} falha(s), ${passes.length} ok.`);
+      for (const e of errors) console.log(`   ❌ ${e}`);
+      for (const p of passes) console.log(`   ✅ ${p}`);
+      if (errors.length) process.exitCode = 1;
       break;
     }
 

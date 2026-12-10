@@ -1,7 +1,7 @@
 # Plano de Execução
 
 > Gerado a partir de `docs/BRD.md` e `docs/TRD.md`. Uma etapa por vez, validada pelo humano.
-> **Estados:** `[ ] Pendente` · `[~] Entrega pronta` (prova registrada) · `[x] Concluída` (prova + validação humana)
+> **Estados e contratos de qualidade:** definidos em `AGENTS.md` §5 (CQ-1 a CQ-6).
 
 ## Análise de Impacto
 <!-- Projeto em andamento: arquivos tocados e risco de regressão -->

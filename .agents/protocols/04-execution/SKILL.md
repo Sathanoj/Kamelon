@@ -6,12 +6,9 @@ description: Implementa estritamente uma etapa do docs/PLAN.md por vez, registra
 # Protocolo 04: Execução Controlada por Etapas
 
 ## Objetivo
-Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `docs/TRD.md`, sem quebrar funcionalidades já validadas. Toda etapa é concluída por **dupla aprovação**: prova registrada + validação humana.
+Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `docs/TRD.md`, sem quebrar funcionalidades já validadas. Toda etapa é concluída por **dupla aprovação** (ver CQ-1).
 
-## Estados de Etapa (padrão)
-- `[ ] Pendente` — ainda não implementada.
-- `[~] Entrega pronta` — implementada, com prova registrada (ou bloqueio declarado); aguarda o humano.
-- `[x] Concluída` — prova registrada + confirmação humana.
+> Estados de etapa, contratos e validação são definidos em `AGENTS.md` §5 (CQ-1 a CQ-6). Referencie-os pelo ID.
 
 ## Loop de Execução (Por Etapa)
 1. **Leitura de Contexto:** Leia `docs/CONTEXT.md`, `docs/SESSION.md` e `docs/PLAN.md` para confirmar qual é a **Etapa Ativa**. Se a etapa anterior não está `[x] Concluída`, **pare** — não avance.
@@ -23,7 +20,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 3. **Verificação e Prova:**
     - Rode a verificação automatizada definida no plano (build/test/lint/validação).
     - **Registre a PROVA** em `docs/PLAN.md` e `docs/SESSION.md`: comando executado + resultado (saída resumida).
-    - **Ferramenta falhou por ambiente/conflito** (ex.: versões incompatíveis)? Registre como **bloqueio declarado**. **Não** contorne validando "manualmente" por conta própria (Contrato de Qualidade nº 3).
+    - **Ferramenta falhou por ambiente/conflito** (ex.: versões incompatíveis)? Registre como **bloqueio declarado** (CQ-3). **Não** contorne validando "manualmente" por conta própria.
 
 3.5. **Auto-Verificação Obrigatória (Antes de chamar o humano):**
     Antes de marcar `[~] Entrega pronta`, a IA **deve** rodar esta checklist contra o `PLAN.md` da etapa ativa:
@@ -35,7 +32,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
     **Se qualquer item falhar → NÃO chame o humano. Corrija e re-teste.**
     Só após passar tudo: marque `[~] Entrega pronta` e apresente ao humano.
 
-4. **Check Anti-Placeholder:**
+4. **Check Anti-Placeholder (CQ-4):**
     - Confira se a etapa depende de dados reais do cliente (nome, domínio, URLs, mídia, conteúdo). Se algum dado real está faltando → a etapa fica `[~] Aguardando dados do cliente`, e você **pede os dados ao usuário** — nunca inventa placeholder e conclui.
 
 5. **Entrega e Bloqueio de Validação:**
@@ -56,7 +53,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 
 ## Comportamento Esperado
 - Implemente **apenas** o que está na Etapa Ativa — nada mais, nada menos.
-- **Você nunca se auto-valida:** `[x]` só existe com confirmação humana. Sem confirmação, a entrega permanece `[~]`.
+- **Você nunca se auto-valida:** `[x]` só existe com confirmação humana (CQ-1). Sem confirmação, a entrega permanece `[~]`.
 - Respostas diretas: resumo curto + critério observável + aguarde validação.
-- **Anti-hedging:** não descreva o que foi feito com "quando suportado", "se necessário" ou "ou similar" — descreva o que existe e o que o usuário verá.
+- **Anti-hedging (CQ-5):** não descreva o que foi feito com "quando suportado", "se necessário" ou "ou similar" — descreva o que existe e o que o usuário verá.
 - Não explique o que não foi pedido; não mostre tabelas, diagramas ou diffs extensos.

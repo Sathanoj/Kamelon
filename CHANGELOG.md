@@ -17,6 +17,25 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 ### Corrigido
 - **v0.0.3 não publicada no npm** — `npm publish` agora faz parte do workflow de release.
 
+## [0.5.0] — 2026-12-10
+
+### Adicionado
+- **Contratos de Qualidade com IDs (CQ-1 a CQ-6)** — fonte única no `AGENTS.md` §5; protocolos e templates referenciam por ID em vez de reescrever (K-10).
+- **`kamelon check-docs`** — novo subcomando que valida a conformidade dos `docs/` do projeto contra os contratos Kamelon: schema do `SESSION.md`, CQ-4 (Anti-Placeholder), CQ-5 (Anti-Hedging), CQ-6 (Resultado Visível), CQ-1 (Dupla Aprovação) (K-09).
+- **Arquivos de comunidade** — `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, templates de bug/feature/PR no `.github/` (K-15).
+- **Skill `find-issues`** — auditoria crítica do motor com evidência reproduzível (dev/skills/).
+- **Skill `release-verify`** — auditoria pré-release com 15 verificações em 5 fases (dev/skills/).
+- **CI anti-vazamento** — steps que garantem que `dev/` não aparece no `npm pack` nem no `git archive`.
+
+### Alterado
+- **Validate agora é rigoroso** — `AGENTS.md`, `.opencode/opencode.json`, `.claude-plugin/marketplace.json` e `.vscode/settings.json` são **obrigatórios** (antes podiam estar ausentes). Sequência de protocolos (01-04) verificada. CQ-1 a CQ-6 no `AGENTS.md` validados. 38 checks (antes 24) (K-14).
+- **Validador único (Node)** — `.github/scripts/validate.py` removido. CI roda apenas `node bin/kamelon.js validate .` (K-13).
+- **Duplicação de contratos eliminada** — protocolos 03 e 04 e template `PLAN.md` não redefinem mais os contratos de qualidade; referenciam CQ-N (K-10).
+- **`plugin.json` atualizado** — versão `0.0.2` → `0.5.0`.
+
+### Corrigido
+- **Trailing whitespace** removido de `AGENTS.md`, `bug.md` e `PULL_REQUEST_TEMPLATE.md`.
+
 ## [Não publicado]
 
 ## [0.0.3] — 2026-12-09

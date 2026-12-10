@@ -14,12 +14,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Health-check do motor (Node)
+      - name: Health-check do motor
         run: node bin/kamelon.js validate .
-      - name: Health-check do motor (sem npm, Python)
-        run: python3 .github/scripts/validate.py
       - name: Testes unitários
         run: npm test
+      - name: Anti-vazamento — dev/ não aparece no pacote npm
+        run: |
+          node -e "
+            const cp = require('child_process');
+            const out = cp.execSync('npm pack --dry-run --json 2>/dev/null', { encoding: 'utf8' });
+            const files = JSON.parse(out);
+            // files pode ser array ou objeto com files[]
+            const list = Array.isArray(files) ? files : (files.files || []);
+            const leaked = list.filter(f => f.filename && f.filename.startsWith('dev/'));
+            if (leaked.length) {
+              console.error('VAZAMENTO: dev/ presente no npm pack!');
+              leaked.forEach(f => console.error('  ' + f.filename));
+              process.exit(1);
+            }
+            console.log('✅ Nenhum arquivo dev/ no npm pack');
+          "
+      - name: Anti-vazamento — dev/ não aparece no git archive
+        run: |
+          leaked=$(git archive --format=tar HEAD dev/ | tar -t 2>/dev/null | head -5)
+          if [ -n "$leaked" ]; then
+            echo "VAZAMENTO: dev/ presente no git archive!"
+            echo "$leaked"
+            exit 1
+          fi
+          echo "✅ Nenhum arquivo dev/ no git archive"
 
   # 2. Instalação real em cada sistema (Node CLI)
   install:
