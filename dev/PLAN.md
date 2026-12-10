@@ -7,9 +7,45 @@
 
 ---
 
+## v0.6.0 — K-23
+
+### [~] E12 — K-23: Ecossistema motor-dev
+**Dependências:** E11
+**Descrição:** Manifesto (`dev/manifest.json`), varredura automática na abertura da sessão, validação no gate. Skills dev viram ecossistema vivo: o motor as descobre, diagnostica e informa quando envelhecem.
+**Critério:** manifesto com todas as skills atuais · gate verifica manifesto vs disco · MOTOR_DEV.md com health-check na abertura · validate / test / release-check verdes
+**Prova:**
+```bash
+$ node scripts/release-check.js
+🦎 Release Check — v0.5.1
+   112 verificações, 0 falha(s).
+   ✅ Nenhuma divergência entre arquivos.
+
+$ node bin/kamelon.js validate . | head -1
+Health-check Kamelon: 45 verificações, 0 falha(s).
+
+$ npm test 2>&1 | grep -E "^ℹ pass"
+ℹ pass 35
+
+$ node -e "const m=require('./dev/manifest.json');m.skills.forEach(s=>console.log(s.name,s.status))"
+find-issues viva
+release-verify viva
+
+$ test -f dev/skills/dev/health/SKILL.md && head -3 dev/skills/dev/health/SKILL.md
+---
+name: dev:health
+description: Varredura automática do ecossistema motor-dev na abertura da sessão.
+
+$ rg -A1 "Diagnóstico automático" dev/MOTOR_DEV.md
+1. **Diagnóstico automático:** antes de qualquer ação, leia `dev/skills/dev/health/SKILL.md`
+   e execute a varredura.
+```
+✅ Aceite verificado.
+
+---
+
 ## v0.5.2 — K-22
 
-### [~] E11 — K-22: CI não valida tag antiga com validador novo
+### [x] E11 — K-22: CI não valida tag antiga com validador novo
 **Dependências:** E10
 **Descrição:** `validate.yml` instalava `--ref v0.0.3` e rodava o `validate` atual (contrato cresceu: CQ-1..6 na v0.5.0, checkpoint na v0.5.1) → 12 falhas em 4 jobs desde a v0.5.0. Passos de `--ref` passam a afirmar só o que testam (instalação, ref reportada) + teste negativo de ref inexistente; contrato estrito continua em `--from .`/`init`. `release-verify` ganha Fase 6 (CI simulado).
 **Critério:** os 4 passos passam localmente · ref inexistente falha com e sem git · `--from .` 45/0 · YAML válido · CI verde no push

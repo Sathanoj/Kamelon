@@ -1,15 +1,12 @@
-# Skills da Oficina (`dev/skills/`)
+# Skills da Oficina (dev/skills/)
 
-Skills **exclusivas** do desenvolvimento do motor. Não embarcam no pacote do usuário.
+Skills de desenvolvimento do motor — **não embarcam** no npm nem no plugin.json.
+Fazem parte do ecossistema `dev/`: manifesto `dev/manifest.json` + varredura automática na abertura da sessão.
 
 ## Índice
 
 | Nome | Descrição | Chamada |
 |---|---|---|
 | `find-issues` | Auditoria crítica do motor com evidência reproduzível | `read dev/skills/find-issues/SKILL.md` |
-| `release-verify` | Auditoria pré-release: integridade, português, consistência, versionamento | `read dev/skills/release-verify/SKILL.md` |
-
-## Regras
-1. Toda skill tem frontmatter (`name`, `description`).
-2. O índice em `dev/MOTOR_DEV.md` é a fonte de descoberta (não as configs que embarcam).
-3. Skills opcionais — o desenvolvimento funciona sem elas.
+| `release-verify` | Auditoria pré-release executável: `node scripts/release-check.js` | `read dev/skills/release-verify/SKILL.md` |
+| `dev:health` | Varredura automática do ecossistema — manifesto, skills, gate, issues | (roda na abertura da sessão, ver MOTOR_DEV.md) |

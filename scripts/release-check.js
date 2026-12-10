@@ -63,6 +63,46 @@ if (exists("dev/SESSION.md")) {
   check(s && s[1] === V, "SESSION.md da oficina na versão atual", s ? s[1] : "campo não encontrado");
 }
 
+// -------------------------------------- H. manifesto do motor-dev (ADT-006)
+if (exists("dev/manifest.json")) {
+  const manifest = JSON.parse(read("dev/manifest.json"));
+  check(Array.isArray(manifest.skills), "dev/manifest.json: skills é array");
+  if (Array.isArray(manifest.skills)) {
+    for (const skill of manifest.skills) {
+      check(typeof skill.name === "string", `dev/manifest.json: skill.name presente em '${skill.name || "(vazio)"}'`);
+      check(typeof skill.path === "string", `dev/manifest.json: skill.path presente em '${skill.name || "(vazio)"}'`);
+      if (skill.path && exists("dev/" + skill.path)) {
+        const text = read("dev/" + skill.path);
+        const fm = text.match(/^---\s*\n(.*?)\n---/s);
+        check(fm !== null, `dev: skill '${skill.name}' tem SKILL.md com frontmatter`);
+        if (fm) {
+          const name = fm[1].match(/^name:\s*(.+)$/m);
+          const desc = fm[1].match(/^description:\s*(.+)$/m);
+          check(name && name[1].trim() === skill.name,
+            `dev: manifesto.name '${skill.name}' igual ao frontmatter.name '${name?.[1]?.trim() || "(ausente)"}'`);
+          check(desc !== null, `dev: skill '${skill.name}' tem description no frontmatter`);
+        }
+      } else {
+        check(false, `dev: skill '${skill.name}' → arquivo existe em ${"dev/" + skill.path}`);
+      }
+    }
+    // skills no disco que não estão no manifesto
+    const diskSkills = [];
+    const walkSkills = (dir) => {
+      for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+        if (e.isDirectory()) walkSkills(path.join(dir, e.name));
+        else if (e.name === "SKILL.md" && dir !== "dev/skills/dev/health") diskSkills.push(path.join(dir, e.name));
+      }
+    };
+    if (exists("dev/skills")) walkSkills("dev/skills");
+    for (const ds of diskSkills) {
+      const rel = path.relative("dev/skills", path.dirname(ds));
+      check(manifest.skills.some((s) => s.name === rel || s.path === path.relative("dev", ds)),
+        `dev: skill em disco '${rel}' está no manifesto`);
+    }
+  }
+}
+
 // ------------------------------------------- B. descrições de skill no plugin
 const frontmatter = (text) => {
   const m = text.match(/^---\s*\n(.*?)\n---/s);

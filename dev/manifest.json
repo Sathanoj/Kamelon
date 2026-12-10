@@ -1,0 +1,18 @@
+{
+  "skills": [
+    {
+      "name": "find-issues",
+      "path": "skills/find-issues/SKILL.md",
+      "description": "Auditoria crítica do motor: levanta problemas reais com evidência reproduzível",
+      "status": "viva",
+      "criada": "2026-12-09"
+    },
+    {
+      "name": "release-verify",
+      "path": "skills/release-verify/SKILL.md",
+      "description": "Auditoria pré-release executável com node scripts/release-check.js",
+      "status": "viva",
+      "criada": "2026-12-10"
+    }
+  ]
+}
