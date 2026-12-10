@@ -36,6 +36,20 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 ### Corrigido
 - **Trailing whitespace** removido de `AGENTS.md`, `bug.md` e `PULL_REQUEST_TEMPLATE.md`.
 
+## [0.5.1] — 2026-12-10
+
+### Adicionado
+- **Checkpoint de versão por etapa (K-11)** — protocolo 04, passo 1.5: git **altamente recomendado, nunca obrigatório** (sem repositório → aviso de "sem rollback" + oferta de `git init`, recusa registrada); árvore limpa via `git status --porcelain`; **uma** branch por ciclo (`kamelon/ciclo-<nome>`) em vez de branch por etapa; SHA do checkpoint anotado no `PLAN.md`.
+- **Commit assistido** — ao validar a etapa, a IA propõe `feat: etapa N — <título>` e só executa com o OK do humano; reprovação mostra `git diff <checkpoint>..HEAD --stat` e **só reverte com autorização explícita**; fecho do ciclo com merge `--no-ff` e remoção da branch, ambos confirmados (K-11).
+- **Regra curta no protocolo 02** — Caminho B confirma repositório limpo/checkpoint antes de editar `docs/` (K-11).
+- **Template `PLAN.md`** — campos `Checkpoint` e `Commit` em cada etapa.
+- **`validate` com 6 checks novos** — detecção de git, branch do ciclo, seção de checkpoint, commit assistido e referência no protocolo 02 (45 verificações no total).
+- **Testes do `check-docs`** — formato dos templates (14/0) e docs vazios reprovados.
+
+### Corrigido
+- **README alinhado à v0.5.0 (K-20)** — versão no header e nos exemplos de release, comportamento real do `init` (`<dir>/Kamelon/` + `docs/`), tabela com os 7 comandos da CLI, CQ-1 a CQ-6 nomeados, links de comunidade e árvore de diretórios.
+- **`check-docs` reprovava os próprios templates (K-21)** — `Etapa Ativa` e `Status` agora toleram `**` e backticks que o motor gera; um projeto novo preenchido no formato oficial passa com 14/0.
+
 ## [Não publicado]
 
 ## [0.0.3] — 2026-12-09

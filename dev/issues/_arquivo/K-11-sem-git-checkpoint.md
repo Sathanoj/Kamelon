@@ -1,6 +1,6 @@
 # K-11 — Sem checkpoint de git por etapa (rollback inexistente)
 
-- **Status:** corrigida (aguardando release v0.5.1)
+- **Status:** corrigida (v0.5.1)
 - **Severidade:** médio
 - **Arquivos:** `.agents/protocols/04-execution/SKILL.md`, `AGENTS.md` §1 ("Preservação de Legado")
 - **Origem:** análise do projeto (2026-12-07)

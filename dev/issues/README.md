@@ -25,18 +25,10 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-09 | Governança não verificável por máquina | alto | aberta |
-| K-10 | Regras duplicadas em AGENTS.md + protocolos | médio | aberta |
-| K-11 | Sem checkpoint de git por etapa (rollback) | médio | corrigida |
-| K-13 | Validações divergentes; CI não testa instaladores | médio | aberta |
-| K-14 | `validate` aprova instalação parcial | médio | aberta |
-| K-15 | Licença e arquivos de comunidade (Apache-2.0 ok, falta CONTRIBUTING etc.) | médio | aberta |
 | K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
-| K-20 | README desatualizado após v0.5.0 | alto | corrigida |
-| K-21 | `check-docs` reprova os próprios templates | alto | corrigida |
 
-**Arquivadas:** K-01 a K-08, K-12, K-16, K-19 (em `_arquivo/`).
+**Arquivadas:** K-01 a K-08, K-09, K-10, K-12, K-13, K-14, K-15, K-16, K-19 (v0.5.0) e K-11, K-20, K-21 (v0.5.1) — em `_arquivo/`.
 
 ---
 

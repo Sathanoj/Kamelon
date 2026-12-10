@@ -281,4 +281,4 @@ $ test -f .agents/.manifest.json && echo "✅ manifest existe"
 | K-17 | Histórico de docs destrutível | médio | — |
 | K-18 | Gerador de integrações | futuro | — |
 
-> K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7). K-20, K-11 e K-21 estão corrigidas e aguardam a release v0.5.1 (etapas E8–E10).
+> K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7). K-20, K-11 e K-21 foram entregues na v0.5.1 (etapas E8–E10).

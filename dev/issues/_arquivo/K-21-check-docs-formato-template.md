@@ -1,6 +1,6 @@
 # K-21 — `check-docs` reprova os próprios templates do motor
 
-- **Status:** corrigida (aguardando release v0.5.1)
+- **Status:** corrigida (v0.5.1)
 - **Severidade:** alto (falso negativo no validador publicado na v0.5.0)
 - **Arquivos:** `bin/kamelon.js` (case `check-docs`)
 - **Milestone:** v0.5.1
