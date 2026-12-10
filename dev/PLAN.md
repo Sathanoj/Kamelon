@@ -35,6 +35,52 @@ $ rg -n '\s+$' README.md
 ```
 ✅ Aceite verificado.
 
+### [x] E9 — K-11: Checkpoint de versão por etapa
+**Dependências:** E8
+**Descrição:** Git altamente recomendado (nunca obrigatório); branch única do ciclo (`kamelon/ciclo-*`) + um commit por etapa validada; commit assistido; reversão só com autorização; merge do ciclo no fim. Regra no protocolo 04 (passo 1.5 + 6), protocolo 02 (Caminho B), `AGENTS.md` §1, template `PLAN.md` (campos `Checkpoint`/`Commit`) e 6 checks novos no `validate`.
+**Critério:** protocolo 04 com os comandos exatos · reprovação simulada volta ao checkpoint (sha) · projeto sem git avisa e oferece `git init` · `validate` 45/0 · `npm test`
+**Prova:**
+```bash
+# Fluxo real em repo descartável
+$ checkpoint=3c7bf21  branch=main
+$ git switch -qc kamelon/ciclo-mvp          # branch única do ciclo
+$ git commit -qm "feat: etapa 1 — prova"    # HEAD=6fafb47
+$ git diff 3c7bf21..HEAD --stat
+ app.txt | 1 +
+ 1 file changed, 1 insertion(+)
+$ git reset --hard 3c7bf21                  # só com autorização
+HEAD apos reverter: 3c7bf21 chore: instala kamelon
+✅ voltou ao checkpoint
+
+# Projeto sem git
+$ git rev-parse --is-inside-work-tree
+ℹ sem git: exit 128 -> aviso 'sem rollback' + oferta de git init
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 45 verificações, 0 falha(s).
+$ npm test
+ℹ pass 33  ℹ fail 0
+```
+✅ Aceite verificado.
+
+### [x] E10 — K-21: `check-docs` aceita o formato dos templates
+**Dependências:** E9
+**Descrição:** Regexes de `Etapa Ativa` e `Status` passam a tolerar `**` e backticks (formato que o próprio motor gera). Teste de regressão com o formato exato dos templates + caso de docs vazios.
+**Critério:** docs no formato dos templates → 14/0 · docs vazios continua falhando · `npm test` 35/0 · `validate` 45/0
+**Prova:**
+```bash
+$ printf '- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n' > docs/SESSION.md
+$ printf '### Etapa 1: x\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** tela\n' > docs/PLAN.md
+$ node bin/kamelon.js check-docs --motor (proj)/Kamelon
+   14 verificações, 0 falha(s), 14 ok.
+exit=0
+
+$ npm test
+ℹ pass 35  ℹ fail 0
+✅ inclui "aceita docs no formato dos templates" e "reprova docs vazios"
+```
+✅ Aceite verificado.
+
 ---
 
 ## v0.5.0 — Pacote A + K-15 + K-13
@@ -232,9 +278,7 @@ $ test -f .agents/.manifest.json && echo "✅ manifest existe"
 
 | ID | Título | Severidade | Depende |
 |---|---|---|---|
-| K-11 | Sem checkpoint de git por etapa (rollback) | médio | — |
 | K-17 | Histórico de docs destrutível | médio | — |
 | K-18 | Gerador de integrações | futuro | — |
-| K-20 | README desatualizado após v0.5.0 | alto | — |
 
-> K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7).
+> K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7). K-20, K-11 e K-21 estão corrigidas e aguardam a release v0.5.1 (etapas E8–E10).

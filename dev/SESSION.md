@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.5.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E8 — K-20: README alinhado à v0.5.0 (versão, init, CLI 7 comandos, CQ-1..CQ-6, comunidade, árvore).
-**Prova:** zero menção a 0.0.4 · 7 comandos na tabela · validate 38/0 · npm pack com README e sem dev/
+**Última Ação:** E10 — K-21: `check-docs` passou a aceitar o formato dos próprios templates (backticks + `**`), com 2 testes de regressão.
+**Prova:** docs no formato dos templates → 14/0 · docs vazios ainda falham · npm test 35/0 · validate 45/0
 
-**Próximo Passo:** decidir se a correção do README vira release v0.5.1 (o npm só reflete o README no próximo publish). Alternativas: agrupar com K-11 (checkpoint git) ou K-17 (histórico de docs).
+**Próximo Passo:** fechar a release v0.5.1 (K-20 + K-11 + K-21) ou atacar K-17 (histórico de docs).
 
 ---
 
@@ -15,8 +15,7 @@
 
 | ID | Título | Severidade |
 |---|---|---|
-| K-11 | Sem checkpoint de git por etapa (rollback) | médio |
 | K-17 | Histórico de docs destrutível | médio |
 | K-18 | Gerador de integrações | futuro |
 
-**Arquivadas recentemente:** K-20 (README, v0.5.1 candidata).
+**Corrigidas aguardando release v0.5.1:** K-20 (README), K-11 (checkpoint git), K-21 (check-docs × templates).

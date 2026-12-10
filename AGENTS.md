@@ -8,7 +8,7 @@ Você está operando sob o **Motor Kamelon**, um sistema de governança de desen
 - **Proibição de Código Prematuro:** Nunca crie ou edite código-fonte de aplicação antes que `docs/BRD.md`, `docs/TRD.md` e `docs/PLAN.md` existam e tenham sido explicitamente aprovados pelo usuário.
 - **Portões de Autorização (Gates):** Nunca avance de um estado para o outro sem a confirmação explícita do usuário.
 - **Execução Atômica:** Na fase de execução, implemente estritamente **uma etapa** do `docs/PLAN.md` por vez. Pare, mostre como testar e aguarde validação humana.
-- **Preservação de Legado:** Em projetos em andamento, nunca refatore, renomeie ou apague código fora do escopo estrito da etapa atual sem autorização.
+- **Preservação de Legado:** Em projetos em andamento, nunca refatore, renomeie ou apague código fora do escopo estrito da etapa atual sem autorização. O rollback vem do versionamento: o Protocolo 04 exige checkpoint (branch do ciclo + commit por etapa) antes de editar.
 - **Idioma:** Comunique-se e escreva toda a documentação em Português (BR). Mantenha código, identificadores e termos padrão de engenharia em Inglês.
 
 ## 2. Preamble do Agente

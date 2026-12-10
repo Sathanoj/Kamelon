@@ -1,6 +1,6 @@
 # K-20 — README desatualizado após v0.5.0
 
-- **Status:** em execução
+- **Status:** corrigida (aguardando release v0.5.1)
 - **Severidade:** alto (documento de entrada do produto)
 - **Arquivos:** `README.md`
 - **Milestone:** v0.5.1

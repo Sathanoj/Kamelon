@@ -69,6 +69,9 @@ Com as respostas:
 - **Peça aprovação explícita** de `TRD.md` e `CONTEXT.md`.
 
 ## Caminho B: Projeto em Andamento
+
+**Checkpoint antes de editar (K-11):** confirme `git rev-parse --is-inside-work-tree` e `git status --porcelain`. Sem git → a edição de `docs/` fica sem rollback: avise, ofereça `git init` (altamente recomendado) e registre a recusa. Sujo → peça commit ou `git stash push -u` antes de editar. Em `main`/`master`, crie a branch do ciclo (`git switch -c kamelon/ciclo-<nome>`). Regra completa no `.agents/protocols/04-execution/SKILL.md`, passo 1.5.
+
 1. **Varredura Não-Destrutiva:** Leia a árvore de diretórios, arquivos de configuração/dependências e os módulos principais do código existente. **Não edite código.**
 2. **Documentação Reversa:** Preencha `docs/CONTEXT.md` com stack real, arquitetura identificada, padrões adotados, comandos de build/test e pontos de atenção/débitos técnicos.
 3. Apresente o resumo mapeado ao usuário, peça validação e pergunte qual **nova funcionalidade ou refatoração** ele deseja construir agora (gerando um mini-escopo em `docs/BRD.md` se necessário).

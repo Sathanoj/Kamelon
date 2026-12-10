@@ -408,3 +408,31 @@ test("kamelon upgrade --dry-run: plano sem escrever", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /\(dry-run\)/);
 });
+
+test("kamelon check-docs: aceita docs no formato dos templates (K-21)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: x\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** tela\n"
+  );
+  const r = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /0 falha\(s\)/);
+});
+
+test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  for (const f of ["SESSION.md", "CONTEXT.md", "PLAN.md"]) {
+    fs.writeFileSync(path.join(dest, "docs", f), "# vazio\n");
+  }
+  const r = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0, "docs vazios deveriam falhar");
+  assert.match(r.stdout, /falha\(s\)/);
+});

@@ -13,6 +13,12 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 ## Loop de Execução (Por Etapa)
 1. **Leitura de Contexto:** Leia `docs/CONTEXT.md`, `docs/SESSION.md` e `docs/PLAN.md` para confirmar qual é a **Etapa Ativa**. Se a etapa anterior não está `[x] Concluída`, **pare** — não avance.
 
+1.5. **Checkpoint de Versão (rollback antes de tocar em código):**
+    - **Detecção:** rode `git rev-parse --is-inside-work-tree`. Se falhar, o projeto **não tem git** → alerte que a etapa ficará **sem rollback**, ofereça `git init` (altamente recomendado) e, se o humano recusar, registre a recusa em `docs/SESSION.md` e siga com o aviso explícito. Git nunca é obrigatório; é sempre oferecido.
+    - **Árvore limpa:** `git status --porcelain` deve sair vazio. Se houver mudanças fora da etapa, peça ao humano para commitar ou guardar com `git stash push -u -m "pre-etapa-N"`. **Nunca** descarte trabalho alheio.
+    - **Branch do ciclo:** se estiver em `main`/`master`, crie **uma** branch para o ciclo inteiro: `git switch -c kamelon/ciclo-<nome>`. Se já existir uma branch `kamelon/ciclo-*` ativa, continue nela. Em qualquer outra branch, trabalhe na atual — **não** crie branch por etapa.
+    - **Registro:** anote o SHA do checkpoint na etapa do `docs/PLAN.md`: `- **Checkpoint:** <sha curto>` (`git rev-parse --short HEAD`).
+
 2. **Implementação Focada:**
     - Escreva ou modifique **apenas** os arquivos previstos na Etapa Ativa.
     - Se encontrar necessidade de alterar a arquitetura definida no `TRD.md` ou tocar em arquivos fora da etapa, **pare e peça autorização** antes de editar.
@@ -44,15 +50,21 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
       3. Solicitação de confirmação: *"Teste o critério acima. Validou? Se sim, me confirme para eu marcar como concluída. Se algo falhou, me diga o que você esperava e não aconteceu."*
 
 6. **Validação Humana (Dupla Aprovação):**
-    - **Validou (SIM):** marque `[x] Concluída`, atualize `docs/SESSION.md` para `Etapa Ativa: N+1` e inicie o próximo ciclo.
+    - **Validou (SIM):**
+      1. Proponha o commit da etapa: `feat: etapa N — <título>`. Execute `git commit` **somente após o OK do humano** — commit assistido, nunca silencioso.
+      2. Registre o SHA em `docs/PLAN.md` (`- **Commit:** <sha curto>`) e marque `[x] Concluída`.
+      3. Atualize `docs/SESSION.md` para `Etapa Ativa: N+1` e inicie o próximo ciclo.
     - **Não validou / ressalva (NÃO):** **Loop de Reprovação** —
-      1. Registre o **motivo da reprovação** em `docs/PLAN.md` e `docs/SESSION.md` (o que o usuário esperava e não aconteceu).
-      2. Relê o critério de aceite, investigue a causa e **corrija**.
-      3. Re-entregue com nova prova. A etapa N+1 **fica travada** até o `[x]`.
-    - Quando todas as etapas estiverem `[x] Concluída`, informe a conclusão do MVP/ciclo e pergunte se deseja planejar novas melhorias (`/brd` ou `/plan`).
+      1. Mostre o impacto: `git diff <checkpoint>..HEAD --stat`. Sem git, compare pelo que a etapa alterou.
+      2. **Só reverta com autorização explícita do humano:** `git reset --hard <checkpoint>` ou `git checkout -- <arquivos da etapa>`. Sem o OK, a etapa permanece aplicada e você corrige por cima.
+      3. Registre o **motivo da reprovação** em `docs/PLAN.md` e `docs/SESSION.md` (o que o usuário esperava e não aconteceu).
+      4. Relê o critério de aceite, investigue a causa e **corrija**.
+      5. Re-entregue com nova prova. A etapa N+1 **fica travada** até o `[x]`.
+    - Quando todas as etapas estiverem `[x] Concluída`, **ofereça o fechamento do ciclo**: `git switch <branch original> && git merge --no-ff kamelon/ciclo-<nome>` e, após o merge confirmado, `git branch -d kamelon/ciclo-<nome>` — sempre com confirmação do humano. Em seguida, informe a conclusão do MVP/ciclo e pergunte se deseja planejar novas melhorias (`/brd` ou `/plan`).
 
 ## Comportamento Esperado
 - Implemente **apenas** o que está na Etapa Ativa — nada mais, nada menos.
+- **Checkpoint antes de codar:** uma branch por ciclo (`kamelon/ciclo-*`) e um commit por etapa validada. Git é altamente recomendado, nunca imposto — sem repositório, o aviso de "sem rollback" fica registrado (passo 1.5).
 - **Você nunca se auto-valida:** `[x]` só existe com confirmação humana (CQ-1). Sem confirmação, a entrega permanece `[~]`.
 - Respostas diretas: resumo curto + critério observável + aguarde validação.
 - **Anti-hedging (CQ-5):** não descreva o que foi feito com "quando suportado", "se necessário" ou "ou similar" — descreva o que existe e o que o usuário verá.

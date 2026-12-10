@@ -585,7 +585,7 @@ async function main() {
             }
             // Etapa ativa (se EXECUTION)
             if (stateMatch && stateMatch[1].toUpperCase() === "EXECUTION") {
-              check(/Etapa Ativa:\s*\d+/i.test(content), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
+              check(/Etapa Ativa:\**\s*`?\d+/i.test(content), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
             }
           }
           // PLAN.md: formato de etapa
@@ -594,7 +594,7 @@ async function main() {
             if (steps) {
               check(true, `PLAN.md: ${steps.length} etapa(s) encontrada(s)`);
               // Pelo menos 1 etapa com Status
-              const statusCount = (content.match(/-\s*\*\*Status:\*\*\s*\[.\]/g) || []).length;
+              const statusCount = (content.match(/-\s*\*\*Status:\*\*\s*`?\[.\]`?/g) || []).length;
               check(statusCount > 0, "PLAN.md: etapas com campo Status presente");
             } else {
               check(false, "PLAN.md: nenhuma etapa (###) encontrada");
