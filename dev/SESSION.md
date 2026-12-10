@@ -4,9 +4,9 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.0.4
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E6 — K-13: validate.py removido, CI unificado (só Node), instaladores testados nos 3 SOs.
-**Prova:** ls validate.py → not found · CI sem step Python · validate 38/0 · npm test
+**Última Ação:** E7 — K-09: kamelon check-docs implementado (13 checks, CQ-1..CQ-6).
+**Prova:** 13/13 em docs válido · falha em docs vazio · validate 38/0 · npm test
 
-**Próximo Passo:** E7 — K-09 (kamelon check-docs).
+**Próximo Passo:** Fechar v0.5.0 — bump version, CHANGELOG, tag, merge para main.
 
 ---

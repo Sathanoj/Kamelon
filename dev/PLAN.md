@@ -9,6 +9,30 @@
 
 ## v0.5.0 — Pacote A + K-15 + K-13
 
+### [x] E7 — K-09: kamelon check-docs
+**Dependências:** E6
+**Descrição:** Novo comando `kamelon check-docs` que valida docs/ do projeto contra CQ-1..CQ-6, schema SESSION.md, placeholders, hedging, resultado visível.
+**Critério:** 13 checks em docs válido · falha em docs vazio · npm test · validate
+**Prova:**
+```bash
+$ node bin/kamelon.js check-docs --motor (projeto)/Kamelon
+🦎 Kamelon check-docs — (projeto)/docs
+   13 verificações, 0 falha(s), 13 ok.
+   ✅ docs/ presente  ✅ SESSION.md (Estado Atual válido)
+   ✅ PLAN.md (N etapas)  ✅ CQ-4 sem placeholders
+   ✅ CQ-5 sem hedging  ✅ CQ-6 Resultado Visível  ✅ CQ-1 status
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+
+S CQ-7 (Anti-Placeholder):  PLAN.md sem placeholders órfãos
+✅ CQ-5 (Anti-Hedging): PLAN.md sem 'quando suportado / se necessário / ou similar'
+✅ CQ-1 (Dupla Aprovação): 0 pendente(s), 0 pronta(s), 1 concluída(s)
+```
+✅ Aceite verificado.
+
+---
+
 ### [x] E6 — K-13: Validador único + CI ajustado
 **Dependências:** E5
 **Descrição:** validate.py removido (duplicado); step Python removido do CI; CI já testa init + instaladores nos 3 SOs.
