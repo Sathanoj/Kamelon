@@ -4,10 +4,9 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.0.4
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E2 — K-04/06/07 verificadas e arquivadas com prova.
-**Prova:** init → status/doctor/upgrade/uninstall/dry-run · validate 24/0 · auto-detecção sem --motor · marketplace + plugin.json válido · manifest.json existe
-**Última Ação:** Estrutura da oficina criada: `dev/` com MOTOR_DEV, SESSION, CONTEXT, PLAN, skills + roteamento AGENTS.md + comportas + CI anti-vazamento + backlog migrado.
+**Última Ação:** E3 — K-15: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, templates bug/feature/PR criados.
+**Prova:** 6 arquivos · validate 24/0 · npm test 33/1
 
-**Próximo Passo:** K-10 (regras duplicadas) — ou a skill `find-issues` faz uma auditoria.
+**Próximo Passo:** Próxima etapa do plano v0.5.0 — ver dev/PLAN.md.
 
 ---

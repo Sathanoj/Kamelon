@@ -7,7 +7,35 @@
 
 ---
 
-## Etapas
+## v0.5.0 — Pacote A + K-15 + K-13
+
+### [x] E3 — K-15: Arquivos de comunidade
+**Dependências:** E2
+**Descrição:** CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, templates de bug/feature/PR.
+**Critério:** 6 arquivos criados · `validate` 24/0 · `npm test` 33/1
+**Prova:**
+```bash
+$ ls CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md \
+  .github/ISSUE_TEMPLATE/bug.md .github/ISSUE_TEMPLATE/feature.md \
+  .github/PULL_REQUEST_TEMPLATE.md
+-rw-rw-r-- ... CONTRIBUTING.md
+-rw-rw-r-- ... SECURITY.md
+-rw-rw-r-- ... CODE_OF_CONDUCT.md
+-rw-rw-r-- ... bug.md
+-rw-rw-r-- ... feature.md
+-rw-rw-r-- ... PULL_REQUEST_TEMPLATE.md
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 24 verificações, 0 falha(s).
+
+$ npm test | tail -3
+ℹ pass 33  ℹ fail 0  ℹ skip 1 (rede)
+```
+✅ Aceite verificado.
+
+---
+
+## Etapas (base da oficina)
 
 ### E1 — Estrutura da oficina (MOTOR_DEV)
 **Dependências:** nenhuma
