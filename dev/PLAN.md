@@ -7,6 +7,36 @@
 
 ---
 
+## v0.5.2 — K-22
+
+### [~] E11 — K-22: CI não valida tag antiga com validador novo
+**Dependências:** E10
+**Descrição:** `validate.yml` instalava `--ref v0.0.3` e rodava o `validate` atual (contrato cresceu: CQ-1..6 na v0.5.0, checkpoint na v0.5.1) → 12 falhas em 4 jobs desde a v0.5.0. Passos de `--ref` passam a afirmar só o que testam (instalação, ref reportada) + teste negativo de ref inexistente; contrato estrito continua em `--from .`/`init`. `release-verify` ganha Fase 6 (CI simulado).
+**Critério:** os 4 passos passam localmente · ref inexistente falha com e sem git · `--from .` 45/0 · YAML válido · CI verde no push
+**Prova (local):**
+```bash
+# antes (reprodução do erro do CI)
+$ bash install.sh $d --ref v0.0.3 && node bin/kamelon.js validate --motor $d
+Health-check Kamelon: 44 verificações, 12 falha(s).   # ❌
+
+# depois
+$ out="$(bash install.sh $d --ref v0.0.3)"; echo "$out" | grep -q "ref: v0.0.3"
+$ test -f $d/AGENTS.md && test -f $d/.agents/protocols/01-setup/SKILL.md
+$ bash install.sh $x --ref v9.9.9-inexistente  → exit 1 (sem fallback para main)
+$ env -i PATH=<sem git> bash install.sh $d --ref v0.0.3 → protocolo 04 presente
+$ bash install.sh $d2 --from . && node bin/kamelon.js validate --motor $d2
+Health-check Kamelon: 45 verificações, 0 falha(s).   # ✅
+
+$ python3 -c "yaml.safe_load(open('.github/workflows/validate.yml'))"
+✅ YAML ok — jobs: motor, install, installer, install-sem-git, install-windows
+
+# demais passos do workflow simulados: motor 45/0 + 35/0, install ok, --from . ok,
+# K-02 ok, download main ok, recusa --from+--ref ok
+```
+**Bloqueio:** confirmação final depende do CI verde no push (prova remota).
+
+---
+
 ## v0.5.1 — K-20
 
 ### [x] E8 — K-20: README alinhado à v0.5.0
@@ -280,5 +310,6 @@ $ test -f .agents/.manifest.json && echo "✅ manifest existe"
 |---|---|---|---|
 | K-17 | Histórico de docs destrutível | médio | — |
 | K-18 | Gerador de integrações | futuro | — |
+| K-22 | CI valida tag antiga com o validador novo | alto | — |
 
 > K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7). K-20, K-11 e K-21 foram entregues na v0.5.1 (etapas E8–E10).

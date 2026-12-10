@@ -52,6 +52,12 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
 ## [Não publicado]
 
+### Corrigido
+- **CI `validate` vermelho desde a v0.5.0 (K-22)** — os passos de `--ref` instalavam a tag `v0.0.3` e rodavam o `validate` atual, que cobra um contrato novo (CQ-1..CQ-6 desde a v0.5.0, checkpoint desde a v0.5.1). Agora os passos afirmam o que testam — instalação concluída e ref reportada — mais um teste negativo (`--ref` inexistente precisa falhar, provando que não há fallback para a `main`). O contrato estrito continua onde pertence: `init` e `install.sh --from .` sobre a árvore atual.
+
+### Adicionado
+- **`release-verify` Fase 6 — CI simulado** — executa os passos do `validate.yml` que envolvem instaladores; foi a lacuna que deixou o K-22 passar nos 15 checks locais.
+
 ## [0.0.3] — 2026-12-09
 
 ### Adicionado

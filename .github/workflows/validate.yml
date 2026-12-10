@@ -99,9 +99,17 @@ jobs:
       - name: install.sh --ref <tag> (versão exata)
         run: |
           dest="$(mktemp -d)"
-          bash install.sh "$dest" --ref v0.0.3
+          out="$(bash install.sh "$dest" --ref v0.0.3)"
+          # o instalador precisa reportar a ref pedida
+          echo "$out" | grep -q "ref: v0.0.3"
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate --motor "$dest"
+          test -f "$dest/.agents/protocols/01-setup/SKILL.md"
+          # tag inexistente precisa falhar: prova que --ref não cai para a main.
+          # (NÃO rode `validate` aqui: a v0.0.3 é antiga e não cumpre o contrato
+          #  atual. O contrato da árvore atual é validado em 'install.sh --from .'.)
+          if bash install.sh "$(mktemp -d)" --ref v9.9.9-inexistente >/dev/null 2>&1; then
+            echo "::error::--ref v9.9.9-inexistente deveria falhar"; exit 1
+          fi
       - name: install.sh recusa --from com --ref
         run: |
           if bash install.sh "$(mktemp -d)" --from . --ref v0.0.3; then
@@ -136,7 +144,12 @@ jobs:
           env -i HOME="$sandbox" PATH="$sandbox/bin" \
             /bin/bash install.sh "$dest" --ref v0.0.3
           test -f "$dest/AGENTS.md"
-          node bin/kamelon.js validate --motor "$dest"
+          test -f "$dest/.agents/protocols/04-execution/SKILL.md"
+          # tag inexistente precisa falhar (sem fallback para a main)
+          if env -i HOME="$sandbox" PATH="$sandbox/bin" \
+              /bin/bash install.sh "$(mktemp -d)" --ref v9.9.9-inexistente >/dev/null 2>&1; then
+            echo "::error::--ref inexistente deveria falhar sem git"; exit 1
+          fi
 
   # 5. Instalador do Windows (PowerShell)
   install-windows:

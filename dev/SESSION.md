@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.5.1
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** release v0.5.1 — README alinhado (K-20), checkpoint de versão por etapa (K-11), `check-docs` aceita o formato dos templates (K-21).
-**Prova:** validate 45/0 · npm test 35/0 · npm pack sem `dev/`/`test/` · git archive sem `dev/` · versões 0.5.1 em package.json, plugin.json e CHANGELOG · zero trailing whitespace
+**Última Ação:** E11 — K-22: CI `validate` estava vermelho desde a v0.5.0 (passos `--ref v0.0.3` + validate atual). Passos corrigidos, teste negativo de ref adicionado, `release-verify` com Fase 6 (CI simulado).
+**Prova:** reprodução local do erro (44 checks, 12 falhas) → correção (4 passos verdes, ref inexistente falha, `--from .` 45/0) · YAML válido · `validate` 45/0 · `npm test` 35/0
 
-**Próximo Passo:** push manual de `main` e da tag `v0.5.1`; depois K-17 (histórico de docs destrutível).
+**Próximo Passo:** push de `main` e confirmar o CI verde; depois arquivar K-22 e atacar K-17.
 
 ---
 
@@ -18,4 +18,4 @@
 | K-17 | Histórico de docs destrutível | médio |
 | K-18 | Gerador de integrações | futuro |
 
-**Arquivadas na v0.5.1:** K-20 (README), K-11 (checkpoint git), K-21 (check-docs × templates).
+**Corrigida aguardando confirmação remota:** K-22 (CI × tag antiga).

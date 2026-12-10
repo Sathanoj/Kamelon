@@ -13,8 +13,8 @@ Antes de bump, tag e publicação de uma release (PATCH, MINOR ou MAJOR). Esta s
 
 ### Fase 1 — Integridade básica
 
-1. `node bin/kamelon.js validate .` — 38 checks, 0 falhas.
-2. `npm test` — 33 pass, 0 fail.
+1. `node bin/kamelon.js validate .` — 45 checks, 0 falhas.
+2. `npm test` — 35 pass, 0 fail.
 3. `npm pack --dry-run --json` — sem `dev/` no pacote.
 4. `git archive --format=tar HEAD dev/` — sem `dev/` no archive.
 
@@ -47,6 +47,15 @@ Se qualquer um falhar → **PARE**. Não prossiga.
 14. `git tag -n` — tags existentes não conflitam.
 15. **Git status limpo** — sem arquivos não commitados.
 
+### Fase 6 — CI simulado (o que o `validate.yml` roda)
+
+Foi a lacuna que deixou passar o K-22: os checks locais não executavam os passos do workflow.
+
+16. `bash install.sh <tmp> --ref v0.0.3` → `AGENTS.md` + protocolo 01 presentes e o output contendo `ref: v0.0.3`. **Não** rode `validate` na árvore antiga (contrato mudou; ver K-22).
+17. `bash install.sh <tmp> --ref v9.9.9-inexistente` → **precisa falhar** (sem fallback para a `main`).
+18. `bash install.sh <tmp> --from .` + `node bin/kamelon.js validate --motor <tmp>` → 45/0 (contrato é validado na árvore **atual**, não em tags antigas).
+19. `node bin/kamelon.js init <tmp>` + `validate --motor <tmp>/Kamelon` + segundo `init` contendo "já presente e idêntico".
+
 ## Saída
 
 Relatório formatado:
@@ -55,8 +64,8 @@ Relatório formatado:
 🦎 Release Verify — vX.Y.Z
 
 === Integridade (4/4 pass) ===
-✅ validate 38/0
-✅ npm test 33/0
+✅ validate 45/0
+✅ npm test 35/0
 ✅ npm pack sem dev/
 ✅ git archive sem dev/
 
@@ -73,6 +82,12 @@ Relatório formatado:
 ✅ CQ-1..CQ-6 definidos + referenciados
 ✅ claude plugin validate presente
 ✅ .gitattributes export-ignore
+
+=== CI simulado (4/4 pass) ===
+✅ --ref v0.0.3 instala e reporta a ref
+✅ --ref inexistente falha
+✅ --from . valida 45/0
+✅ init + idempotência
 
 === Release ready ===
 ✅ Pronto para tag vX.Y.Z
