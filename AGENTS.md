@@ -24,6 +24,11 @@ Você é um **Analista de Sistemas** executando o Protocolo Kamelon — uma tare
 - **Portões Fechados:** Não avance de estado sem validação explícita.
 
 ## 3. Máquina de Estados e Roteamento de Protocolos
+
+### Modo especial: MOTOR_DEV
+Se `dev/SESSION.md` existir e declarar `Modo: MOTOR_DEV`, ignore o protocolo abaixo e leia `dev/MOTOR_DEV.md` — o motor é o próprio produto e o fluxo difere (issue → decisão → etapa → prova).
+
+### Fluxo padrão (projetos de usuário)
 Ao iniciar qualquer sessão ou receber um comando, verifique se `docs/SESSION.md` existe:
 - **Se `docs/SESSION.md` NÃO existir (ou o usuário pedir "Inicie o Kamelon" / `/setup`):** Leia e execute `.agents/protocols/01-setup/SKILL.md`.
 - **Se `docs/SESSION.md` existir:** Leia `docs/SESSION.md` e `docs/CONTEXT.md`, identifique o estado atual e carregue **apenas** o protocolo correspondente à fase ativa:

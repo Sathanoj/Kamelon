@@ -1,0 +1,42 @@
+# K-17 — Histórico de ciclos/docs é destrutível e o contexto não tem teto
+
+- **Status:** aberta
+- **Severidade:** médio
+- **Arquivos:** `.agents/protocols/01-setup/SKILL.md`, `.agents/protocols/02-analysis/SKILL.md`, `assets/SESSION.md`, `assets/CONTEXT.md`, `AGENTS.md` §7
+- **Origem:** análise do projeto (2026-12-07)
+
+## Sintoma
+1. **Protocolo 01 materializa sem guarda**: copia `assets/SESSION.md`/`assets/CONTEXT.md` para `docs/` sem verificar se já existem. Retomar uma sessão é seguro (o `AGENTS.md` manda ler o `SESSION.md` primeiro), mas um `/setup` manual ou uma reexecução pode zerar estado validado.
+2. **Ciclo de feedback destrutivo**: `AGENTS.md` §7 manda voltar a `/brd` para novas melhorias — nada diz o que fazer com o `BRD.md`/`TRD.md`/`PLAN.md` anteriores (v2 sobrescreve v1?).
+3. **`SESSION.md` sem histórico**: só campos "última ação"; sem data, sem log append-only. Sessão interrompida = perda do raciocínio.
+4. **`CONTEXT.md` sem teto**: "resumo vivo" cresce indefinidamente. Em projeto de 6 meses, cada sessão paga o custo em tokens — contradiz a promessa de economia.
+5. **Sem digest de retomada**: não há como reconstruir contexto barato (`kamelon status`).
+
+## Evidência
+`rg -n "archive|histórico|history|append" .agents AGENTS.md` → nada.
+`assets/CONTEXT.md` tem 20 linhas de template e nenhuma instrução de poda/limite.
+
+## Impacto
+Perda de documentação aprovada pelo cliente (caro: BRD é decisão de negócio) e degradação da economia de tokens justamente em projetos longos — o cenário em que o motor deveria brilhar.
+
+## Proposta
+- **Guarda de setup**: se `docs/SESSION.md` existe, protocolo 01 **não** sobrescreve; retoma e pergunta se quer reiniciar o ciclo.
+- **`docs/archive/<AAAA-MM-DD>-<fase>.md`** ao iniciar novo ciclo; `PLAN.md` mantém apenas o ciclo ativo (link para o arquivo).
+- **`SESSION.md` como diário**: `## Log` append-only (`- 2026-12-07 14:20 · Etapa 3 [~] · prova: npm test (12 pass)`).
+- **Teto de `CONTEXT.md`** (ex.: ≤120 linhas) + regra de poda: decisões antigas vão para `docs/adr/NNN-titulo.md`.
+- **`kamelon status`**: imprime estado + etapas + última prova em ≤ 15 linhas (digest para nova sessão).
+
+## Critério de aceite (observável)
+1. Rodar setup com `docs/` existente não altera nenhum arquivo (prova: `git status` limpo / hashes iguais).
+2. Iniciar segundo ciclo cria `docs/archive/…` com os documentos anteriores preservados.
+3. `SESSION.md` acumula log com data por etapa.
+4. `CONTEXT.md` acima do teto → aviso (na IA e/ou no `check` de K-09).
+
+## Perguntas abertas
+1. Arquivar por **data** ou por **ciclo** (`docs/archive/v2/…`)?
+2. Teto de `CONTEXT.md`: 100, 120 ou 200 linhas?
+3. O log do `SESSION.md` deve crescer para sempre ou ser resumido a cada N etapas?
+4. `docs/adr/` já agora ou ADR continua uma seção do `CONTEXT.md`?
+
+## Decisão
+<!-- preencher -->

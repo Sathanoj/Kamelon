@@ -18,5 +18,4 @@ node_modules/
 dist/
 build/
 
-# Triagem local de issues do motor (não versionado)
-issues/
+# (obsoleto) issues/ migrado para dev/issues/ (versionado com o repo)
