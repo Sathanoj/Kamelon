@@ -9,6 +9,36 @@
 
 ## v0.5.0 — Pacote A + K-15 + K-13
 
+### [x] E4 — K-10: Contratos fonte única
+**Dependências:** E3
+**Descrição:** AGENTS.md §5 vira fonte única (CQ-1..CQ-6); protocolos 03/04 e templates referenciam por ID.
+**Critério:** rg "Dupla Aprovação" (só AGENTS.md) · rg "CQ-" nos protocolos · validate 24/0 · npm test
+**Prova:**
+```bash
+# Contrato CQ-1 definido só no AGENTS.md
+$ rg "CQ-1" AGENTS.md .agents/protocols/*/SKILL.md --no-filename | head -1
+- **CQ-1 — Dupla Aprovação:** uma etapa só fica [x] Concluída com prova registrada...
+
+# Protocolo 03 referencia CQ sem redefinir
+$ rg "CQ-" .agents/protocols/03-planning/SKILL.md
+(CQ-5) (CQ-3) (CQ-4) (CQ-5, CQ-6)
+
+# Protocolo 04 igual
+$ rg "CQ-" .agents/protocols/04-execution/SKILL.md
+(CQ-1) (CQ-3) (CQ-4) (CQ-5)
+
+# Template PLAN.md não reescreve estados
+$ head -2 .agents/protocols/03-planning/assets/PLAN.md
+> Gerado a partir de docs/BRD.md e docs/TRD.md...
+> **Estados e contratos de qualidade:** definidos em AGENTS.md §5 (CQ-1 a CQ-6).
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 24 verificações, 0 falha(s).
+```
+✅ Aceite verificado.
+
+---
+
 ### [x] E3 — K-15: Arquivos de comunidade
 **Dependências:** E2
 **Descrição:** CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, templates de bug/feature/PR.

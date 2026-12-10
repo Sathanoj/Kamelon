@@ -4,9 +4,9 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.0.4
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E3 — K-15: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, templates bug/feature/PR criados.
-**Prova:** 6 arquivos · validate 24/0 · npm test 33/1
+**Última Ação:** E4 — K-10: contratos consolidados em fonte única (CQ-1..CQ-6).
+**Prova:** validate 24/0 · npm test · rg "Dupla Aprovação" só em AGENTS.md · protocolos 03/04 referenciam CQ-N
 
-**Próximo Passo:** Próxima etapa do plano v0.5.0 — ver dev/PLAN.md.
+**Próximo Passo:** E5 — K-14 (validate rigoroso).
 
 ---

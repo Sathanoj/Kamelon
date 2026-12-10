@@ -8,11 +8,6 @@ description: Quebra os requisitos técnicos e de negócio em etapas atômicas no
 ## Objetivo
 Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado) em um checklist executável e testável em `docs/PLAN.md`, onde **toda etapa tem resultado visível** e critério de aceite observável pelo humano.
 
-## Estados de Etapa (padrão)
-- `[ ] Pendente` — ainda não implementada.
-- `[~] Entrega pronta` — implementada, com **prova registrada** (verificação automatizada que passou) ou **bloqueio declarado** (ferramenta falhou); aguarda validação humana.
-- `[x] Concluída` — **dupla aprovação**: prova registrada + confirmação humana.
-
 ## Passos de Execução
 1. **Leitura de Base:** Leia `docs/CONTEXT.md`, `docs/BRD.md` e `docs/TRD.md`.
 2. **Análise de Impacto (Obrigatória se for Projeto em Andamento):**
@@ -28,10 +23,10 @@ Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado)
         - ✅ "Texto do placar tem contraste ≥4.5:1 contra o fundo (WCAG AA)"
         - ❌ "menu navegável por teclado" (vago)
         - ❌ "cores neon bonitas" (subjetivo)
-        **Proibido** "quando suportado", "se necessário", "ou similar" para itens essenciais (Anti-Hedging).
-     - **Prova (verificação):** Comando automatizado (build/test/lint/validação) que a IA deve rodar e registrar o resultado. Se o ambiente não permite rodar, a etapa registra **bloqueio declarado** — não substitui a validação humana.
-     - **Dados do cliente (se houver):** Dados reais necessários (nome, domínio, URLs, mídia). Sem eles, a etapa não pode ser concluída (Anti-Placeholder).
-4. **Contrato de Aceite (revisão do plano):** Ao apresentar o plano, confira que **todo RFx do BRD está coberto por pelo menos uma etapa** e que cada etapa tem critério observável. Requisito sem etapa = plano incompleto.
+        **Proibido** "quando suportado", "se necessário", "ou similar" para itens essenciais (CQ-5).
+     - **Prova (verificação):** Comando automatizado (build/test/lint/validação) que a IA deve rodar e registrar o resultado. Se o ambiente não permite rodar, a etapa registra **bloqueio declarado** — não substitui a validação humana (CQ-3).
+     - **Dados do cliente (se houver):** Dados reais necessários (nome, domínio, URLs, mídia). Sem eles, a etapa não pode ser concluída (CQ-4).
+4. **Contrato de Aceite (revisão do plano):** Ao apresentar o plano, confira que **todo RFx do BRD está coberto por pelo menos uma etapa** e que cada etapa tem critério observável e específico (CQ-5, CQ-6). Requisito sem etapa = plano incompleto.
 5. **Portão de Autorização (Bloqueio):**
    - Apresente o resumo das etapas ao usuário e peça aprovação:
      > "Plano gerado em `docs/PLAN.md` com [N] etapas, todas com resultado visível. Autoriza eu iniciar a execução da **Etapa 1**?"
