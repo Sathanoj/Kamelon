@@ -48,7 +48,7 @@ const changelog = read("CHANGELOG.md");
 check(changelog.includes(`## [${V}]`), "CHANGELOG com seção da versão atual", `falta '## [${V}]'`);
 
 const readme = read("README.md");
-const headerVer = readme.match(/Vers[ãa]o:\*\*\s*`v([\d.]+)`/);
+const headerVer = readme.match(/<code>v(\d+\.\d+\.\d+)<\/code>/);
 check(headerVer && headerVer[1] === V, "README header com a versão atual", headerVer ? headerVer[1] : "não encontrado");
 
 const tars = [...readme.matchAll(/kamelon-(\d+\.\d+\.\d+)\.(?:tar\.gz|zip)/g)].map((m) => m[1]);

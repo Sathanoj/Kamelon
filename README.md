@@ -1,8 +1,26 @@
-# 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo.jpg">
+    <img src="assets/logo.jpg" alt="Kamelon" width="150" style="border-radius: 12px;">
+  </picture>
+</p>
 
-O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de **qualquer software** — do escopo ao código — com disciplina de processo e economia de tokens.
+<h1 align="center">Kamelon</h1>
 
-> **Versão:** `v0.6.0` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE) · **CI:** [![validate](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg)](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml)
+<p align="center">
+  <strong>Um framework de Spec Scaffold para governar agentes de IA com controle de estado, fases e validação humana.</strong>
+</p>
+
+<p align="center">
+  · <a href="https://www.npmjs.com/package/kamelon"><code>v0.6.0</code></a>
+  · <a href="LICENSE">Apache-2.0</a>
+  · <a href="https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml"><img src="https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg" alt="validate" style="vertical-align: middle;"></a>
+  ·
+</p>
+
+<p align="center">
+  O Kamelon transforma agentes de IA em <strong>analistas de sistemas</strong> que entrevistam, projetam, planejam e executam — com portões de aprovação humana em cada fase e contratos de qualidade verificáveis por máquina.
+</p>
 
 ---
 
