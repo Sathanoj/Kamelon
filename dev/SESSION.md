@@ -2,11 +2,21 @@
 
 **Estado Atual:** `DEV`
 **Modo:** MOTOR_DEV
-**Versão do Motor (package.json):** 0.0.4
+**Versão do Motor (package.json):** 0.5.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E7 — K-09: kamelon check-docs implementado (13 checks, CQ-1..CQ-6).
-**Prova:** 13/13 em docs válido · falha em docs vazio · validate 38/0 · npm test
+**Última Ação:** E8 — K-20: README alinhado à v0.5.0 (versão, init, CLI 7 comandos, CQ-1..CQ-6, comunidade, árvore).
+**Prova:** zero menção a 0.0.4 · 7 comandos na tabela · validate 38/0 · npm pack com README e sem dev/
 
-**Próximo Passo:** Fechar v0.5.0 — bump version, CHANGELOG, tag, merge para main.
+**Próximo Passo:** decidir se a correção do README vira release v0.5.1 (o npm só reflete o README no próximo publish). Alternativas: agrupar com K-11 (checkpoint git) ou K-17 (histórico de docs).
 
 ---
+
+## Backlog aberto
+
+| ID | Título | Severidade |
+|---|---|---|
+| K-11 | Sem checkpoint de git por etapa (rollback) | médio |
+| K-17 | Histórico de docs destrutível | médio |
+| K-18 | Gerador de integrações | futuro |
+
+**Arquivadas recentemente:** K-20 (README, v0.5.1 candidata).

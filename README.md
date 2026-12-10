@@ -2,7 +2,7 @@
 
 O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de **qualquer software** — do escopo ao código — com disciplina de processo e economia de tokens.
 
-> **Versão:** `v0.0.4` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE)
+> **Versão:** `v0.5.0` ([npm](https://www.npmjs.com/package/kamelon)) · **Licença:** [Apache-2.0](LICENSE) · **CI:** [![validate](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg)](https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml)
 
 ---
 
@@ -11,10 +11,19 @@ O Kamelon guia agentes de IA (OpenCode, Claude Code, Copilot) na construção de
 ### npm (recomendado)
 
 ```bash
+cd meu-app
 npx kamelon init
 ```
 
-Funciona em qualquer sistema (Windows, macOS, Linux), sem dependências. Instala o motor na pasta atual.
+O `init` cria dois diretórios no workspace:
+
+```
+meu-app/            ← workspace root (abra a ferramenta aqui)
+├── Kamelon/        ← motor (AGENTS.md + .agents/ + integrações)
+└── docs/           ← produto: documentação do seu software
+```
+
+Funciona em qualquer sistema (Windows, macOS, Linux), sem dependências.
 
 ### 1-linha (Linux / macOS)
 
@@ -33,8 +42,8 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
 
 ```bash
-tar -xzf kamelon-0.0.4.tar.gz
-bash kamelon-0.0.4/install.sh meu-projeto --from kamelon-0.0.4
+tar -xzf kamelon-0.5.0.tar.gz
+bash kamelon-0.5.0/install.sh meu-projeto --from kamelon-0.5.0
 ```
 
 ### Flags dos instaladores
@@ -45,7 +54,7 @@ bash kamelon-0.0.4/install.sh meu-projeto --from kamelon-0.0.4
 | `--force` | atualiza arquivos do motor que você modificou; nunca apaga os seus |
 | `--dry-run` | mostra o plano, não escreve nada |
 | `--from <pasta>` | instala de um pacote/diretório local (offline) |
-| `--ref <tag>` | instala uma versão exata (`--ref v0.0.2`) em vez da `main` |
+| `--ref <tag>` | instala uma versão exata (`--ref v0.5.0`) em vez da `main` |
 
 `--from` e `--ref` são exclusivos. Flag desconhecida falha antes de escrever qualquer coisa.
 
@@ -65,6 +74,22 @@ A instalação automática só cria `.vscode/settings.json` quando a pasta **nã
 
 ---
 
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `kamelon init [dir]` | cria `<dir>/Kamelon/` (motor) e `<dir>/docs/` (produto) |
+| `kamelon status [dir]` | resume a sessão: versão, estado atual, etapa ativa |
+| `kamelon check-docs [dir]` | valida os `docs/` do projeto contra os contratos CQ-1 a CQ-6 |
+| `kamelon validate [dir]` | health-check do motor (38 verificações) |
+| `kamelon doctor [dir]` | diagnóstico: versão, integridade do manifesto, conflitos |
+| `kamelon upgrade [dir]` | atualiza o motor (`--to <versão>`) |
+| `kamelon uninstall [dir]` | remove o motor (`--purge` remove `docs/` também) |
+
+Os comandos de manutenção aceitam `--motor <path>` e, rodados na raiz do projeto, **detectam automaticamente** `./Kamelon/`.
+
+---
+
 ## Uso
 
 Depois de instalado, abra o OpenCode / Claude Code / Copilot na pasta do projeto e diga:
@@ -74,6 +99,14 @@ Depois de instalado, abra o OpenCode / Claude Code / Copilot na pasta do projeto
 O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: análise de escopo → planejamento → execução, com aprovação humana em cada etapa.
 
 > **Regra universal:** o produto (código + `docs/`) nasce na pasta onde você abriu a ferramenta — **nunca** dentro da pasta do motor.
+
+Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos:
+
+```bash
+$ npx kamelon check-docs
+🦎 Kamelon check-docs — meu-app/docs
+   13 verificações, 0 falha(s), 13 ok.
+```
 
 ---
 
@@ -87,16 +120,31 @@ O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: 
 ## Como funciona
 
 1. **Setup** — detecta a topologia e cria `docs/` com autorização.
-2. **Análise** — entrevistas adaptativas: negócio (`BRD`) e técnica (`TRD`).
+2. **Análise** — entrevistas adaptativas: negócio (`BRD.md`) e técnica (`TRD.md`).
 3. **Planejamento** — quebra do escopo em etapas atômicas com resultado visível (`PLAN.md`).
 4. **Execução** — uma etapa por vez, com prova registrada e validação humana obrigatória.
 
+O estado vive em `docs/SESSION.md`; o contexto do projeto, em `docs/CONTEXT.md`.
+
+## Contratos de Qualidade
+
+Seis contratos, definidos como **fonte única** no `AGENTS.md` §5 e referenciados por ID nos protocolos e templates:
+
+| ID | Contrato | Exige |
+|---|---|---|
+| CQ-1 | Dupla Aprovação | etapa só conclui com prova automatizada **e** confirmação humana |
+| CQ-2 | Loop de Reprovação | reprovação registra o motivo, corrige e re-entrega |
+| CQ-3 | Bloqueio por Ferramenta Falha | falha de ambiente é bloqueio declarado, nunca contorno silencioso |
+| CQ-4 | Anti-Placeholder | dado real do cliente nunca é substituído por placeholder |
+| CQ-5 | Anti-Hedging | critério de aceite é observável; proibido "quando suportado" |
+| CQ-6 | Resultado Visível | toda etapa entrega algo que o humano vê ou experimenta |
+
 ## Ecossistema
 
-- **Núcleo** — `AGENTS.md` (governança + contratos) e `protocols/` (4 fases do ciclo).
-- **Habilidades** — `skills/`: capacidades pontuais plugáveis (PDF, xlsx, refatoração…), invocadas sob demanda.
+- **Núcleo** — `AGENTS.md` (governança + contratos) e `.agents/protocols/` (4 fases do ciclo).
+- **Habilidades** — `.agents/skills/`: capacidades pontuais plugáveis (PDF, xlsx, refatoração…), invocadas sob demanda.
 - **Integrações** — OpenCode, Claude Code e GitHub Copilot já apontados para o motor.
-- **Contratos de Qualidade** — dupla aprovação, anti-placeholder, anti-hedging, resultado visível em toda etapa.
+- **Verificação** — `kamelon validate` (motor) e `kamelon check-docs` (projeto) tornam a governança verificável por máquina.
 
 ## Estrutura
 
@@ -112,6 +160,9 @@ AGENTS.md                 # Motor central: regras, preâmbulo do agente, máquin
 .opencode/                # Integração OpenCode
 .claude-plugin/           # Integração Claude Code
 .vscode/settings.json     # Integração GitHub Copilot
+bin/kamelon.js            # CLI sem dependências
+.github/                  # CI (validate, release), templates de issue e PR
+dev/                      # Oficina do motor — NÃO embarca no pacote (ver CONTRIBUTING)
 ```
 
 ---
@@ -126,13 +177,20 @@ AGENTS.md                 # Motor central: regras, preâmbulo do agente, máquin
 
 ## Instalação alternativa: subpasta
 
-O motor pode ficar separado do seu código:
+Por padrão o `init` já separa motor e produto. Se você preferir montar a estrutura à mão:
 
 ```
 meu-projeto/            ← workspace root (abra a ferramenta aqui)
 ├── Kamelon/            ← motor (AGENTS.md + .agents + integrações)
 └── (produto nasce aqui, nunca dentro de Kamelon/)
 ```
+
+## Contribuindo
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — como propor mudanças e rodar as verificações.
+- [SECURITY.md](SECURITY.md) — como reportar vulnerabilidades.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — conduta esperada na comunidade.
+- [CHANGELOG.md](CHANGELOG.md) — histórico de versões (Keep a Changelog + SemVer).
 
 ## Licença
 

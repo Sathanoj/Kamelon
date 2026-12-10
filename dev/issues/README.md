@@ -33,6 +33,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 | K-15 | Licença e arquivos de comunidade (Apache-2.0 ok, falta CONTRIBUTING etc.) | médio | aberta |
 | K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
+| K-20 | README desatualizado após v0.5.0 | alto | corrigida |
 
 **Arquivadas:** K-01 a K-08, K-12, K-16, K-19 (em `_arquivo/`).
 

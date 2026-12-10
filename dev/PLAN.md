@@ -7,6 +7,36 @@
 
 ---
 
+## v0.5.1 — K-20
+
+### [x] E8 — K-20: README alinhado à v0.5.0
+**Dependências:** E7
+**Descrição:** Corrigir deriva do `README.md`: versão, comportamento do `init`, tabela da CLI (7 comandos), CQ-1..CQ-6 por nome, seção de comunidade e árvore de diretórios.
+**Critério:** zero menção a `v0.0.4`/`0.0.4` · 7 subcomandos na tabela · `validate` 38/0 · `npm pack` inclui README e não inclui `dev/`
+**Prova:**
+```bash
+$ grep -n "v0\.0\.4\|0\.0\.4" README.md
+✅ nenhuma menção a 0.0.4
+
+$ grep -c "^| \`kamelon" README.md
+7
+
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+✅ Motor íntegro para distribuição.
+
+$ npm pack --dry-run --json | node -e "..."
+README.md no pacote: true
+arquivos dev/ no pacote: 0
+
+$ rg -n '\s+$' README.md
+✅ zero trailing spaces
+✅ links locais (LICENSE, NOTICE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG) existem
+```
+✅ Aceite verificado.
+
+---
+
 ## v0.5.0 — Pacote A + K-15 + K-13
 
 ### [x] E7 — K-09: kamelon check-docs
@@ -202,11 +232,9 @@ $ test -f .agents/.manifest.json && echo "✅ manifest existe"
 
 | ID | Título | Severidade | Depende |
 |---|---|---|---|
-| K-09 | Governança não verificável por máquina | alto | K-10 |
-| K-10 | Regras duplicadas (AGENTS.md × protocolos) | médio | — |
 | K-11 | Sem checkpoint de git por etapa (rollback) | médio | — |
-| K-13 | Validadores divergentes + CI sem instaladores | médio | — |
-| K-14 | validate aprova instalação parcial | médio | — |
-| K-15 | Arquivos de comunidade faltando (CONTRIBUTING etc.) | médio | — |
 | K-17 | Histórico de docs destrutível | médio | — |
 | K-18 | Gerador de integrações | futuro | — |
+| K-20 | README desatualizado após v0.5.0 | alto | — |
+
+> K-09, K-10, K-13, K-14 e K-15 foram entregues na v0.5.0 (etapas E3–E7).
