@@ -21,7 +21,8 @@
   "scripts": {
     "test": "node --test",
     "validate": "node bin/kamelon.js validate .",
-    "check": "npm run validate && npm test",
+    "release-check": "node scripts/release-check.js",
+    "check": "npm run validate && npm test && npm run release-check",
     "prepublishOnly": "npm run check"
   },
   "files": [

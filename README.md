@@ -81,12 +81,13 @@ A instalação automática só cria `.vscode/settings.json` quando a pasta **nã
 | `kamelon init [dir]` | cria `<dir>/Kamelon/` (motor) e `<dir>/docs/` (produto) |
 | `kamelon status [dir]` | resume a sessão: versão, estado atual, etapa ativa |
 | `kamelon check-docs [dir]` | valida os `docs/` do projeto contra os contratos CQ-1 a CQ-6 |
-| `kamelon validate [dir]` | health-check do motor (38 verificações) |
+| `kamelon validate [dir]` | health-check do motor contra o contrato atual |
 | `kamelon doctor [dir]` | diagnóstico: versão, integridade do manifesto, conflitos |
 | `kamelon upgrade [dir]` | atualiza o motor (`--to <versão>`) |
 | `kamelon uninstall [dir]` | remove o motor (`--purge` remove `docs/` também) |
+| `kamelon help` | mostra a ajuda |
 
-Os comandos de manutenção aceitam `--motor <path>` e, rodados na raiz do projeto, **detectam automaticamente** `./Kamelon/`.
+Todos os comandos de manutenção aceitam `--motor <path>` e, rodados na raiz do projeto, **detectam automaticamente** `./Kamelon/`.
 
 ---
 
@@ -100,13 +101,7 @@ O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: 
 
 > **Regra universal:** o produto (código + `docs/`) nasce na pasta onde você abriu a ferramenta — **nunca** dentro da pasta do motor.
 
-Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos:
-
-```bash
-$ npx kamelon check-docs
-🦎 Kamelon check-docs — meu-app/docs
-   13 verificações, 0 falha(s), 13 ok.
-```
+Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos (placeholder, hedging, etapa sem resultado visível, status inválido) e sai com código 1 quando há falha.
 
 ---
 

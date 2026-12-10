@@ -5,7 +5,7 @@
   "skills": [
     {
       "name": "01-setup",
-      "description": "Diagnostica o diretório (projeto novo vs. em andamento) e solicita autorização para inicializar a camada de documentação (docs/).",
+      "description": "Diagnostica o diretório (projeto novo vs. em andamento), detecta a topologia de instalação (embutido ou subpasta) e solicita autorização para inicializar a camada de documentação (docs/).",
       "source": "../../../../.agents/protocols/01-setup/SKILL.md"
     },
     {
@@ -15,12 +15,12 @@
     },
     {
       "name": "03-planning",
-      "description": "Quebra os requisitos técnicos e de negócio em etapas atômicas no docs/PLAN.md com critérios de aceite claros.",
+      "description": "Quebra os requisitos técnicos e de negócio em etapas atômicas no docs/PLAN.md com resultados visíveis e critérios de aceite observáveis.",
       "source": "../../../../.agents/protocols/03-planning/SKILL.md"
     },
     {
       "name": "04-execution",
-      "description": "Implementa estritamente uma etapa do docs/PLAN.md por vez, valida com o humano e mantém docs/SESSION.md atualizado.",
+      "description": "Implementa estritamente uma etapa do docs/PLAN.md por vez, registra prova de verificação, valida com o humano (dupla aprovação) e mantém docs/SESSION.md atualizado.",
       "source": "../../../../.agents/protocols/04-execution/SKILL.md"
     }
   ]
