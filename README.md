@@ -33,8 +33,8 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
 
 ```bash
-tar -xzf kamelon-0.0.3.tar.gz
-bash kamelon-0.0.3/install.sh meu-projeto --from kamelon-0.0.3
+tar -xzf kamelon-0.0.4.tar.gz
+bash kamelon-0.0.4/install.sh meu-projeto --from kamelon-0.0.4
 ```
 
 ### Flags dos instaladores
