@@ -47,7 +47,28 @@ Se dev/SESSION.md existir e declarar "Modo: MOTOR_DEV", ignore o protocolo abaix
 **Dependências:** E1
 **Descrição:** As três foram implementadas na v0.0.3/v0.0.4. Rodar prova de que funcionam, registrar, arquivar.
 **Critério:** cada uma com comando + saída que comprove que o motor se comporta conforme a issue pedia.
-**Prova:** `npm test` · `validate` 24/0 · kamelon status --motor <dir> com subpasta · upgrade --dry-run · doctor
+**Prova:**
+```bash
+# Auto-detecção (K-07)
+$ kamelon status (sem --motor)
+🦎 Kamelon status — (dir)/Kamelon
+   Versão:  0.0.4  Motor: instalado
+
+# Marketplace (K-06)
+$ kamelon validate
+Health-check Kamelon: 24 verificações, 0 falha(s).
+# plugin.json: plugins[] com name + source, plugin.json válido
+
+# Upgrade/doctor/uninstall/status (K-04)
+$ kamelon doctor
+✅ Manifesto íntegro
+$ kamelon upgrade --dry-run
+✔ Já está na versão 0.0.4
+$ kamelon uninstall --dry-run
+🦎 Kamelon uninstall — (Kamelon) (dry-run)  ✔ Motor removido.
+$ test -f .agents/.manifest.json && echo "✅ manifest existe"
+```
+✅ Aceite verificado. Issues arquivadas em `_arquivo/`.
 
 ---
 
@@ -55,9 +76,6 @@ Se dev/SESSION.md existir e declarar "Modo: MOTOR_DEV", ignore o protocolo abaix
 
 | ID | Título | Severidade | Depende |
 |---|---|---|---|
-| (E2) K-04 | Upgrade/manifest/doctor/uninstall/status | alto | E1 |
-| (E2) K-06 | Marketplace schema `plugins[]` | médio | E1 |
-| (E2) K-07 | Modo B subpasta `Kamelon/` + auto-detecção | alto | E1 |
 | K-09 | Governança não verificável por máquina | alto | K-10 |
 | K-10 | Regras duplicadas (AGENTS.md × protocolos) | médio | — |
 | K-11 | Sem checkpoint de git por etapa (rollback) | médio | — |

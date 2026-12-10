@@ -69,3 +69,38 @@ Critério de aceite:
 kamelon init teste && kamelon validate --motor teste/Kamelon
 # Health-check: 24 verificações, 0 falhas (inclui marketplace)
 ```
+
+---
+
+## Prova de fechamento
+**Data:** 2026-12-09
+**Versão:** v0.0.3/v0.0.4
+**Status real:** implementada e verificada
+
+### Evidências
+
+```
+$ kamelon status
+🦎 Kamelon status — (dir)/Kamelon
+   Versão:  0.0.4
+   Motor:   instalado
+
+$ kamelon doctor
+🦎 Kamelon doctor — (dir)/Kamelon
+   Versão instalada: 0.0.4
+   ✅ Manifesto íntegro
+
+$ kamelon upgrade --dry-run
+✔ Já está na versão 0.0.4. Nada a fazer.
+
+$ kamelon uninstall --dry-run
+🦎 Kamelon uninstall — (dir)/Kamelon (dry-run)
+   Removidos: 15 arquivo(s)
+   ✔ Motor removido.
+
+$ kamelon validate
+Health-check Kamelon: 24 verificações, 0 falha(s).
+✅ Motor íntegro para distribuição.
+```
+
+**Conclusão:** As três issues foram implementadas entre v0.0.3 e v0.0.4. Fechadas com prova.

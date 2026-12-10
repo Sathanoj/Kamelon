@@ -25,9 +25,6 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-04 | Sem caminho de upgrade (manifest, uninstall, backup, merge) | alto | **verificar** (implementada v0.0.3) |
-| K-06 | `.claude-plugin/marketplace.json` fora do schema | médio | **verificar** (implementada v0.0.3) |
-| K-07 | Modo B (subpasta) não funcional | alto | **verificar** (implementada v0.0.3 + auto-detecção v0.0.4) |
 | K-09 | Governança não verificável por máquina | alto | aberta |
 | K-10 | Regras duplicadas em AGENTS.md + protocolos | médio | aberta |
 | K-11 | Sem checkpoint de git por etapa (rollback) | médio | aberta |
@@ -37,8 +34,8 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 | K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
 
-**Arquivadas:** K-01, K-02, K-03, K-05, K-08, K-12, K-16, K-19 (em `_arquivo/`).
+**Arquivadas:** K-01 a K-08, K-12, K-16, K-19 (em `_arquivo/`).
 
 ---
 
-**Observação:** K-04, K-06, K-07 foram implementadas durante a v0.0.3/v0.0.4. Precisam de verificação (rodar teste, comitar prova e arquivar). O registro delas como "abertas" no índice original foi um erro de triagem — o código existe e os commits de implementação estão no log.
+**Observação:** K-04, K-06, K-07 foram implementadas entre v0.0.3 e v0.0.4. Verificadas e arquivadas em 2026-12-09.
