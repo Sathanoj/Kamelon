@@ -33,8 +33,8 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
 
 ```bash
-tar -xzf kamelon-0.0.2.tar.gz
-bash kamelon-0.0.2/install.sh meu-projeto --from kamelon-0.0.2
+tar -xzf kamelon-0.0.3.tar.gz
+bash kamelon-0.0.3/install.sh meu-projeto --from kamelon-0.0.3
 ```
 
 ### Flags dos instaladores
@@ -118,10 +118,11 @@ AGENTS.md                 # Motor central: regras, preâmbulo do agente, máquin
 
 ## Projetos feitos com o Kamelon
 
-- [pingpong](https://github.com/Sathanoj/kamelon-projects/tree/main/pingpong) — Pong neon arcade (TypeScript + Vite + HTML5 Canvas), construído do zero com o Kamelon.
-- [kamelon-projects](https://github.com/Sathanoj/kamelon-projects) — coleção de exemplos construídos com o motor.
+- [Kamelon Page](https://github.com/Sathanoj/kamelon-page) — a landing page oficial do motor, construída com o próprio motor (React + TypeScript + Vite).
+- [PONG Neon Arcade](https://github.com/Sathanoj/pingpong) — Pong neon arcade single-player (TypeScript + Vite + HTML5 Canvas), 20,8 kB de JavaScript.
+- [Kamelon Projects](https://github.com/Sathanoj/Kamelon-Projects) — a vitrine dos projetos: cada um com repositório próprio, case study e link para a versão publicada.
 
-> Construiu um projeto com o Kamelon e quer servir de exemplo? Abra um pull request.
+> Construiu um projeto com o Kamelon e quer servir de exemplo? Abra um pull request em [Kamelon-Projects](https://github.com/Sathanoj/Kamelon-Projects).
 
 ## Instalação alternativa: subpasta
 
