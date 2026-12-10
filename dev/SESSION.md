@@ -4,9 +4,9 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.0.4
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E4 — K-10: contratos consolidados em fonte única (CQ-1..CQ-6).
-**Prova:** validate 24/0 · npm test · rg "Dupla Aprovação" só em AGENTS.md · protocolos 03/04 referenciam CQ-N
+**Última Ação:** E5 — K-14: validate rigoroso implementado (38 checks).
+**Prova:** validate 38 checks · falha se AGENTS.md ausente · falha se opencode.json/marketplace.json ausentes · sequência protocolos 01-04 · CQ-1..CQ-6 · npm test
 
-**Próximo Passo:** E5 — K-14 (validate rigoroso).
+**Próximo Passo:** E6 — K-13 (validador único + CI multi-SO).
 
 ---

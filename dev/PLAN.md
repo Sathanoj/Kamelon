@@ -9,6 +9,31 @@
 
 ## v0.5.0 — Pacote A + K-15 + K-13
 
+### [x] E5 — K-14: Validate rigoroso
+**Dependências:** E4
+**Descrição:** AGENTS.md, opencode.json, marketplace.json obrigatórios (antes skip). Sequência de protocolos 01-04. CQ-1..CQ-6 verificados.
+**Critério:** 38 checks · falha se AGENTS.md ausente · falha se opencode.json ausente · falha se marketplace.json ausente · npm test
+**Prova:**
+```bash
+# Sem AGENTS.md
+$ node bin/kamelon.js validate (dir)/Kamelon
+[FAIL] AGENTS.md presente  →  1 falha
+
+# Sem opencode.json
+[FAIL] JSON presente: .opencode/opencode.json  →  1 falha
+
+# Sem marketplace.json
+[FAIL] JSON presente: .claude-plugin/marketplace.json  →  1 falha
+
+# Tudo ok
+$ node bin/kamelon.js validate .
+Health-check Kamelon: 38 verificações, 0 falha(s).
+✅ Motor íntegro para distribuição.
+```
+✅ Aceite verificado.
+
+---
+
 ### [x] E4 — K-10: Contratos fonte única
 **Dependências:** E3
 **Descrição:** AGENTS.md §5 vira fonte única (CQ-1..CQ-6); protocolos 03/04 e templates referenciam por ID.
