@@ -1,13 +1,17 @@
 name: release
 
 # Publica os artefatos de uma versão quando a tag é empurrada:
-#   git tag -a v0.0.2 -m "Kamelon 0.0.2" && git push origin v0.0.2
+#   git tag -a v0.0.4 -m "Kamelon 0.0.4" && git push origin v0.0.4
 #
 # Assets gerados (mesmo conteúdo, formatos diferentes):
 #   kamelon-<ver>.tar.gz  — motor + CLI + instaladores (Linux/macOS, offline)
 #   kamelon-<ver>.zip     — idêntico (Windows: extrair e rodar install.ps1)
 #   kamelon-<ver>.tgz     — npm pack (npm i -g / npx)
 #   SHA256SUMS            — integridade
+#
+# ⚠ Antes do primeiro uso, configure o segredo NPM_TOKEN no GitHub:
+#    Settings → Secrets and variables → Actions → New repository secret
+#    Nome: NPM_TOKEN  ·  Valor: token de publish do npm (npm token create --publish)
 
 on:
   push:
@@ -64,7 +68,20 @@ jobs:
           echo "--- conteúdo ---"
           ls -lh dist
 
-      # 4. Notas: a seção da versão no CHANGELOG (falha se a versão não estiver documentada)
+      # 4. Publicar no npm (requer NPM_TOKEN configurado no GitHub Secrets)
+      - name: Publicar no npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "⚠ NPM_TOKEN não configurado — pulando npm publish."
+            echo "  Configure em: Settings → Secrets → Actions → NPM_TOKEN"
+            exit 0
+          fi
+          echo "//registry.npmjs.org/:_authToken=$NODE_AUTH_TOKEN" > ~/.npmrc
+          npm publish
+
+      # 5. Notas: a seção da versão no CHANGELOG (falha se a versão não estiver documentada)
       - name: Extrair notas do CHANGELOG
         run: |
           set -euo pipefail
@@ -72,7 +89,7 @@ jobs:
           node .github/scripts/changelog-notes.js "$ver" > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
-      # 5. Publicar no GitHub Release
+      # 6. Publicar no GitHub Release
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
