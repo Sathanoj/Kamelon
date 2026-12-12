@@ -1,6 +1,6 @@
 # K-17 — Histórico de ciclos/docs é destrutível e o contexto não tem teto
 
-- **Status:** corrigida (2026-12-12 — E21..E25, aguardando aceite)
+- **Status:** corrigida (2026-12-12 — E21..E25, corrigida (2026-12-12 — aceite humano E21..E26))
 - **Severidade:** médio
 - **Arquivos:** `.agents/protocols/01-setup/SKILL.md`, `.agents/protocols/02-analysis/SKILL.md`, `assets/SESSION.md`, `assets/CONTEXT.md`, `AGENTS.md` §7
 - **Origem:** análise do projeto (2026-12-07)
