@@ -25,19 +25,14 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-09 | Governança não verificável por máquina | alto | a revisar (evidência abaixo) |
-| K-10 | Regras duplicadas em 4 lugares | médio | a revisar (evidência abaixo) |
-| K-13 | CI não testa os instaladores | médio | a revisar (evidência abaixo) |
-| K-14 | `validate` aprova instalação parcial | médio | a revisar (evidência abaixo) |
-| K-15 | Licença e arquivos de comunidade | médio | a revisar (evidência abaixo) |
+| K-09 | Governança parcialmente em prosa (escopo reduzido) | alto | aberta |
 | K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
 | K-25 | Reorganização da árvore fora do protocolo | médio | corrigida (E14 aguardando aceite) |
-| K-26 | Status de K-09..K-15 congelado desde a v0.5.0 | médio | aberta |
 
-**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1) e K-22, K-23, K-24 (v0.6.x).
+**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x) e K-10, K-13, K-14, K-15, K-26 (revisão de 2026-12-12).
 
-> **Correção de índice (2026-12-12):** a linha anterior afirmava "K-09 a K-15 arquivadas" — falso. Os cinco arquivos estão em `dev/issues/` com status `aberta`/`parcial` herdado da v0.5.0. Ficam listados acima até passar por revisão de status com evidência.
+> **Histórico do índice:** a linha antiga afirmava "K-09 a K-15 arquivadas" — falso. Em 2026-12-12 as cinco foram revisadas com evidência (K-26): quatro corrigidas e arquivadas, K-09 reduzida ao que continua sem verificação automática.
 
 ---
 

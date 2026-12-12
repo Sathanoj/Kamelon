@@ -1,6 +1,6 @@
 # K-10 — Regras de qualidade duplicadas em 4 lugares
 
-- **Status:** aberta
+- **Status:** corrigida (2026-12-12 — evidência em K-26)
 - **Severidade:** médio
 - **Arquivos:** `AGENTS.md` §5, `.agents/protocols/03-planning/SKILL.md` (estados + anti-hedging), `.agents/protocols/04-execution/SKILL.md` (estados + anti-placeholder + dupla aprovação), `assets/PLAN.md`
 - **Origem:** análise do projeto (2026-12-07)

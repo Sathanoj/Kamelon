@@ -1,58 +1,40 @@
-# K-09 — Governança não é verificável por máquina (só por prosa)
+# K-09 — Governança ainda parcialmente em prosa (escopo reduzido)
 
-- **Status:** aberta
+- **Status:** aberta (escopo reduzido em 2026-12-12)
 - **Severidade:** alto
-- **Arquivos:** `AGENTS.md` §5, `.agents/protocols/03-planning/SKILL.md`, `.agents/protocols/04-execution/SKILL.md`, `lib/validate.js`, templates em `assets/`
-- **Origem:** análise do projeto (2026-12-07)
+- **Arquivos:** `bin/kamelon.js` (`check-docs`), `lib/validate.js`, `AGENTS.md` §5, `.agents/protocols/03-planning/SKILL.md`, `.agents/protocols/04-execution/SKILL.md`
+- **Origem:** análise do projeto (2026-12-07) · reduzida após entregas da v0.5.x
 
-## Sintoma
-Todo o diferencial do Kamelon é contratual e **só o LLM pode cumprir**:
-- dupla aprovação (`[~]` → `[x]`) é texto em markdown;
-- anti-placeholder (`<!-- ... -->` restante) não é detectado por ninguém;
-- "todo `RFx` do BRD coberto por ao menos uma etapa" é auto-checagem textual;
-- "critério observável, sem 'quando suportado'" é promessa;
-- estado da sessão vive em `docs/SESSION.md` (texto livre, sem schema).
+## O que já é verificável por máquina (v0.6.1)
 
-Nenhum comando responde: *este projeto está em conformidade com o protocolo?*
+`kamelon check-docs` (em `bin/kamelon.js`) reprova o projeto quando:
 
-## Evidência
-`lib/validate.js` valida **apenas o motor** (JSONs, frontmatter dos `SKILL.md`, referências). Não existe comando que leia `docs/` de um projeto.
-`rg -n "RF\\d|PLAN.md" lib bin` → nada fora de `validate` de assets.
+| Item | Situação |
+|---|---|
+| `docs/{SESSION,CONTEXT,PLAN}.md` presentes | ✅ cobre |
+| `Estado Atual` ∈ {ANALYSIS, PLANNING, EXECUTION, DONE, DEV} | ✅ cobre |
+| `Etapa Ativa` presente na fase EXECUTION | ✅ cobre |
+| `PLAN.md` com etapas e campo `Status` | ✅ cobre |
+| CQ-4 — placeholder `<!-- ... -->` em SESSION/PLAN | ✅ cobre |
+| CQ-5 — "quando suportado / se necessário / ou similar" no PLAN | ✅ cobre |
+| CQ-6 — contagem de `Resultado Visível` por etapa | ✅ cobre |
 
-## Impacto
-As três promessas comerciais do produto ("disciplina de processo", "prova registrada", "resultado visível") dependem da boa-fé de um modelo probabilístico. Um humano não tem como auditar em segundos, e um projeto gerado pode parecer em conformidade estando vazio.
+## O que continua só em prosa
 
-## Proposta
-1. **Status legível por máquina** no `PLAN.md`: `- **Status:** [~]` já ajuda; padronizar prefixo fixo (`Status: [x]`) e etapa (`### Etapa N:`), ou migrar para `docs/plan.json` com render markdown.
-2. **`kamelon check`** (ou `check-docs`) no projeto do usuário, validando:
-   - `docs/` tem `CONTEXT.md`, `SESSION.md`, `BRD.md`, `TRD.md`, `PLAN.md` com as seções obrigatórias;
-   - `Estado Atual` ∈ {ANALYSIS, PLANNING, EXECUTION, DONE} e `Etapa Ativa` coerente;
-   - todo `RFxx` do BRD citado em pelo menos uma etapa;
-   - nenhuma etapa `[x]` sem campo **Prova** preenchido;
-   - nenhum `<!--` sobrando nos campos essenciais (anti-placeholder);
-   - nenhuma etapa `[~]`/`[x]` sem **Critério de Aceite** não-vago (blacklist: "quando suportado", "se necessário", "ou similar");
-   - `[x]` exige `Validação Humana: validada` no `SESSION.md`.
-3. **Hook opcional** (pre-commit ou step de CI no projeto do usuário) rodando `kamelon check`.
-
-## Opções de formato
-- **A.** Continuar markdown puro e parsear com regex (frágil, mas zero fricção).
-- **B.** Markdown com **frontmatter YAML** por etapa (robusto, ainda legível).
-- **C.** `docs/plan.yaml` + render de `PLAN.md` (mais robusto, dobra a superfície).
-- **D.** `docs/state.json` mantido pela CLI (`kamelon step start|done|reject`), com `PLAN.md` como view.
-
-Recomendação: **B** agora (compatível com o que existe), evoluindo para **D** quando houver CLI de verdade.
+1. **`RFxx` do BRD coberto por etapa do PLAN** — nenhum comando cruza BRD × PLAN; `check-docs` nem exige `BRD.md`/`TRD.md`.
+2. **`[x]` sem `Prova`** — `check-docs` conta `[x]` e apenas imprime ("CQ-1: N concluída(s)"); não olha o campo Prova da etapa.
+3. **`[x]` sem validação humana** — não há campo obrigatório `Validação Humana` no `SESSION.md` nem checagem correspondente.
+4. **CQ-6 por etapa** — hoje é contagem agregada (`visivel >= steps.length`), não "cada etapa tem o campo".
 
 ## Critério de aceite (observável)
-1. `kamelon check` em projeto conforme → `✅ 0 problemas`.
-2. No projeto "pingpong" (exemplo real), `kamelon check` aponta qualquer inconsistência real.
-3. Marcando uma etapa como `[x]` sem prova → `check` falha com mensagem que aponta a linha.
-4. Removendo um `RFxx` da cobertura → `check` falha.
+
+1. Etapa marcada `[x]` sem **Prova** preenchida → `check-docs` falha apontando a etapa.
+2. `RF01` do BRD removido da cobertura do PLAN → `check-docs` falha.
+3. `BRD.md` e `TRD.md` ausentes → `check-docs` falha.
+4. Projeto conforme (`pingpong`) → `check-docs` 0 falha; projeto viciado de propósito → falha nos 3 pontos acima.
 
 ## Perguntas abertas
-1. Quem é a autoridade de estado: `SESSION.md` (hoje) ou um `state.json` gerado?
-2. `check` deve ser **bloqueante** (impede a IA de avançar) ou só diagnóstico?
-3. Quer que o motor instrua a IA a rodar `kamelon check` antes de cada entrega (protocolo 04, passo 3.5)?
-4. Isso entra antes ou depois do K-04 (upgrade)?
 
-## Decisão
-<!-- preencher -->
+1. `RFxx` na cobertura: exigir citação literal (`RF01`) ou aceitar lista declarada no PLAN?
+2. A checagem deve ser bloqueante no protocolo 04 (passo 3.5) ou só diagnóstico?
+3. CQ-6 por etapa exige mudar o template de `PLAN.md` (campo obrigatório em toda etapa) — mudança de contrato para projetos existentes?

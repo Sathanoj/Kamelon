@@ -1,6 +1,6 @@
 # K-26 — Status de K-09..K-15 congelado desde a v0.5.0
 
-- **Status:** aberta
+- **Status:** corrigida (2026-12-12 — vereditos registrados abaixo)
 - **Severidade:** médio
 - **Arquivos:** `dev/issues/K-09*.md`, `K-10*.md`, `K-13*.md`, `K-14*.md`, `K-15*.md`
 - **Milestone:** v0.6.1
@@ -22,3 +22,13 @@
 ## Pendente
 - Revisar cada uma com o dono do projeto e escrever o veredito (`corrigida` ou `aberta` com o que falta).
 - Arquivar as corrigidas; reescrever o escopo das que continuarem abertas.
+
+## Vereditos (2026-12-12)
+
+| Issue | Veredito | Base |
+|---|---|---|
+| K-10 | **corrigida** — arquivada | `AGENTS.md` §5 é fonte única; protocolos 03/04 citam `CQ-N` por ID |
+| K-13 | **corrigida** — arquivada | CI com `installer`, `install-sem-git`, `install-windows`; `validate.py` removido, validador único em Node |
+| K-14 | **corrigida** — arquivada | `lib/validate.js` exige `.opencode/opencode.json`, `.claude-plugin/marketplace.json` e valida o schema |
+| K-15 | **corrigida** — arquivada | `LICENSE`/`NOTICE` Apache-2.0, CONTRIBUTING, SECURITY, CoC, CHANGELOG, templates de issue/PR |
+| K-09 | **aberta com escopo reduzido** | `check-docs` cobre 7 itens; restam cobertura `RFxx`, `[x]` sem Prova, `[x]` sem validação humana e CQ-6 por etapa |

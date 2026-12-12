@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E13 (K-24) aceita · E14 (K-25) registra a árvore nova com ADR-007 · E15 arquiva K-22/K-23/K-24 e corrige o índice (que afirmava K-09..K-15 arquivadas — nunca foram).
-**Prova:** `release-check` 118/0 · `validate` 45/0 · `_arquivo/` com 17 issues · índice = disco
+**Última Ação:** E16 (K-26) — revisão das issues da v0.5.0 com evidência: K-10, K-13, K-14, K-15 corrigidas e arquivadas; K-09 reduzida ao que segue em prosa (cobertura `RFxx`, `[x]` sem Prova, `[x]` sem validação humana, CQ-6 por etapa).
+**Prova:** `release-check` 118/0 · `validate` 45/0 · `test` 35/0 · 4 issues abertas (K-09, K-17, K-18, K-25), 22 arquivadas
 
-**Próximo Passo:** aceite das E14/E15; depois revisar status de K-09, K-10, K-13, K-14, K-15 com evidência (todas herdadas da v0.5.0) e atacar K-17.
+**Próximo Passo:** aceite das E14, E15 e E16; depois atacar K-09 (check-docs mais strict) ou K-17.
 
 ---
 

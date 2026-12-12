@@ -1,6 +1,6 @@
 # K-14 — `validate` aprova instalação parcial e não valida as `source` do marketplace
 
-- **Status:** aberta
+- **Status:** corrigida (2026-12-12 — evidência em K-26)
 - **Severidade:** médio
 - **Arquivos:** `lib/validate.js`, `.github/scripts/validate.py`
 - **Origem:** análise do projeto (2026-12-07)

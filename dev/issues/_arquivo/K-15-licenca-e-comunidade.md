@@ -1,6 +1,6 @@
 # K-15 — Licença indefinida e ausência de arquivos de comunidade
 
-- **Status:** parcial — licença aplicada (2026-12-09)
+- **Status:** corrigida (2026-12-12 — prova em K-26)
 - **Severidade:** médio
 - **Arquivos:** `package.json` (`"license": "UNLICENSED"`), `README.md`, raiz do repositório
 - **Origem:** análise do projeto (2026-12-07)

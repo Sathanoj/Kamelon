@@ -1,6 +1,6 @@
 # K-13 — Duas validações divergentes e CI que não testa os instaladores
 
-- **Status:** parcial (2026-12-09)
+- **Status:** corrigida (2026-12-12 — prova em K-26)
 - **Severidade:** médio
 - **Arquivos:** `lib/validate.js`, `.github/scripts/validate.py`, `.github/workflows/validate.yml`, `package.json`
 - **Origem:** análise do projeto (2026-12-07)

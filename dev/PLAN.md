@@ -122,6 +122,23 @@ _TEMPLATE.md
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
+### [~] E16 — K-26: revisão de status das issues da v0.5.0
+**Dependências:** E15
+**Descrição:** K-10, K-13, K-14, K-15 tiveram os sintomas resolvidos em releases seguintes mas continuavam `aberta`/`parcial`. Revisar com evidência de disco, arquivar as corrigidas e reduzir K-09 ao que ainda não é verificado por máquina (`check-docs` cobre 7 itens; faltam cobertura `RFxx`, `[x]` sem Prova, `[x]` sem validação humana e CQ-6 por etapa).
+**Critério:** cada veredito com evidência · K-10/13/14/15 em `_arquivo/` · K-09 reescrita com escopo observável · índice = disco
+**Prova:**
+```bash
+$ ls dev/issues/K-*.md | xargs -n1 basename
+K-09-governanca-nao-verificavel.md
+K-17-historico-e-contexto.md
+K-18-visao-futuro.md
+K-25-arvore-fora-do-protocolo.md
+
+$ ls dev/issues/_arquivo | wc -l
+22
+```
+🔵 Entrega pronta — aguardando validação humana.
+
 ---
 
 ## v0.5.2 — K-22
