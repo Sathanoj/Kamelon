@@ -9,7 +9,7 @@
 
 ## v0.7.0 — K-17: histórico resistente, contexto com teto
 
-### [~] E21 — K-17a: Setup não sobrescreve `docs/` existente
+### [x] E21 — K-17a: Setup não sobrescreve `docs/` existente
 **Dependências:** E20
 **Descrição:** O Protocolo 01 copiava `SESSION.md`/`CONTEXT.md` sem olhar se já existiam — reexecutar `/setup` zerava estado validado. Agora a materialização tem guarda: `docs/` vazio é pré-requisito; com `SESSION.md` presente, o protocolo lê, informa a fase e pergunta se continua ou inicia ciclo novo (que arquiva antes).
 **Critério:** protocolo 01 com a guarda explícita · reexecução não altera hash de `docs/` · texto aponta o `kamelon cycle archive` para ciclo novo
@@ -24,9 +24,9 @@ $ rg -n "cycle archive" .agents/protocols/01-setup/SKILL.md .agents/protocols/02
 .agents/protocols/02-analysis/SKILL.md:38:**Guarda de ciclo:** se `docs/BRD.md` já existe ...
 AGENTS.md:77:**Antes de escrever o BRD do ciclo novo**, preserve o ciclo anterior ...
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E22 — K-17b: `kamelon cycle archive` preserva o ciclo anterior
+### [x] E22 — K-17b: `kamelon cycle archive` preserva o ciclo anterior
 **Dependências:** E21
 **Descrição:** Não existia mecanismo para iniciar um ciclo novo sem sobrescrever `BRD.md`/`TRD.md`/`PLAN.md` — o §7 do `AGENTS.md` mandava voltar ao `/brd` e nada dizia o que fazer com os documentos velhos. Comando novo arquiva os três em `docs/archive/<AAAA-MM-DD>-<nome>/`; `SESSION.md` e `CONTEXT.md` ficam na raiz (o diário e o contexto atravessam ciclos).
 **Critério:** move só BRD/TRD/PLAN · `--dry-run` não escreve · destino existente falha · nome fora de `[a-z0-9-]` falha · SESSION/CONTEXT intactos
@@ -48,9 +48,9 @@ $ npm test 2>&1 | rg "^ℹ (pass|fail)"
 ℹ pass 42
 ℹ fail 0
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E25 — K-17e: `kamelon status` lê o `SESSION.md` real e conta etapa por etapa
+### [x] E25 — K-17e: `kamelon status` lê o `SESSION.md` real e conta etapa por etapa
 **Dependências:** E20
 **Descrição:** O `status` lia `## Fase Atual` (formato que nenhum protocolo gera) e contava `[x]` em qualquer texto do plano. Resultado real: `fase desconhecida` e `13 etapa(s), 14 concluída(s)`. Agora lê `Estado Atual`/`Etapa Ativa`/`Última Ação`/`Prova da Etapa`, conta status por bloco de etapa e mostra linhas de `CONTEXT.md` + ADRs.
 **Critério:** fase correta nos dois projetos · contagem por bloco (texto solto não conta) · digest ≤ 15 linhas · teste cobrindo o formato antigo removido
@@ -76,9 +76,9 @@ $ npm test 2>&1 | rg "^ℹ (pass|fail)"
 ℹ pass 42
 ℹ fail 0
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E24 — K-17d: `CONTEXT.md` com teto de 120 linhas e ADRs em `docs/adr/`
+### [x] E24 — K-17d: `CONTEXT.md` com teto de 120 linhas e ADRs em `docs/adr/`
 **Dependências:** E23
 **Descrição:** O "resumo vivo" crescia sem limite e cada sessão pagava o custo em tokens. Agora o `check-docs` reprova `CONTEXT.md` acima do teto e exige que todo arquivo em `docs/adr/` apareça no índice do `CONTEXT.md`. Protocolo 02 explica a poda: decisão com contexto vira `docs/adr/NNN-titulo.md`; o CONTEXT guarda uma linha. **Teto ajustado de 120 para 200 (meta 120) na E26**, após a decisão de 2026-12-12.
 **Critério:** acima do teto reprova · ADR não citado reprova · ADR citado passa · templates sem comentário órfão
@@ -92,7 +92,7 @@ $ npm test 2>&1 | rg "CONTEXT com teto|log do SESSION"
 ✔ kamelon check-docs: log do SESSION.md exige seção e linha datada (K-17)
 ```
 
-### [~] E23 — K-17c: `SESSION.md` como diário append-only
+### [x] E23 — K-17c: `SESSION.md` como diário append-only
 **Dependências:** E22
 **Descrição:** O `SESSION.md` só tinha "última ação" — sessão interrompida perdia o raciocínio e o histórico das etapas. Agora tem `## Log`, uma linha datada por entrega (`- 2026-12-10 · Etapa 12 [x] · prova: …`), nunca apagada. O `check-docs` exige a seção, valida o formato e exige ao menos uma linha quando existe etapa `[x]`/`[~]`. Protocolo 04 manda escrever na entrega e no aceite.
 **Critério:** SESSION sem `## Log` reprova · linha sem data reprova · etapa entregue com log vazio reprova · projetos existentes com log real (datas dos commits)
@@ -109,7 +109,7 @@ $ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "verifica�
    23 verificações, 0 falha(s), 23 ok.
 ```
 
-### [~] E26 — K-17f: rotação do diário e teto de 200 (decisão de 2026-12-12)
+### [x] E26 — K-17f: rotação do diário e teto de 200 (decisão de 2026-12-12)
 **Dependências:** E24
 **Descrição:** Discussão com medição (2.000 entradas: markdown 5,9 KB gzip × SQLite 13,1 KB; `.db` sem diff; `sqlite3` ausente) fechou o desenho: arquivo morto continua markdown. Entram a rotação do diário em 40 entradas (`kamelon log rotate`, excedente em `docs/archive/log-<ano>.md`) e o teto do `CONTEXT.md` em 200 linhas (meta 120). ADR-008 registra os números.
 **Critério:** log > 40 reprova e o comando rotaciona · CONTEXT 201 reprova / 200 passa · README documenta o comando · ADR-008 com a medição
@@ -131,7 +131,7 @@ $ node bin/kamelon.js log rotate --motor "$d/Kamelon"
 🦎 Kamelon log — 5 entrada(s) arquivada(s), 40 mantida(s) no SESSION
    → docs/archive/log-2026.md (+5)
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
 ---
 
