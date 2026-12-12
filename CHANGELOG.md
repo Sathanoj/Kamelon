@@ -9,6 +9,24 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
+## [0.7.0] — 2026-12-12
+
+### Adicionado
+- **`kamelon cycle archive <nome>`** — arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<AAAA-MM-DD>-<nome>/`; `SESSION.md` e `CONTEXT.md` atravessam ciclos (K-17/E22).
+- **`kamelon log rotate [n]`** — move o diário excedente do `SESSION.md` para `docs/archive/log-<ano>.md`; mantém as últimas `n` entradas (padrão 40) (K-17/E26).
+- **`kamelon check-docs`** agora verifica: `Prova` preenchida em `[x]`/`[~]`, `Resultado Visível` em cada etapa, cobertura `RFxx` (BRD × PLAN), `BRD.md`/`TRD.md` a partir da fase PLANNING, `Validação Humana: validada em <data>` em `[x]` e `[~]` que se declara validada (contradição) (K-09/E17/E20).
+- **Diário append-only** — `## Log` no `SESSION.md` com uma linha datada por entrega; `check-docs` exige seção, formato e conteúdo quando há etapa `[x]`/`[~]` (K-17/E23).
+- **Teto do `CONTEXT.md`** — 200 linhas (meta 120); `check-docs` reprova acima; ADRs vão para `docs/adr/NNN-titulo.md` com índice de uma linha (K-17/E24/E26).
+- **Guarda de setup** — Protocolo 01 só materializa `docs/` vazio; com `SESSION.md` presente, lê a fase e pergunta se continua ou inicia ciclo novo (K-17/E21).
+- **`kamelon status` corrigido** — lê `Estado Atual`/`Etapa Ativa`/`Última Ação`/`Prova da Etapa` reais e conta status por bloco de etapa (antes: `fase desconhecida` e `13 + 14 = 27`). Mostra linhas do `CONTEXT` e ADRs (K-17/E25).
+- **Revisão de status das issues herdadas** — K-10 corrigida, K-13, K-14, K-15 arquivadas com evidência; K-09 teve escopo reduzido ao que ainda era prosa (K-26/E16).
+- **ADR-007 e ADR-008** — árvore dedicada e arquivo morto em markdown com decisões medidas.
+
+### Alterado
+- **Templates sem placeholder** — `SESSION.md` e `PLAN.md` nascem com `—` em vez de `<!-- -->`; `check-docs` trata `—`/`...`/`???` como campo vazio (K-27/E19).
+- **`check-docs` sem falsos positivos** — aceita `Resultado Visível (Auditivo)`, `Etapa Ativa: —` em ciclo concluído e faixa `RF04–07` (K-27/E18).
+- **`Cycle Feedback` no `AGENTS.md`** — agora aponta `kamelon cycle archive` antes de escrever o BRD do ciclo novo.
+
 ## [0.0.4] — 2026-12-09
 
 ### Adicionado
