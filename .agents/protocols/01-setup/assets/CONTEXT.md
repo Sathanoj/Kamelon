@@ -1,12 +1,13 @@
 # Contexto do Projeto
 
-> Resumo vivo do projeto. Atualizado a cada mudança relevante de stack, arquitetura ou convenção.
+> Resumo vivo do projeto. Teto: **120 linhas** (verificado por `kamelon check-docs`).
+> Decisão que passa de uma linha vira arquivo em `docs/adr/`.
 
 ## Stack
-<!-- Linguagem, framework, banco de dados, ferramentas -->
+—
 
 ## Arquitetura
-<!-- Padrão arquitetural, módulos, estrutura de pastas -->
+—
 
 ## Comandos
 - Build:
@@ -14,7 +15,11 @@
 - Run:
 
 ## Convenções
-<!-- Estilo de código, nomenclatura, regras de commit -->
+—
 
 ## Decisões de Arquitetura (ADRs)
-<!-- ADR-001: ... -->
+> Índice de uma linha por ADR. O texto completo fica em `docs/adr/NNN-titulo.md`.
+
+| ADR | Decisão | Arquivo |
+|-----|---------|---------|
+| — | — | — |

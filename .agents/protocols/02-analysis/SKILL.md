@@ -68,6 +68,7 @@ Com as respostas:
 - **Tokens de cor com contraste validado (obrigatório se houver UI):** Para cada cor de texto/fundo, defina token + ratio WCAG AA (≥4.5:1) ou AAA (≥7:1). Ex.: `--neon-text: #00ffff on #0a0a0a (12:1)`. **Proibido** "estilo X" sem tokens.
 - **Matriz de navegação de teclado (obrigatório se houver UI interativa):** Tabela `Tecla → Ação` (ex.: `↑/↓ = seleciona item; ←/→ = altera valor; Enter/Space = confirma; Esc = cancela`).
 - Preencha `docs/CONTEXT.md` (template do protocolo 01) com: resumo vivo da stack, arquitetura, comandos de build/test e convenções.
+- **Teto do `CONTEXT.md`:** no máximo **120 linhas** (`kamelon check-docs` reprova acima disso). Decisão que precisa de contexto (alternativas, porquês, consequências) vira arquivo próprio em `docs/adr/NNN-titulo.md`; o `CONTEXT.md` guarda só a linha do índice (ADR · decisão · arquivo).
 - **Peça aprovação explícita** de `TRD.md` e `CONTEXT.md`.
 
 ## Caminho B: Projeto em Andamento

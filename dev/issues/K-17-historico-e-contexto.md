@@ -1,6 +1,6 @@
 # K-17 — Histórico de ciclos/docs é destrutível e o contexto não tem teto
 
-- **Status:** aberta
+- **Status:** corrigida (2026-12-12 — E21..E25, aguardando aceite)
 - **Severidade:** médio
 - **Arquivos:** `.agents/protocols/01-setup/SKILL.md`, `.agents/protocols/02-analysis/SKILL.md`, `assets/SESSION.md`, `assets/CONTEXT.md`, `AGENTS.md` §7
 - **Origem:** análise do projeto (2026-12-07)
@@ -42,8 +42,8 @@ Cinco etapas; todas as escolhas abaixo confirmadas pelo dono do projeto:
 - [~] E21 — guarda de setup (protocolo 01)
 - [~] E22 — `kamelon cycle archive` + §7 do `AGENTS.md` + guarda de ciclo no protocolo 02
 - [~] E25 — `status` corrigido
-- [ ] E23 — log append-only no `SESSION.md`
-- [ ] E24 — teto de 120 linhas + `docs/adr/`
+- [~] E23 — log append-only no `SESSION.md`
+- [~] E24 — teto de 120 linhas + `docs/adr/`
 
 ## Critério de aceite (observável)
 1. Rodar setup com `docs/` existente não altera nenhum arquivo (prova: `git status` limpo / hashes iguais).

@@ -417,7 +417,7 @@ test("kamelon check-docs: aceita docs no formato dos templates (K-21)", () => {
   cli(["init", dest]);
   fs.writeFileSync(
     path.join(dest, "docs", "SESSION.md"),
-    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n\n## Log\n- 2026-12-12 · Etapa 1 entregue\n"
   );
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
   fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
@@ -453,7 +453,7 @@ test("kamelon check-docs: '—' não conta como campo preenchido (K-27)", () => 
   cli(["init", dest]);
   fs.writeFileSync(
     path.join(dest, "docs", "SESSION.md"),
-    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n\n## Log\n- 2026-12-12 · Etapa 1 entregue\n"
   );
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
   fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n");
@@ -473,7 +473,7 @@ test("kamelon check-docs: [x] exige Validação Humana validada (CQ-1)", () => {
   cli(["init", dest]);
   fs.writeFileSync(
     path.join(dest, "docs", "SESSION.md"),
-    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `2`\n"
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `2`\n\n## Log\n- 2026-12-12 · Etapa 1 entregue\n"
   );
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
   fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
@@ -503,7 +503,7 @@ test("kamelon check-docs: [~] com aceite declarado reprova (contradição CQ-1)"
   cli(["init", dest]);
   fs.writeFileSync(
     path.join(dest, "docs", "SESSION.md"),
-    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n\n## Log\n- 2026-12-12 · Etapa 1 entregue\n"
   );
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
   fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
@@ -571,6 +571,58 @@ test("kamelon status: lê Estado Atual e conta etapas por bloco", () => {
   assert.match(r.stdout, /Sessão:  EXECUTION · etapa 2/);
   assert.match(r.stdout, /Plano:   3 etapa\(s\) — 1 \[x\] · 1 \[~\] · 1 \[ \]/);
   assert.match(r.stdout, /Prova:   npm test → 5\/5/);
+});
+
+test("kamelon check-docs: log do SESSION.md exige seção e linha datada (K-17)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const sessao = (log) =>
+    `# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** \`1\`\n${log}`;
+  const plan =
+    "# Plano\n\n### Etapa 1: tela\n- **Status:** `[ ] Pendente`\n- **Requisitos:** RF01\n- **Resultado Visível:** tela\n";
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"), plan);
+
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"), sessao(""));
+  const semSecao = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(semSecao.status, 0, semSecao.stdout);
+  assert.match(semSecao.stdout, /seção '## Log' presente/);
+
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"), sessao("\n## Log\n- entrega sem data\n"));
+  const malformado = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(malformado.status, 0, malformado.stdout);
+  assert.match(malformado.stdout, /toda linha no formato/);
+
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"), sessao("\n## Log\n- 2026-12-12 · Etapa 1 entregue\n"));
+  const ok = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(ok.status, 0, ok.stdout);
+});
+
+test("kamelon check-docs: CONTEXT com teto de 120 linhas e ADRs citados (K-17)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** ANALYSIS\n\n## Log\n"
+  );
+
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), `# Contexto\n${"—\n".repeat(120)}`);
+  const grande = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(grande.status, 0, grande.stdout);
+  assert.match(grande.stdout, /CONTEXT\.md: 121\/120 linhas/);
+
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.mkdirSync(path.join(dest, "docs", "adr"), { recursive: true });
+  fs.writeFileSync(path.join(dest, "docs", "adr", "001-stack.md"), "# ADR-001\n");
+  const semIndice = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(semIndice.status, 0, semIndice.stdout);
+  assert.match(semIndice.stdout, /faltam 001-stack\.md/);
+
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n\n| 001 | stack | 001-stack.md |\n");
+  const ok = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(ok.status, 0, ok.stdout);
 });
 
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {

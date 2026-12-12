@@ -78,6 +78,37 @@ $ npm test 2>&1 | rg "^ℹ (pass|fail)"
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
+### [~] E24 — K-17d: `CONTEXT.md` com teto de 120 linhas e ADRs em `docs/adr/`
+**Dependências:** E23
+**Descrição:** O "resumo vivo" crescia sem limite e cada sessão pagava o custo em tokens. Agora o `check-docs` reprova `CONTEXT.md` acima de 120 linhas e exige que todo arquivo em `docs/adr/` apareça no índice do `CONTEXT.md`. Protocolo 02 explica a poda: decisão com contexto vira `docs/adr/NNN-titulo.md`; o CONTEXT guarda uma linha.
+**Critério:** 121 linhas reprova · ADR não citado reprova · ADR citado passa · templates sem comentário órfão
+**Prova:**
+```bash
+$ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "verificações"
+   23 verificações, 0 falha(s), 23 ok.
+
+$ npm test 2>&1 | rg "CONTEXT com teto|log do SESSION"
+✔ kamelon check-docs: CONTEXT com teto de 120 linhas e ADRs citados (K-17)
+✔ kamelon check-docs: log do SESSION.md exige seção e linha datada (K-17)
+```
+
+### [~] E23 — K-17c: `SESSION.md` como diário append-only
+**Dependências:** E22
+**Descrição:** O `SESSION.md` só tinha "última ação" — sessão interrompida perdia o raciocínio e o histórico das etapas. Agora tem `## Log`, uma linha datada por entrega (`- 2026-12-10 · Etapa 12 [x] · prova: …`), nunca apagada. O `check-docs` exige a seção, valida o formato e exige ao menos uma linha quando existe etapa `[x]`/`[~]`. Protocolo 04 manda escrever na entrega e no aceite.
+**Critério:** SESSION sem `## Log` reprova · linha sem data reprova · etapa entregue com log vazio reprova · projetos existentes com log real (datas dos commits)
+**Prova:**
+```bash
+$ rg -n "^## Log" .agents/protocols/01-setup/assets/SESSION.md
+11:## Log
+
+$ tail -3 ../pingpong/docs/SESSION.md
+- 2026-12-10 · Etapa 13: Controller Usa Touch + Pausa + HUD Topo [x] · prova: npm run typecheck → 0 erros
+- 2026-12-10 · Etapa 14: Polimento, Acessibilidade e Testes Finais [x] · prova: npm run typecheck → 0 erros
+
+$ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "verificações"
+   23 verificações, 0 falha(s), 23 ok.
+```
+
 ---
 
 ## v0.6.0 — K-23

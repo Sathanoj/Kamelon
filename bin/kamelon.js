@@ -673,6 +673,47 @@ async function main() {
         );
       }
 
+      // 3c. SESSION.md: log append-only, uma linha datada por entrega (K-17/E23)
+      const sessionLines = sessionContent === null ? [] : sessionContent.split("\n");
+      const logStart = sessionLines.findIndex((l) => /^##\s+Log\s*$/.test(l));
+      const logLines = [];
+      if (logStart >= 0) {
+        for (let i = logStart + 1; i < sessionLines.length; i++) {
+          if (/^#{1,6}\s/.test(sessionLines[i])) break;
+          if (sessionLines[i].trim()) logLines.push(sessionLines[i].trim());
+        }
+      }
+      if (sessionContent !== null) {
+        check(logStart >= 0, "SESSION.md: seção '## Log' presente");
+      }
+      const logMalformado = logLines.filter((l) => !/^- \d{4}-\d{2}-\d{2}\s*·\s*\S/.test(l));
+      check(
+        logMalformado.length === 0,
+        `Log: toda linha no formato '- AAAA-MM-DD · entrega'${logMalformado.length ? ` — ${logMalformado.length} fora do formato` : ""}`,
+      );
+      const algumaEntregue = stages.some((s) => ["x", "~"].includes(s.status));
+      check(
+        !algumaEntregue || logLines.length > 0,
+        "Log: etapa entregue registrada no diário do SESSION.md",
+      );
+
+      // 3d. CONTEXT.md: teto de 120 linhas e ADRs citados no índice (K-17/E24)
+      const contextPath = path.join(docsDir, "CONTEXT.md");
+      const contextContent = readIf(contextPath);
+      if (contextContent !== null) {
+        const linhas = contextContent.replace(/\n+$/, "").split("\n").length;
+        check(linhas <= 120, `CONTEXT.md: ${linhas}/120 linhas`);
+        const adrDir = path.join(docsDir, "adr");
+        if (fs.existsSync(adrDir)) {
+          const adrs = fs.readdirSync(adrDir).filter((f) => f.endsWith(".md"));
+          const fora = adrs.filter((f) => !contextContent.includes(f));
+          check(
+            fora.length === 0,
+            `ADR: todo arquivo de docs/adr/ aparece no CONTEXT${fora.length ? ` — faltam ${fora.join(", ")}` : ""}`,
+          );
+        }
+      }
+
       // 4. CQ-4: Anti-Placeholder — nenhum `<!--` órfão em SESSION.md e PLAN.md
       for (const [rf, content] of [["SESSION.md", sessionContent], ["PLAN.md", planContent]]) {
         if (content === null) continue;

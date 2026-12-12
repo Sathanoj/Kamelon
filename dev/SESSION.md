@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** K-17 em 3 de 5 etapas — E21 (guarda de setup), E22 (`kamelon cycle archive`) e E25 (`status` corrigido: fase e contagem por etapa). Faltam E23 (log no `SESSION.md`) e E24 (teto de 120 linhas + `docs/adr/`).
-**Prova:** `test` 42/0 · `validate` 45/0 · `release-check` 120/0 · `cycle archive` movendo BRD/TRD/PLAN em projeto descartável · `status` correto nos dois projetos
+**Última Ação:** K-17 completa (E21–E25) — guarda de setup, `kamelon cycle archive`, `status` corrigido, `## Log` append-only no `SESSION.md` e teto de 120 linhas no `CONTEXT.md` com ADRs em `docs/adr/`. Projetos de exemplo ganharam o log com datas reais dos commits.
+**Prova:** `test` 44/0 · `validate` 45/0 · `release-check` 120/0 · `check-docs` 23/0 nos dois projetos
 
-**Próximo Passo:** aceite de E21/E22/E25; depois E23 (log append-only) e E24 (teto do CONTEXT + ADRs).
+**Próximo Passo:** aceite de E21–E25; depois só K-18 (fonte única de integrações/perfis/i18n) resta na fila.
 
 ---
 

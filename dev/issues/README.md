@@ -25,7 +25,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
+| K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | corrigida (E21–E25 aguardando aceite) |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
 | K-27 | Template do `SESSION.md` nasce reprovando no CQ-4 | baixo | corrigida (E19 aguardando aceite) |
 

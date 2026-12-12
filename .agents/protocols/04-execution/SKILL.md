@@ -43,6 +43,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 
 5. **Entrega e Bloqueio de Validação:**
     - Marque a etapa como `[~] Entrega pronta` no `docs/PLAN.md` (com a prova ou o bloqueio declarado).
+    - Registre a entrega no diário do `docs/SESSION.md` (`## Log`, append-only — nunca apague linha): `- <AAAA-MM-DD> · Etapa N [~] · prova: <resumo>`.
     - Atualize `docs/SESSION.md` com o resumo do que foi implementado.
     - Apresente ao usuário:
       1. Resumo técnico curto do que foi feito.
@@ -53,6 +54,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
     - **Validou (SIM):**
       1. Proponha o commit da etapa: `feat: etapa N — <título>`. Execute `git commit` **somente após o OK do humano** — commit assistido, nunca silencioso.
       2. Registre o SHA em `docs/PLAN.md` (`- **Commit:** <sha curto>`), preencha `- **Validação Humana:** validada em <AAAA-MM-DD>` e marque `[x] Concluída`.
+      3. Acrescente ao `## Log` do `docs/SESSION.md`: `- <AAAA-MM-DD> · Etapa N [x] · validada`.
       3. Atualize `docs/SESSION.md` para `Etapa Ativa: N+1` e inicie o próximo ciclo.
     - **Não validou / ressalva (NÃO):** **Loop de Reprovação** —
       1. Mostre o impacto: `git diff <checkpoint>..HEAD --stat`. Sem git, compare pelo que a etapa alterou.
