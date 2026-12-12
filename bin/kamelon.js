@@ -564,12 +564,7 @@ async function main() {
         break;
       }
 
-      // 2. Arquivos base obrigatórios
-      const requiredFiles = ["SESSION.md", "CONTEXT.md", "PLAN.md"];
-      for (const rf of requiredFiles) {
-        check(fs.existsSync(path.join(docsDir, rf)), `docs/${rf} presente`);
-      }
-
+      // 2. Arquivos base obrigatórios — PLAN só a partir do planejamento (K-27)
       const sessionPath = path.join(docsDir, "SESSION.md");
       const planPath = path.join(docsDir, "PLAN.md");
       const brdPath = path.join(docsDir, "BRD.md");
@@ -577,6 +572,9 @@ async function main() {
       const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
       const sessionContent = readIf(sessionPath);
       const planContent = readIf(planPath);
+
+      check(sessionContent !== null, "docs/SESSION.md presente");
+      check(fs.existsSync(path.join(docsDir, "CONTEXT.md")), "docs/CONTEXT.md presente");
 
       // 2b. SESSION.md: Estado Atual válido + Etapa Ativa
       let phase = "";
@@ -596,14 +594,17 @@ async function main() {
         }
       }
 
-      // 2c. BRD/TRD: exigidos a partir do planejamento (K-09)
+      // 2c. PLAN/BRD/TRD: exigidos a partir do planejamento (K-09, K-27)
       if (["PLANNING", "EXECUTION", "DONE"].includes(phase)) {
+        check(fs.existsSync(planPath), `docs/PLAN.md presente (fase ${phase})`);
         check(fs.existsSync(brdPath), `docs/BRD.md presente (fase ${phase})`);
         check(fs.existsSync(trdPath), `docs/TRD.md presente (fase ${phase})`);
       }
 
       // 3. Etapas do PLAN.md: status, prova e resultado visível, etapa por etapa (K-09)
-      const vazio = (v) => v === "" || v.startsWith("<!--") || /^pendente\.?$/i.test(v);
+      // "—", "-", "..." e "???" contam como não preenchido (template não é entrega)
+      const vazio = (v) =>
+        v === "" || v.startsWith("<!--") || /^pendente\.?$/i.test(v) || /^[—–-]+$|^\.{2,}$|^\?{2,}$/.test(v);
       const stages = [];
       if (planContent !== null) {
         for (const block of planContent.split(/^### /m).slice(1)) {

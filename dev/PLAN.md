@@ -186,6 +186,35 @@ Health-check Kamelon: 45 verificações, 0 falha(s).
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
+### [~] E19 — K-27: templates nascem conformes, `check-docs` cobra planejamento na fase certa
+**Dependências:** E18
+**Descrição:** Os assets copiados no Setup nasciam com `<!-- -->` em todo campo, e o `check-docs` já reprovava CQ-4 no minuto zero. `SESSION.md` e `PLAN.md` passam a nascer com `—` e a instrução fica no protocolo (01 e 03). O checker também: trata `—`/`...`/`???` como campo vazio e só exige `PLAN.md` a partir de PLANNING — instalação recém-feita em ANALYSIS passa a ser conforme.
+**Critério:** docs copiados dos assets passam sem edição · PLAN do template não preenchido reprova · `test`/`validate`/`release-check` verdes
+**Prova:**
+```bash
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 37
+ℹ fail 0
+
+# projeto novo: init + os dois assets do Setup, sem editar nada
+$ node bin/kamelon.js check-docs --motor "$d/Kamelon" | rg "verificações|❌"
+   6 verificações, 0 falha(s), 6 ok.
+
+# mesmo projeto em EXECUTION com o PLAN do template (campos `—`)
+$ node bin/kamelon.js check-docs --motor "$d/Kamelon" | rg "verificações|❌"
+   13 verificações, 2 falha(s), 11 ok.
+   ❌ CQ-6 (Resultado Visível): 0/1 etapas com campo preenchido — faltam: Etapa 1: —
+   ❌ Cobertura RF: 0/1 requisito(s) do BRD citados no PLAN — faltam RF01
+
+$ node bin/kamelon.js validate . | head -1
+Health-check Kamelon: 45 verificações, 0 falha(s).
+
+$ npm run release-check | tail -2
+   118 verificações, 0 falha(s).
+   ✅ Nenhuma divergência entre arquivos.
+```
+🔵 Entrega pronta — aguardando validação humana.
+
 ---
 
 ## v0.5.2 — K-22

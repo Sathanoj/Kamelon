@@ -428,6 +428,43 @@ test("kamelon check-docs: aceita docs no formato dos templates (K-21)", () => {
   assert.match(r.stdout, /0 falha\(s\)/);
 });
 
+test("kamelon check-docs: docs copiados dos templates passam limpos (K-27)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const assets = path.join(PKG, ".agents", "protocols");
+  fs.copyFileSync(
+    path.join(assets, "01-setup", "assets", "SESSION.md"),
+    path.join(dest, "docs", "SESSION.md")
+  );
+  fs.copyFileSync(
+    path.join(assets, "01-setup", "assets", "CONTEXT.md"),
+    path.join(dest, "docs", "CONTEXT.md")
+  );
+  const r = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /0 falha\(s\)/);
+});
+
+test("kamelon check-docs: '—' não conta como campo preenchido (K-27)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: —\n- **Status:** `[x] Concluída`\n- **Resultado Visível:** —\n- **Prova:** —\n"
+  );
+  const r = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0, r.stdout);
+  assert.match(r.stdout, /CQ-6 \(Resultado Visível\)/);
+  assert.match(r.stdout, /CQ-1 \(Prova registrada\)/);
+});
+
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
   const dest = tmpDir();
   cli(["init", dest]);

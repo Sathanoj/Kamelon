@@ -50,6 +50,7 @@ Crie tudo em `PRODUTO_DIR`:
   - `Estado Atual: ANALYSIS`
   - `Cenário: [Novo ou Em Andamento]`
   - `Próximo Passo: Executar Protocolo 02-analysis`
+  - `Etapa Ativa`, `Última Ação` e `Prova da Etapa` ficam `—` até existirem; `Validação Humana: pendente`; `Motivo de Reprovação: —`. O arquivo não pode carregar comentário `<!-- ... -->` — `kamelon check-docs` reprova placeholder não preenchido (CQ-4).
 - Passe imediatamente para a execução de `MOTOR_DIR/.agents/protocols/02-analysis/SKILL.md`.
 
 ## Comportamento Esperado
