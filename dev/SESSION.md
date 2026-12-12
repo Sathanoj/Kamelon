@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E13 — K-24: `dev:health` entrou no `dev/manifest.json` e o gate perdeu a exceção hardcoded que escondia a inconsistência. Toda skill em `dev/skills/` agora precisa estar inventariada, sem allowlist.
-**Prova:** `release-check` 118/0 · skill órfã em disco reprova (122 checks, 1 falha) · `validate` 45/0 · `npm test` 35/0
+**Última Ação:** E13 (K-24) aceita · E14 (K-25) registra a árvore nova com ADR-007 · E15 arquiva K-22/K-23/K-24 e corrige o índice (que afirmava K-09..K-15 arquivadas — nunca foram).
+**Prova:** `release-check` 118/0 · `validate` 45/0 · `_arquivo/` com 17 issues · índice = disco
 
-**Próximo Passo:** validação humana da E13; depois arquivar K-22/K-23/K-24 e atacar K-17 (histórico de docs destrutível).
+**Próximo Passo:** aceite das E14/E15; depois revisar status de K-09, K-10, K-13, K-14, K-15 com evidência (todas herdadas da v0.5.0) e atacar K-17.
 
 ---
 

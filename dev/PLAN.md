@@ -70,6 +70,58 @@ $ rm -rf dev/skills/fake-probe
 ```
 ✅ Entrega pronta — aceite humano em 2026-12-12.
 
+### [~] E14 — K-25: registrar a reorganização da árvore (retroativo)
+**Dependências:** —
+**Descrição:** A árvore mudou (`<MyProjects>/Kamelon/{Kamelon,kamelon-projects,kamelon-page,pingpong}`) sem issue/etapa. Registrar com ADR-007 e prova; nenhum código do motor muda.
+**Critério:** ADR-007 no `dev/CONTEXT.md` · árvore e symlink verificados · `kprojects check` e `validate` verdes · sync do `kamelon-page` aponta para a galeria nova
+**Prova:**
+```bash
+$ ls -1 ~/Documentos/MyProjects/Kamelon
+Kamelon
+kamelon-page
+kamelon-projects
+pingpong
+
+$ readlink ~/.local/bin/kprojects
+/home/jonathas/Documentos/MyProjects/Kamelon/kamelon-projects/tools/kprojects.mjs
+
+$ kprojects check | tail -1
+  ✓ vitrine consistente — 2 projeto(s)
+
+$ (cd kamelon-page && npm run projects:sync) | head -3
+  galeria: /home/jonathas/Documentos/MyProjects/Kamelon/kamelon-projects
+  2 projeto(s) → src/data/projects.generated.json
+
+$ node bin/kamelon.js validate . | head -1
+Health-check Kamelon: 45 verificações, 0 falha(s).
+```
+🔵 Entrega pronta — aguardando validação humana.
+
+### [~] E15 — Arquivamento de K-22/K-23/K-24 e correção do índice
+**Dependências:** E13
+**Descrição:** Três issues corrigidas continuavam na pasta aberta, e o índice afirmava que K-09..K-15 estavam arquivadas quando os arquivos nunca saíram. Mover as corrigidas para `_arquivo/` e corrigir o índice para refletir o disco.
+**Critério:** `_arquivo/` com K-22, K-23, K-24 · índice lista apenas o que existe em `dev/issues/` · nenhuma linha do índice contradiz o `Status:` do arquivo
+**Prova:**
+```bash
+$ ls dev/issues/_arquivo | tail -3
+K-22-ci-valida-tag-antiga.md
+K-23-ecossistema-motor-dev.md
+K-24-dev-health-fora-do-manifesto.md
+
+$ ls dev/issues/*.md | xargs -n1 basename
+K-09-governanca-nao-verificavel.md
+K-10-regras-duplicadas.md
+K-13-ci-sem-testes-instalador.md
+K-14-validate-parcial.md
+K-15-licenca-e-comunidade.md
+K-17-historico-e-contexto.md
+K-18-visao-futuro.md
+K-25-arvore-fora-do-protocolo.md
+README.md
+_TEMPLATE.md
+```
+🔵 Entrega pronta — aguardando validação humana.
+
 ---
 
 ## v0.5.2 — K-22
