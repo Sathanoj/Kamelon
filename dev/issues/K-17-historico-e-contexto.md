@@ -33,9 +33,10 @@ Cinco etapas; todas as escolhas abaixo confirmadas pelo dono do projeto:
 |---|---|---|
 | Guarda de setup | protocolo 01 só materializa em `docs/` vazio; com `SESSION.md` presente, retoma e pergunta | E21 |
 | Arquivo do ciclo | `docs/archive/<AAAA-MM-DD>-<nome>/` com BRD/TRD/PLAN; comando `kamelon cycle archive <nome>` | E22 |
-| Diário no SESSION | `## Log` append-only, uma linha por etapa, nunca apagado | E23 |
-| Teto do CONTEXT | 120 linhas, verificado pelo `check-docs` | E24 |
-| ADRs | `docs/adr/NNN-titulo.md`; o CONTEXT guarda só o índice de uma linha | E24 |
+| Diário no SESSION | `## Log` append-only, uma linha por etapa; rotação em **40 entradas** (`kamelon log rotate`) | E23/E26 |
+| Formato do arquivo morto | **markdown**, não SQLite — medido: 5,9 KB gzip × 13,1 KB do `.db`, sem diff no git, `sqlite3` ausente, `node:sqlite` exige Node ≥22.5 | E26 |
+| Teto do CONTEXT | **200 linhas**, meta **120** (200 ≈ 3,9k tokens, menos que o PLAN real de 4,5k) | E24/E26 |
+| ADRs | `docs/adr/NNN-titulo.md` para decisão com alternativas; linha de índice para decisão de uma frase | E24 |
 | `kamelon status` | corrigido: lê o campo real e conta por etapa; digest ≤ 15 linhas | E25 |
 
 ## Progresso
@@ -43,7 +44,8 @@ Cinco etapas; todas as escolhas abaixo confirmadas pelo dono do projeto:
 - [~] E22 — `kamelon cycle archive` + §7 do `AGENTS.md` + guarda de ciclo no protocolo 02
 - [~] E25 — `status` corrigido
 - [~] E23 — log append-only no `SESSION.md`
-- [~] E24 — teto de 120 linhas + `docs/adr/`
+- [~] E24 — teto do CONTEXT + `docs/adr/`
+- [~] E26 — rotação do diário em 40 + teto de 200 (ADR-008)
 
 ## Critério de aceite (observável)
 1. Rodar setup com `docs/` existente não altera nenhum arquivo (prova: `git status` limpo / hashes iguais).
@@ -52,10 +54,11 @@ Cinco etapas; todas as escolhas abaixo confirmadas pelo dono do projeto:
 4. `CONTEXT.md` acima do teto → aviso (na IA e/ou no `check` de K-09).
 
 ## Perguntas abertas
-1. Arquivar por **data** ou por **ciclo** (`docs/archive/v2/…`)?
-2. Teto de `CONTEXT.md`: 100, 120 ou 200 linhas?
-3. O log do `SESSION.md` deve crescer para sempre ou ser resumido a cada N etapas?
-4. `docs/adr/` já agora ou ADR continua uma seção do `CONTEXT.md`?
+1. Arquivar por **data** ou por **ciclo** (`docs/archive/v2/…`)? → **data** (`docs/archive/<AAAA-MM-DD>-<nome>/`).
+2. Teto de `CONTEXT.md`: 100, 120 ou 200 linhas? → **200**, meta 120.
+3. O log do `SESSION.md` deve crescer para sempre ou ser resumido a cada N etapas? → **rotaciona em 40 entradas**, excedente em `docs/archive/log-<ano>.md`.
+4. `docs/adr/` já agora ou ADR continua uma seção do `CONTEXT.md`? → **`docs/adr/`** para decisão com alternativas; índice de uma linha para decisão curta.
+5. SQLite para o arquivo morto? → **não**: medido em 2.000 entradas, o `.db` ocupa 2,2× mais comprimido, não tem diff e exige ferramenta. Ver ADR-008 em `dev/CONTEXT.md`.
 
 ## Decisão
 Registrada em [Decisão (2026-12-12)](#decisão-2026-12-12); as quatro perguntas acima estão respondidas ali. E23 e E24 seguem abertas.

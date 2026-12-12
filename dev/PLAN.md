@@ -80,8 +80,8 @@ $ npm test 2>&1 | rg "^ℹ (pass|fail)"
 
 ### [~] E24 — K-17d: `CONTEXT.md` com teto de 120 linhas e ADRs em `docs/adr/`
 **Dependências:** E23
-**Descrição:** O "resumo vivo" crescia sem limite e cada sessão pagava o custo em tokens. Agora o `check-docs` reprova `CONTEXT.md` acima de 120 linhas e exige que todo arquivo em `docs/adr/` apareça no índice do `CONTEXT.md`. Protocolo 02 explica a poda: decisão com contexto vira `docs/adr/NNN-titulo.md`; o CONTEXT guarda uma linha.
-**Critério:** 121 linhas reprova · ADR não citado reprova · ADR citado passa · templates sem comentário órfão
+**Descrição:** O "resumo vivo" crescia sem limite e cada sessão pagava o custo em tokens. Agora o `check-docs` reprova `CONTEXT.md` acima do teto e exige que todo arquivo em `docs/adr/` apareça no índice do `CONTEXT.md`. Protocolo 02 explica a poda: decisão com contexto vira `docs/adr/NNN-titulo.md`; o CONTEXT guarda uma linha. **Teto ajustado de 120 para 200 (meta 120) na E26**, após a decisão de 2026-12-12.
+**Critério:** acima do teto reprova · ADR não citado reprova · ADR citado passa · templates sem comentário órfão
 **Prova:**
 ```bash
 $ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "verificações"
@@ -108,6 +108,30 @@ $ tail -3 ../pingpong/docs/SESSION.md
 $ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "verificações"
    23 verificações, 0 falha(s), 23 ok.
 ```
+
+### [~] E26 — K-17f: rotação do diário e teto de 200 (decisão de 2026-12-12)
+**Dependências:** E24
+**Descrição:** Discussão com medição (2.000 entradas: markdown 5,9 KB gzip × SQLite 13,1 KB; `.db` sem diff; `sqlite3` ausente) fechou o desenho: arquivo morto continua markdown. Entram a rotação do diário em 40 entradas (`kamelon log rotate`, excedente em `docs/archive/log-<ano>.md`) e o teto do `CONTEXT.md` em 200 linhas (meta 120). ADR-008 registra os números.
+**Critério:** log > 40 reprova e o comando rotaciona · CONTEXT 201 reprova / 200 passa · README documenta o comando · ADR-008 com a medição
+**Prova:**
+```bash
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 45
+ℹ fail 0
+
+$ npm test 2>&1 | rg "log rotate|teto de 200"
+✔ kamelon log rotate: move o excedente para docs/archive/log-<ano>.md (K-17)
+✔ kamelon check-docs: CONTEXT com teto de 200 linhas e ADRs citados (K-17)
+
+# 45 entradas no diário
+$ node bin/kamelon.js check-docs --motor "$d/Kamelon" | rg "Log:"
+   ❌ Log: 45/40 entradas — rode 'kamelon log rotate'
+
+$ node bin/kamelon.js log rotate --motor "$d/Kamelon"
+🦎 Kamelon log — 5 entrada(s) arquivada(s), 40 mantida(s) no SESSION
+   → docs/archive/log-2026.md (+5)
+```
+🔵 Entrega pronta — aguardando validação humana.
 
 ---
 

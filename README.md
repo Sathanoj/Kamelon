@@ -100,6 +100,7 @@ A instalação automática só cria `.vscode/settings.json` quando a pasta **nã
 | `kamelon status [dir]` | resume a sessão: versão, estado atual, etapa ativa |
 | `kamelon check-docs [dir]` | valida os `docs/` do projeto contra os contratos CQ-1 a CQ-6 |
 | `kamelon cycle archive <nome>` | arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<data>-<nome>/` |
+| `kamelon log rotate [n]` | move o diário antigo do `SESSION.md` para `docs/archive/log-<ano>.md` (mantém as últimas 40) |
 | `kamelon validate [dir]` | health-check do motor contra o contrato atual |
 | `kamelon doctor [dir]` | diagnóstico: versão, integridade do manifesto, conflitos |
 | `kamelon upgrade [dir]` | atualiza o motor (`--to <versão>`) |

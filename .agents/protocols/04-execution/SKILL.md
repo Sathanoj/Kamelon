@@ -44,6 +44,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 5. **Entrega e Bloqueio de Validação:**
     - Marque a etapa como `[~] Entrega pronta` no `docs/PLAN.md` (com a prova ou o bloqueio declarado).
     - Registre a entrega no diário do `docs/SESSION.md` (`## Log`, append-only — nunca apague linha): `- <AAAA-MM-DD> · Etapa N [~] · prova: <resumo>`.
+    - Se o diário passar de **40 entradas**, rode `kamelon log rotate`: o excedente vai para `docs/archive/log-<ano>.md` e o `SESSION.md` volta a ~1,3 mil tokens (`kamelon check-docs` reprova acima de 40).
     - Atualize `docs/SESSION.md` com o resumo do que foi implementado.
     - Apresente ao usuário:
       1. Resumo técnico curto do que foi feito.

@@ -28,4 +28,14 @@ O motor, a galeria de vitrines e os clones dos projetos passaram a viver sob uma
 - A galeria permanece **irmã** dos clones (o `scripts/sync-projects.mjs` do `kamelon-page` lê `../kamelon-projects`).
 - A CLI e seu README não citam caminho de máquina: usam `$PWD` e convenção. Escolha explícita contra arquivo de configuração — o "zero config" é a razão de a ferramenta existir.
 
-### ADR-005: Branch do ciclo, não branch por etapa (K-11)Um commit por etapa direto na `main` polui o histórico com estados intermediários e mistura trabalho do usuário; uma branch por etapa gera 20–30 branches de um commit só. O meio-termo adotado: **uma branch por ciclo de execução** (`kamelon/ciclo-<nome>`, criada só quando a branch atual é `main`/`master`) com **um commit por etapa validada**. Rollback por etapa é `git reset` local na branch; a `main` recebe apenas o ciclo validado, num único merge `--no-ff`. Git é altamente recomendado, nunca obrigatório: sem repositório, o protocolo avisa "sem rollback", oferece `git init` e registra a recusa.
+### ADR-008: Arquivo morto em markdown com rotação, não SQLite (K-17)
+Medição com 2.000 entradas de log, mesmos dados: markdown 200 KB crus / **5,9 KB em gzip**; SQLite 176 KB / **13,1 KB em gzip** — o banco ocupa **2,2× mais** comprimido. No git o `.db` aparece como `Bin 16384 -> 16384 bytes`, sem diff revisável; `sqlite3` nem existe nesta máquina, e `node:sqlite` é experimental e exige Node ≥22.5 (o motor declara `>=18`, zero dependências). Um diário é append-only e linear: `rg` responde as perguntas de consulta.
+Decisões aceitas:
+- **Arquivo morto = markdown.** Ciclo em `docs/archive/<AAAA-MM-DD>-<nome>/`; diário excedente em `docs/archive/log-<ano>.md`.
+- **Rotação do diário em 40 entradas** (`kamelon log rotate`), porque o custo é de leitura, não de disco: 40 linhas ≈ 1,3 mil tokens; 1.000 linhas ≈ 14 mil.
+- **`CONTEXT.md` com teto de 200 linhas e meta de 120.** 200 ≈ 3,9 mil tokens, menos que o `PLAN.md` real do pingpong (4,5 mil) — o teto protege contra ADR inline, não contra stack/arquitetura.
+- **ADR:** decisão que precisa de alternativas/porquês vira `docs/adr/NNN-titulo.md`; decisão de uma frase fica como linha do índice no CONTEXT.
+- SQLite, se um dia houver pergunta que `rg` não responda, entra como **cache derivado** (`.gitignore`), nunca como fonte da verdade.
+
+### ADR-005: Branch do ciclo, não branch por etapa (K-11)
+Um commit por etapa direto na `main` polui o histórico com estados intermediários e mistura trabalho do usuário; uma branch por etapa gera 20–30 branches de um commit só. O meio-termo adotado: **uma branch por ciclo de execução** (`kamelon/ciclo-<nome>`, criada só quando a branch atual é `main`/`master`) com **um commit por etapa validada**. Rollback por etapa é `git reset` local na branch; a `main` recebe apenas o ciclo validado, num único merge `--no-ff`. Git é altamente recomendado, nunca obrigatório: sem repositório, o protocolo avisa "sem rollback", oferece `git init` e registra a recusa.

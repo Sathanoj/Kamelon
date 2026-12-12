@@ -20,6 +20,7 @@ Uso:
   kamelon status [dir] [--motor <path>]      Resumo da sessão atual (auto-detecta Kamelon/)
   kamelon check-docs [dir] [--motor <path>]  Valida conformidade dos docs/ do projeto
   kamelon cycle archive <nome> [--dry-run]   Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
+  kamelon log rotate [n]                     Move o diário antigo do SESSION para docs/archive/log-<ano>.md
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
@@ -696,13 +697,18 @@ async function main() {
         !algumaEntregue || logLines.length > 0,
         "Log: etapa entregue registrada no diário do SESSION.md",
       );
+      const LIMITE_LOG = 40;
+      check(
+        logLines.length <= LIMITE_LOG,
+        `Log: ${logLines.length}/${LIMITE_LOG} entradas${logLines.length > LIMITE_LOG ? " — rode 'kamelon log rotate'" : ""}`,
+      );
 
-      // 3d. CONTEXT.md: teto de 120 linhas e ADRs citados no índice (K-17/E24)
+      // 3d. CONTEXT.md: teto de 200 linhas (meta 120) e ADRs citados no índice (K-17/E24)
       const contextPath = path.join(docsDir, "CONTEXT.md");
       const contextContent = readIf(contextPath);
       if (contextContent !== null) {
         const linhas = contextContent.replace(/\n+$/, "").split("\n").length;
-        check(linhas <= 120, `CONTEXT.md: ${linhas}/120 linhas`);
+        check(linhas <= 200, `CONTEXT.md: ${linhas}/200 linhas (meta 120)`);
         const adrDir = path.join(docsDir, "adr");
         if (fs.existsSync(adrDir)) {
           const adrs = fs.readdirSync(adrDir).filter((f) => f.endsWith(".md"));
@@ -795,6 +801,80 @@ async function main() {
       console.log(`   Destino: ${destino}`);
       for (const f of presentes) console.log(`   → ${f}`);
       console.log(`   Próximo passo: Protocolo 02-analysis (novo BRD/TRD) e Protocolo 03-planning (novo PLAN).`);
+      break;
+    }
+
+    case "log": {
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--dry-run", "--motor"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help") || positional[0] !== "rotate") {
+        console.log(
+          `Uso: kamelon log rotate [n] [--dry-run] [--motor <path>]\n\n  Mantém as últimas n linhas (padrão 40) do "## Log" em docs/SESSION.md\n  e move as mais antigas para docs/archive/log-<ano>.md (append-only, markdown).`,
+        );
+        break;
+      }
+      const keep = positional[1] === undefined ? 40 : Number(positional[1]);
+      if (!Number.isInteger(keep) || keep < 1) {
+        fail("n precisa ser um inteiro >= 1");
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, [], process.cwd());
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const sessionFile = path.join(wsRoot, "docs/SESSION.md");
+      if (!fs.existsSync(sessionFile)) {
+        fail("docs/SESSION.md não encontrado");
+        break;
+      }
+
+      const linhas = fs.readFileSync(sessionFile, "utf8").split("\n");
+      const inicio = linhas.findIndex((l) => /^##\s+Log\s*$/.test(l));
+      if (inicio < 0) {
+        fail("SESSION.md sem seção '## Log'");
+        break;
+      }
+      let fim = linhas.length;
+      for (let i = inicio + 1; i < linhas.length; i++) {
+        if (/^#{1,6}\s/.test(linhas[i])) {
+          fim = i;
+          break;
+        }
+      }
+      const entradas = linhas.slice(inicio + 1, fim).filter((l) => l.trim());
+      if (entradas.length <= keep) {
+        console.log(`🦎 Kamelon log — nada a rotacionar (${entradas.length}/${keep} entradas)`);
+        break;
+      }
+
+      const movidas = entradas.slice(0, entradas.length - keep);
+      const mantidas = entradas.slice(entradas.length - keep);
+      const porAno = new Map();
+      for (const l of movidas) {
+        const ano = l.match(/- (\d{4})-\d{2}-\d{2}/)?.[1] ?? "sem-data";
+        if (!porAno.has(ano)) porAno.set(ano, []);
+        porAno.get(ano).push(l);
+      }
+
+      if (flags.has("--dry-run")) {
+        console.log(`🦎 Kamelon log (dry-run) — ${movidas.length} entrada(s) sairiam do SESSION (mantendo ${keep})`);
+        for (const [ano, ls] of porAno) console.log(`   → docs/archive/log-${ano}.md (+${ls.length})`);
+        break;
+      }
+
+      const archiveDir = path.join(wsRoot, "docs/archive");
+      fs.mkdirSync(archiveDir, { recursive: true });
+      for (const [ano, ls] of porAno) {
+        const arquivo = path.join(archiveDir, `log-${ano}.md`);
+        if (!fs.existsSync(arquivo)) fs.writeFileSync(arquivo, `# Log arquivado — ${ano}\n\n`);
+        fs.appendFileSync(arquivo, `${ls.join("\n")}\n`);
+      }
+      linhas.splice(inicio + 1, entradas.length, ...mantidas);
+      fs.writeFileSync(sessionFile, linhas.join("\n"));
+      console.log(`🦎 Kamelon log — ${movidas.length} entrada(s) arquivada(s), ${keep} mantida(s) no SESSION`);
+      for (const [ano, ls] of porAno) console.log(`   → docs/archive/log-${ano}.md (+${ls.length})`);
       break;
     }
 

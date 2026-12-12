@@ -1,6 +1,6 @@
 # Contexto do Projeto
 
-> Resumo vivo do projeto. Teto: **120 linhas** (verificado por `kamelon check-docs`).
+> Resumo vivo do projeto. Teto: **200 linhas** (meta: 120), verificado por `kamelon check-docs`.
 > Decisão que passa de uma linha vira arquivo em `docs/adr/`.
 
 ## Stack

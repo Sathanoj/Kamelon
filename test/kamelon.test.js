@@ -600,7 +600,7 @@ test("kamelon check-docs: log do SESSION.md exige seção e linha datada (K-17)"
   assert.equal(ok.status, 0, ok.stdout);
 });
 
-test("kamelon check-docs: CONTEXT com teto de 120 linhas e ADRs citados (K-17)", () => {
+test("kamelon check-docs: CONTEXT com teto de 200 linhas e ADRs citados (K-17)", () => {
   const dest = tmpDir();
   cli(["init", dest]);
   fs.writeFileSync(
@@ -608,10 +608,10 @@ test("kamelon check-docs: CONTEXT com teto de 120 linhas e ADRs citados (K-17)",
     "# Sessão Kamelon\n\n- **Estado Atual:** ANALYSIS\n\n## Log\n"
   );
 
-  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), `# Contexto\n${"—\n".repeat(120)}`);
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), `# Contexto\n${"—\n".repeat(200)}`);
   const grande = cli(["check-docs", "--motor", motorDir(dest)]);
   assert.notEqual(grande.status, 0, grande.stdout);
-  assert.match(grande.stdout, /CONTEXT\.md: 121\/120 linhas/);
+  assert.match(grande.stdout, /CONTEXT\.md: 201\/200 linhas/);
 
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
   fs.mkdirSync(path.join(dest, "docs", "adr"), { recursive: true });
@@ -623,6 +623,44 @@ test("kamelon check-docs: CONTEXT com teto de 120 linhas e ADRs citados (K-17)",
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n\n| 001 | stack | 001-stack.md |\n");
   const ok = cli(["check-docs", "--motor", motorDir(dest)]);
   assert.equal(ok.status, 0, ok.stdout);
+});
+
+test("kamelon log rotate: move o excedente para docs/archive/log-<ano>.md (K-17)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const entradas = Array.from({ length: 45 }, (_, i) => `- 2026-12-${String((i % 28) + 1).padStart(2, "0")} · Etapa ${i + 1} [x] · prova: ok`).join("\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    `# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** \`1\`\n\n## Log\n${entradas}\n`
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: tela\n- **Status:** `[ ] Pendente`\n- **Requisitos:** RF01\n- **Resultado Visível:** tela\n"
+  );
+
+  const antes = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(antes.status, 0, antes.stdout);
+  assert.match(antes.stdout, /Log: 45\/40 entradas — rode 'kamelon log rotate'/);
+
+  const r = cli(["log", "rotate", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /5 entrada\(s\) arquivada\(s\), 40 mantida\(s\)/);
+
+  const session = fs.readFileSync(path.join(dest, "docs", "SESSION.md"), "utf8");
+  assert.equal(session.split("\n").filter((l) => l.startsWith("- 2026-")).length, 40);
+  assert.match(session, /Etapa 45 \[x\]/);
+  assert.doesNotMatch(session, /Etapa 1 \[x\]/);
+
+  const arquivo = fs.readFileSync(path.join(dest, "docs", "archive", "log-2026.md"), "utf8");
+  assert.match(arquivo, /# Log arquivado — 2026/);
+  assert.match(arquivo, /Etapa 1 \[x\]/);
+  assert.equal(arquivo.split("\n").filter((l) => l.startsWith("- 2026-")).length, 5);
+
+  const depois = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(depois.status, 0, depois.stdout);
 });
 
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
