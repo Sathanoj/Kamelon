@@ -15,6 +15,7 @@
 - **Arquivos:** —
 - **Critério de Aceite (observável):** —
 - **Prova (verificação):** —
+- **Validação Humana:** —
 - **Checkpoint:** —
 - **Commit:** —
 - **Dados do Cliente (se houver):** —

@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E19 (K-27) — os templates `SESSION.md`/`PLAN.md` nascem com `—` em vez de `<!-- -->`, e a descrição dos campos foi para os protocolos 01/03. `check-docs` trata `—`/`...`/`???` como vazio e só exige `PLAN.md` a partir de PLANNING: projeto recém-instalado em ANALYSIS passa 6/0.
-**Prova:** `test` 37/0 · `validate` 45/0 · `release-check` 118/0 · docs copiados dos assets 6/0 · PLAN do template reprovando CQ-6 + Cobertura RF
+**Última Ação:** E20 (K-09) — cada etapa do `PLAN.md` passou a exigir `- **Validação Humana:** validada em <data>` para ser `[x]`; `[~]` que se declara validada reprova (contradição). Protocolos 03/04 atualizados, pingpong (13 etapas) e kamelon-page (5) preenchidos com a data do commit da etapa. K-09 fechada e arquivada.
+**Prova:** `test` 39/0 · `validate` 45/0 · `release-check` 118/0 · `check-docs` 19/0 nos dois projetos
 
-**Próximo Passo:** aceite da E19; depois o último buraco da K-09 — aceite humano por etapa no `check-docs` (precisa definir o formato no `SESSION.md`).
+**Próximo Passo:** aceite das E19/E20; depois restam só K-17 (histórico de ciclos destrutível) e K-18 (visão de futuro) na fila.
 
 ---
 

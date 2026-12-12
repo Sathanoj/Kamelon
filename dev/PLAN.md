@@ -215,6 +215,36 @@ $ npm run release-check | tail -2
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
+### [~] E20 — K-09: aceite humano por etapa no `check-docs` (fecha a issue)
+**Dependências:** E19
+**Descrição:** O último contrato que só existia em prosa: `[x]` sem prova de aceite humano. Cada etapa do `PLAN.md` ganhou `- **Validação Humana:** validada em <AAAA-MM-DD>`; o checker exige o campo em `[x]` e reprova `[~]` que já se declara validada (contradição). Protocolos 03/04 atualizados; projetos existentes preenchidos com a data do commit da etapa (o protocolo já mandava commitar só após o aceite).
+**Critério:** `[x]` sem o campo reprova · `[x]` com `validada em ...` passa · `[~]` com `validada` reprova · pingpong/kamelon-page verdes sem inventar data (data = commit da etapa)
+**Prova:**
+```bash
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 39
+ℹ fail 0
+
+# testes novos
+$ npm test 2>&1 | rg "Validação Humana|validada — deve ser"
+✔ kamelon check-docs: [x] exige Validação Humana validada (CQ-1)
+✔ kamelon check-docs: [~] com aceite declarado reprova (contradição CQ-1)
+
+$ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "verificações"
+   19 verificações, 0 falha(s), 19 ok.
+
+$ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "verificações"
+   19 verificações, 0 falha(s), 19 ok.
+
+$ node bin/kamelon.js validate . | head -1
+Health-check Kamelon: 45 verificações, 0 falha(s).
+
+$ npm run release-check | tail -2
+   118 verificações, 0 falha(s).
+   ✅ Nenhuma divergência entre arquivos.
+```
+🔵 Entrega pronta — aguardando validação humana.
+
 ---
 
 ## v0.5.2 — K-22

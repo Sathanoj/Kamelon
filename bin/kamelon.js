@@ -614,6 +614,7 @@ async function main() {
             title: titleLine.trim(),
             status: body.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] ?? null,
             proof: (body.match(/\*\*Prova[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+            human: (body.match(/\*\*Validação Humana[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
             visible: (body.match(/\*\*Resultado Visível[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
           });
         }
@@ -630,6 +631,20 @@ async function main() {
         check(
           semProva.length === 0,
           `CQ-1 (Prova registrada): etapa [x]/[~] sem Prova preenchida${semProva.length ? ` — ${semProva.map((s) => s.title).join(", ")}` : ""}`,
+        );
+
+        // CQ-1 segunda assinatura: [x] exige aceite humano; [~] não pode declarar aceite
+        const aceite = (v) => /^\**validada/i.test(v);
+        const semAceite = stages.filter((s) => s.status === "x" && !aceite(s.human));
+        check(
+          semAceite.length === 0,
+          `CQ-1 (Dupla Aprovação): etapa [x] sem 'Validação Humana: validada'${semAceite.length ? ` — ${semAceite.map((s) => s.title).join(", ")}` : ""}`,
+        );
+
+        const contraditorias = stages.filter((s) => s.status === "~" && aceite(s.human));
+        check(
+          contraditorias.length === 0,
+          `CQ-1 (Dupla Aprovação): etapa [~] declarada validada — deve ser [x]${contraditorias.length ? ` — ${contraditorias.map((s) => s.title).join(", ")}` : ""}`,
         );
 
         const semVisivel = stages.filter((s) => vazio(s.visible));

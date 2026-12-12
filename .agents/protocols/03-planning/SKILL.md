@@ -25,6 +25,7 @@ Transformar `docs/BRD.md` e `docs/TRD.md` (ou o pedido de alteração em legado)
         - ❌ "cores neon bonitas" (subjetivo)
         **Proibido** "quando suportado", "se necessário", "ou similar" para itens essenciais (CQ-5).
      - **Prova (verificação):** Comando automatizado (build/test/lint/validação) que a IA deve rodar e registrar o resultado. Se o ambiente não permite rodar, a etapa registra **bloqueio declarado** — não substitui a validação humana (CQ-3).
+     - **Validação Humana:** `—` enquanto a etapa não tiver aceite; ao marcar `[x]`, escreva `validada em <AAAA-MM-DD>`. Esta é a segunda assinatura do CQ-1 — `[x]` sem "validada" reprova, e `[~]` com "validada" também (contradição: já é aceite, deveria ser `[x]`).
      - **Checkpoint:** `git rev-parse --short HEAD` antes de começar a etapa (vazio quando não há git).
      - **Commit:** sha curto do `feat: etapa N — <título>` gravado depois da validação humana.
      - **Dados do cliente (se houver):** Dados reais necessários (nome, domínio, URLs, mídia). Sem eles, a etapa não pode ser concluída (CQ-4).

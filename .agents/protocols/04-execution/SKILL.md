@@ -52,7 +52,7 @@ Construir o software com qualidade, seguindo estritamente `docs/CONTEXT.md` e `d
 6. **Validação Humana (Dupla Aprovação):**
     - **Validou (SIM):**
       1. Proponha o commit da etapa: `feat: etapa N — <título>`. Execute `git commit` **somente após o OK do humano** — commit assistido, nunca silencioso.
-      2. Registre o SHA em `docs/PLAN.md` (`- **Commit:** <sha curto>`) e marque `[x] Concluída`.
+      2. Registre o SHA em `docs/PLAN.md` (`- **Commit:** <sha curto>`), preencha `- **Validação Humana:** validada em <AAAA-MM-DD>` e marque `[x] Concluída`.
       3. Atualize `docs/SESSION.md` para `Etapa Ativa: N+1` e inicie o próximo ciclo.
     - **Não validou / ressalva (NÃO):** **Loop de Reprovação** —
       1. Mostre o impacto: `git diff <checkpoint>..HEAD --stat`. Sem git, compare pelo que a etapa alterou.

@@ -465,6 +465,55 @@ test("kamelon check-docs: '—' não conta como campo preenchido (K-27)", () => 
   assert.match(r.stdout, /CQ-1 \(Prova registrada\)/);
 });
 
+test("kamelon check-docs: [x] exige Validação Humana validada (CQ-1)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `2`\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  const plan = (validacao) => `# Plano
+
+### Etapa 1: tela
+- **Status:** \`[x] Concluída\`
+- **Requisitos:** RF01
+- **Resultado Visível:** tela
+- **Prova:** \`npm test\` → 10/10
+- **Validação Humana:** ${validacao}
+`;
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"), plan("—"));
+  const semAceite = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(semAceite.status, 0, semAceite.stdout);
+  assert.match(semAceite.stdout, /CQ-1 \(Dupla Aprovação\): etapa \[x\] sem 'Validação Humana: validada'/);
+
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"), plan("validada em 2026-12-12"));
+  const ok = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.equal(ok.status, 0, ok.stdout);
+  assert.match(ok.stdout, /0 falha\(s\)/);
+});
+
+test("kamelon check-docs: [~] com aceite declarado reprova (contradição CQ-1)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: tela\n- **Status:** `[~] Entrega pronta`\n- **Requisitos:** RF01\n- **Resultado Visível:** tela\n- **Prova:** `npm test` → 10/10\n- **Validação Humana:** validada em 2026-12-12\n"
+  );
+  const r = cli(["check-docs", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0, r.stdout);
+  assert.match(r.stdout, /etapa \[~\] declarada validada — deve ser \[x\]/);
+});
+
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
   const dest = tmpDir();
   cli(["init", dest]);

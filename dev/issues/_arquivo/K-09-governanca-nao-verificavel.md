@@ -1,6 +1,6 @@
 # K-09 — Governança ainda parcialmente em prosa (escopo reduzido)
 
-- **Status:** aberta (escopo reduzido em 2026-12-12; falta só o aceite humano por etapa)
+- **Status:** corrigida (2026-12-12 — E17 + E20; ver editoria abaixo)
 - **Severidade:** alto
 - **Arquivos:** `bin/kamelon.js` (`check-docs`), `lib/validate.js`, `AGENTS.md` §5, `.agents/protocols/03-planning/SKILL.md`, `.agents/protocols/04-execution/SKILL.md`
 - **Origem:** análise do projeto (2026-12-07) · reduzida após entregas da v0.5.x
@@ -24,14 +24,25 @@
 
 ## O que continua só em prosa
 
-1. **`[x]` sem validação humana** — o `SESSION.md` tem o campo `Validação Humana`, mas ele descreve o ciclo, não a etapa; sem um marcador por etapa não há como o gate afirmar "esta etapa teve aceite humano". Depende de definir o formato (ex.: `Validação Humana: etapa N — validada` ou campo dentro da etapa no PLAN).
+Nada. Todos os quatro buracos levantados em 2026-12-12 foram fechados por `check-docs`:
+
+| Item | Coberto em |
+|---|---|
+| `[x]`/`[~]` com `Prova` preenchida | E17 |
+| `Resultado Visível` em cada etapa | E17 |
+| Cobertura `RFxx` (BRD × PLAN) | E17 |
+| `BRD.md`/`TRD.md` a partir de PLANNING | E17 |
+| `[x]` com `Validação Humana: validada em <data>` | E20 |
+| `[~]` que se declara validada (contradição) | E20 |
+
+**O limite que resta é inerente, não é bug:** o checker lê o registro em markdown — ele prova que o campo foi preenchido, não que a pessoa realmente testou. A assinatura humana continua sendo um ato, não uma verificação; o que a máquina passa a garantir é que ninguém marca `[x]` **sem** registrar o aceite e sem prova.
 
 ## Critério de aceite (observável)
 
 1. Etapa marcada `[x]` sem **Prova** preenchida → `check-docs` falha apontando a etapa. ✅ E17
 2. `RF01` do BRD removido da cobertura do PLAN → `check-docs` falha. ✅ E17
 3. `BRD.md` e `TRD.md` ausentes em EXECUTION → `check-docs` falha. ✅ E17
-4. `[x]` sem aceite humano registrado por etapa → `check-docs` falha. ⏳ pendente
+4. `[x]` sem aceite humano registrado por etapa → `check-docs` falha. ✅ E20
 
 ## Perguntas abertas
 
