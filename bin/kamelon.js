@@ -565,92 +565,110 @@ async function main() {
       }
 
       // 2. Arquivos base obrigatórios
-      const requiredFiles = [
-        "SESSION.md", "CONTEXT.md", "PLAN.md",
-      ];
+      const requiredFiles = ["SESSION.md", "CONTEXT.md", "PLAN.md"];
       for (const rf of requiredFiles) {
-        const p = path.join(docsDir, rf);
-        check(fs.existsSync(p), `docs/${rf} presente`);
-        if (fs.existsSync(p)) {
-          const content = fs.readFileSync(p, "utf8");
-          // SESSION.md: Estado Atual válido
-          if (rf === "SESSION.md") {
-            const validStates = ["ANALYSIS", "PLANNING", "EXECUTION", "DONE", "DEV"];
-            // Pega o valor após "Estado Atual:" até o fim da linha, ignorando formatação markdown
-            const stateMatch = content.match(/Estado Atual:\s*\*{0,2}\s*(\w+)/i);
-            check(stateMatch !== null, "SESSION.md: campo 'Estado Atual' presente");
-            if (stateMatch) {
-              const st = stateMatch[1].toUpperCase();
-              check(validStates.includes(st), `SESSION.md: Estado Atual '${st}' válido (${validStates.join(", ")})`);
-            }
-            // Etapa ativa (se EXECUTION)
-            if (stateMatch && stateMatch[1].toUpperCase() === "EXECUTION") {
-              check(/Etapa Ativa:\**\s*`?\d+/i.test(content), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
-            }
-          }
-          // PLAN.md: formato de etapa
-          if (rf === "PLAN.md") {
-            const steps = content.match(/^### /gm);
-            if (steps) {
-              check(true, `PLAN.md: ${steps.length} etapa(s) encontrada(s)`);
-              // Pelo menos 1 etapa com Status
-              const statusCount = (content.match(/-\s*\*\*Status:\*\*\s*`?\[.\]`?/g) || []).length;
-              check(statusCount > 0, "PLAN.md: etapas com campo Status presente");
-            } else {
-              check(false, "PLAN.md: nenhuma etapa (###) encontrada");
-            }
-          }
-        }
+        check(fs.existsSync(path.join(docsDir, rf)), `docs/${rf} presente`);
       }
 
-      // 3. CQ-4: Anti-Placeholder — nenhum `<!--` órfão em SESSION.md e PLAN.md
-      for (const rf of ["SESSION.md", "PLAN.md"]) {
-        const p = path.join(docsDir, rf);
-        if (fs.existsSync(p)) {
-          const content = fs.readFileSync(p, "utf8");
-          const orphans = content.match(/<!--\s*[^>]*-->/g);
-          if (orphans) {
-            check(false, `CQ-4 (Anti-Placeholder): ${rf} contém ${orphans.length} placeholder(s) não preenchido(s)`);
-          } else {
-            check(true, `CQ-4 (Anti-Placeholder): ${rf} sem placeholders órfãos`);
-          }
-        }
-      }
-
-      // 4. CQ-5: Anti-Hedging — varredura de padrões proibidos em PLAN.md
+      const sessionPath = path.join(docsDir, "SESSION.md");
       const planPath = path.join(docsDir, "PLAN.md");
-      if (fs.existsSync(planPath)) {
-        const planContent = fs.readFileSync(planPath, "utf8");
-        const hedges = [];
-        for (const pat of ["quando suportado", "se necessário", "ou similar"]) {
-          if (planContent.toLowerCase().includes(pat)) {
-            hedges.push(pat);
+      const brdPath = path.join(docsDir, "BRD.md");
+      const trdPath = path.join(docsDir, "TRD.md");
+      const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
+      const sessionContent = readIf(sessionPath);
+      const planContent = readIf(planPath);
+
+      // 2b. SESSION.md: Estado Atual válido + Etapa Ativa
+      let phase = "";
+      if (sessionContent !== null) {
+        const validStates = ["ANALYSIS", "PLANNING", "EXECUTION", "DONE", "DEV"];
+        const stateMatch = sessionContent.match(/Estado Atual:\s*\*{0,2}\s*(\w+)/i);
+        check(stateMatch !== null, "SESSION.md: campo 'Estado Atual' presente");
+        if (stateMatch) {
+          phase = stateMatch[1].toUpperCase();
+          check(validStates.includes(phase), `SESSION.md: Estado Atual '${phase}' válido (${validStates.join(", ")})`);
+          if (phase === "EXECUTION") {
+            check(/Etapa Ativa:\**\s*`?\d+/i.test(sessionContent), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
           }
         }
-        if (hedges.length) {
-          check(false, `CQ-5 (Anti-Hedging): PLAN.md contém '${hedges.join("', '")}'`);
-        } else {
-          check(true, "CQ-5 (Anti-Hedging): PLAN.md sem 'quando suportado / se necessário / ou similar'");
-        }
       }
 
-      // 5. CQ-6: Resultado Visível — cada etapa tem campo Resultado Visível
-      if (fs.existsSync(planPath)) {
-        const planContent = fs.readFileSync(planPath, "utf8");
-        const steps = planContent.match(/^### /gm);
-        if (steps) {
-          const visivel = (planContent.match(/\*{0,2}Resultado Visível\*{0,2}/g) || []).length;
-          check(visivel >= steps.length, `CQ-6 (Resultado Visível): ${visivel}/${steps.length} etapas com campo`);
-        }
+      // 2c. BRD/TRD: exigidos a partir do planejamento (K-09)
+      if (["PLANNING", "EXECUTION", "DONE"].includes(phase)) {
+        check(fs.existsSync(brdPath), `docs/BRD.md presente (fase ${phase})`);
+        check(fs.existsSync(trdPath), `docs/TRD.md presente (fase ${phase})`);
       }
 
-      // 6. CQ-1: Dupla Aprovação — PLAN.md tem etapas [x] e [~]
-      if (fs.existsSync(planPath)) {
-        const planContent = fs.readFileSync(planPath, "utf8");
-        const pendente = (planContent.match(/\[ \]/g) || []).length;
-        const pronta = (planContent.match(/\[~\]/g) || []).length;
-        const concluida = (planContent.match(/\[x\]/g) || []).length;
-        check(true, `CQ-1 (Dupla Aprovação): ${pendente} pendente(s), ${pronta} pronta(s), ${concluida} concluída(s)`);
+      // 3. Etapas do PLAN.md: status, prova e resultado visível, etapa por etapa (K-09)
+      const vazio = (v) => v === "" || v.startsWith("<!--") || /^pendente\.?$/i.test(v);
+      const stages = [];
+      if (planContent !== null) {
+        for (const block of planContent.split(/^### /m).slice(1)) {
+          const [titleLine, ...rest] = block.split("\n");
+          const body = rest.join("\n");
+          stages.push({
+            title: titleLine.trim(),
+            status: body.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] ?? null,
+            proof: (body.match(/\*\*Prova[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+            visible: (body.match(/\*\*Resultado Visível:?\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+          });
+        }
+
+        check(stages.length > 0, `PLAN.md: ${stages.length} etapa(s) encontrada(s)`);
+
+        const semStatus = stages.filter((s) => s.status === null);
+        check(
+          stages.length > 0 && semStatus.length === 0,
+          `PLAN.md: toda etapa tem campo Status${semStatus.length ? ` (faltam: ${semStatus.map((s) => s.title).join(", ")})` : ""}`,
+        );
+
+        const semProva = stages.filter((s) => ["x", "~"].includes(s.status) && vazio(s.proof));
+        check(
+          semProva.length === 0,
+          `CQ-1 (Prova registrada): etapa [x]/[~] sem Prova preenchida${semProva.length ? ` — ${semProva.map((s) => s.title).join(", ")}` : ""}`,
+        );
+
+        const semVisivel = stages.filter((s) => vazio(s.visible));
+        check(
+          semVisivel.length === 0,
+          `CQ-6 (Resultado Visível): ${stages.length - semVisivel.length}/${stages.length} etapas com campo preenchido${semVisivel.length ? ` — faltam: ${semVisivel.map((s) => s.title).join(", ")}` : ""}`,
+        );
+      }
+
+      // 3b. Cobertura RF: todo requisito do BRD citado em alguma etapa (K-09)
+      const brdContent = readIf(brdPath);
+      if (brdContent !== null && planContent !== null) {
+        const ids = [...new Set(brdContent.match(/RF\d+/g) ?? [])].sort();
+        const faltando = ids.filter((id) => !new RegExp(`\\b${id}\\b`).test(planContent));
+        check(
+          faltando.length === 0,
+          `Cobertura RF: ${ids.length - faltando.length}/${ids.length} requisito(s) do BRD citados no PLAN${faltando.length ? ` — faltam ${faltando.join(", ")}` : ""}`,
+        );
+      }
+
+      // 4. CQ-4: Anti-Placeholder — nenhum `<!--` órfão em SESSION.md e PLAN.md
+      for (const [rf, content] of [["SESSION.md", sessionContent], ["PLAN.md", planContent]]) {
+        if (content === null) continue;
+        const orphans = content.match(/<!--\s*[^>]*-->/g);
+        check(
+          !orphans,
+          orphans
+            ? `CQ-4 (Anti-Placeholder): ${rf} contém ${orphans.length} placeholder(s) não preenchido(s)`
+            : `CQ-4 (Anti-Placeholder): ${rf} sem placeholders órfãos`,
+        );
+      }
+
+      // 5. CQ-5: Anti-Hedging — varredura de padrões proibidos em PLAN.md
+      if (planContent !== null) {
+        const hedges = ["quando suportado", "se necessário", "ou similar"].filter((p) =>
+          planContent.toLowerCase().includes(p),
+        );
+        check(
+          hedges.length === 0,
+          hedges.length
+            ? `CQ-5 (Anti-Hedging): PLAN.md contém '${hedges.join("', '")}'`
+            : "CQ-5 (Anti-Hedging): PLAN.md sem 'quando suportado / se necessário / ou similar'",
+        );
       }
 
       // Resumo

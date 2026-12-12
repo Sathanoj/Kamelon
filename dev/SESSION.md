@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E16 (K-26) — revisão das issues da v0.5.0 com evidência: K-10, K-13, K-14, K-15 corrigidas e arquivadas; K-09 reduzida ao que segue em prosa (cobertura `RFxx`, `[x]` sem Prova, `[x]` sem validação humana, CQ-6 por etapa).
-**Prova:** `release-check` 118/0 · `validate` 45/0 · `test` 35/0 · 4 issues abertas (K-09, K-17, K-18, K-25), 22 arquivadas
+**Última Ação:** E17 (K-09) — `check-docs` passou a cobrar etapa por etapa: `Status` obrigatório, `Prova` em `[x]`/`[~]`, `Resultado Visível` em toda etapa, cobertura `RFxx` (BRD × PLAN) e `BRD.md`/`TRD.md` a partir da fase PLANNING. Resta só o aceite humano por etapa.
+**Prova:** `test` 35/0 · `validate` 45/0 · `release-check` 118/0 · `check-docs` reprovou os dois projetos de exemplo com achados reais (pingpong: 4 etapas `[x]` sem Prova; kamelon-page: RF05/06/07 fora do PLAN)
 
-**Próximo Passo:** aceite das E14, E15 e E16; depois atacar K-09 (check-docs mais strict) ou K-17.
+**Próximo Passo:** aceite da E17; depois fixar os docs do pingpong/kamelon-page (violam CQ-1/CQ-6/RFxx) e fechar K-09 com o aceite humano por etapa.
 
 ---
 

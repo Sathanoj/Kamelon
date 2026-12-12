@@ -417,9 +417,11 @@ test("kamelon check-docs: aceita docs no formato dos templates (K-21)", () => {
     "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n"
   );
   fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — jogar\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
   fs.writeFileSync(
     path.join(dest, "docs", "PLAN.md"),
-    "# Plano\n\n### Etapa 1: x\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** tela\n"
+    "# Plano\n\n### Etapa 1: x\n- **Status:** `[ ] Pendente`\n- **Requisitos:** RF01\n- **Resultado Visível:** tela\n"
   );
   const r = cli(["check-docs", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stdout + r.stderr);

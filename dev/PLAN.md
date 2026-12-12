@@ -70,7 +70,7 @@ $ rm -rf dev/skills/fake-probe
 ```
 ✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E14 — K-25: registrar a reorganização da árvore (retroativo)
+### [x] E14 — K-25: registrar a reorganização da árvore (retroativo)
 **Dependências:** —
 **Descrição:** A árvore mudou (`<MyProjects>/Kamelon/{Kamelon,kamelon-projects,kamelon-page,pingpong}`) sem issue/etapa. Registrar com ADR-007 e prova; nenhum código do motor muda.
 **Critério:** ADR-007 no `dev/CONTEXT.md` · árvore e symlink verificados · `kprojects check` e `validate` verdes · sync do `kamelon-page` aponta para a galeria nova
@@ -97,7 +97,7 @@ Health-check Kamelon: 45 verificações, 0 falha(s).
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
-### [~] E15 — Arquivamento de K-22/K-23/K-24 e correção do índice
+### [x] E15 — Arquivamento de K-22/K-23/K-24 e correção do índice
 **Dependências:** E13
 **Descrição:** Três issues corrigidas continuavam na pasta aberta, e o índice afirmava que K-09..K-15 estavam arquivadas quando os arquivos nunca saíram. Mover as corrigidas para `_arquivo/` e corrigir o índice para refletir o disco.
 **Critério:** `_arquivo/` com K-22, K-23, K-24 · índice lista apenas o que existe em `dev/issues/` · nenhuma linha do índice contradiz o `Status:` do arquivo
@@ -122,7 +122,7 @@ _TEMPLATE.md
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
-### [~] E16 — K-26: revisão de status das issues da v0.5.0
+### [x] E16 — K-26: revisão de status das issues da v0.5.0
 **Dependências:** E15
 **Descrição:** K-10, K-13, K-14, K-15 tiveram os sintomas resolvidos em releases seguintes mas continuavam `aberta`/`parcial`. Revisar com evidência de disco, arquivar as corrigidas e reduzir K-09 ao que ainda não é verificado por máquina (`check-docs` cobre 7 itens; faltam cobertura `RFxx`, `[x]` sem Prova, `[x]` sem validação humana e CQ-6 por etapa).
 **Critério:** cada veredito com evidência · K-10/13/14/15 em `_arquivo/` · K-09 reescrita com escopo observável · índice = disco
@@ -136,6 +136,32 @@ K-25-arvore-fora-do-protocolo.md
 
 $ ls dev/issues/_arquivo | wc -l
 22
+```
+🔵 Entrega pronta — aguardando validação humana.
+
+### [~] E17 — K-09: `check-docs` cobra prova, resultado visível, RFxx e BRD/TRD
+**Dependências:** E16
+**Descrição:** `check-docs` só contava `###` e `[x]`. Agora ele lê etapa por etapa: status obrigatório, `Prova` preenchida em `[x]`/`[~]`, `Resultado Visível` preenchido em toda etapa, cobertura `RFxx` (BRD × PLAN) e `BRD.md`/`TRD.md` exigidos a partir da fase PLANNING. Fica de fora, por depender de semântica nova no `SESSION.md`, a checagem de `[x]` sem validação humana.
+**Critério:** fixture dos templates passa · docs vazios reprovam · projeto com etapa `[x]` sem Prova reprova · `RFxx` ausente reprova · `validate`/`test`/`release-check` verdes
+**Prova:**
+```bash
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 35
+ℹ fail 0
+
+# kamelon-page: requisitos do BRD que o PLAN não cita
+$ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "❌"
+   ❌ Cobertura RF: 8/11 requisito(s) do BRD citados no PLAN — faltam RF05, RF06, RF07
+   ❌ CQ-4 (Anti-Placeholder): SESSION.md contém 1 placeholder(s) não preenchido(s)
+
+# pingpong: etapas [x] sem Prova e sem Resultado Visível
+$ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "❌"
+   ❌ CQ-1 (Prova registrada): etapa [x]/[~] sem Prova preenchida — Etapa 11…, 12…, 13…, 14…
+   ❌ CQ-6 (Resultado Visível): 8/13 etapas com campo preenchido — faltam: Etapa 6, 11, 12, 13, 14
+   ❌ CQ-4 (Anti-Placeholder): SESSION.md contém 1 placeholder(s) não preenchido(s)
+
+$ npm run release-check | tail -2
+   118 verificações, 0 falha(s).
 ```
 🔵 Entrega pronta — aguardando validação humana.
 

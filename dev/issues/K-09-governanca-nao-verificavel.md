@@ -1,6 +1,6 @@
 # K-09 — Governança ainda parcialmente em prosa (escopo reduzido)
 
-- **Status:** aberta (escopo reduzido em 2026-12-12)
+- **Status:** aberta (escopo reduzido em 2026-12-12; falta só o aceite humano por etapa)
 - **Severidade:** alto
 - **Arquivos:** `bin/kamelon.js` (`check-docs`), `lib/validate.js`, `AGENTS.md` §5, `.agents/protocols/03-planning/SKILL.md`, `.agents/protocols/04-execution/SKILL.md`
 - **Origem:** análise do projeto (2026-12-07) · reduzida após entregas da v0.5.x
@@ -12,29 +12,29 @@
 | Item | Situação |
 |---|---|
 | `docs/{SESSION,CONTEXT,PLAN}.md` presentes | ✅ cobre |
+| `BRD.md` e `TRD.md` presentes a partir da fase PLANNING | ✅ cobre (E17) |
 | `Estado Atual` ∈ {ANALYSIS, PLANNING, EXECUTION, DONE, DEV} | ✅ cobre |
 | `Etapa Ativa` presente na fase EXECUTION | ✅ cobre |
-| `PLAN.md` com etapas e campo `Status` | ✅ cobre |
+| Toda etapa do `PLAN.md` com campo `Status` | ✅ cobre (E17) |
+| CQ-1 — `[x]`/`[~]` com `Prova` preenchida | ✅ cobre (E17) |
+| CQ-6 — `Resultado Visível` preenchido **em cada etapa** | ✅ cobre (E17) |
+| Cobertura `RFxx` — todo requisito do BRD citado no PLAN | ✅ cobre (E17) |
 | CQ-4 — placeholder `<!-- ... -->` em SESSION/PLAN | ✅ cobre |
 | CQ-5 — "quando suportado / se necessário / ou similar" no PLAN | ✅ cobre |
-| CQ-6 — contagem de `Resultado Visível` por etapa | ✅ cobre |
 
 ## O que continua só em prosa
 
-1. **`RFxx` do BRD coberto por etapa do PLAN** — nenhum comando cruza BRD × PLAN; `check-docs` nem exige `BRD.md`/`TRD.md`.
-2. **`[x]` sem `Prova`** — `check-docs` conta `[x]` e apenas imprime ("CQ-1: N concluída(s)"); não olha o campo Prova da etapa.
-3. **`[x]` sem validação humana** — não há campo obrigatório `Validação Humana` no `SESSION.md` nem checagem correspondente.
-4. **CQ-6 por etapa** — hoje é contagem agregada (`visivel >= steps.length`), não "cada etapa tem o campo".
+1. **`[x]` sem validação humana** — o `SESSION.md` tem o campo `Validação Humana`, mas ele descreve o ciclo, não a etapa; sem um marcador por etapa não há como o gate afirmar "esta etapa teve aceite humano". Depende de definir o formato (ex.: `Validação Humana: etapa N — validada` ou campo dentro da etapa no PLAN).
 
 ## Critério de aceite (observável)
 
-1. Etapa marcada `[x]` sem **Prova** preenchida → `check-docs` falha apontando a etapa.
-2. `RF01` do BRD removido da cobertura do PLAN → `check-docs` falha.
-3. `BRD.md` e `TRD.md` ausentes → `check-docs` falha.
-4. Projeto conforme (`pingpong`) → `check-docs` 0 falha; projeto viciado de propósito → falha nos 3 pontos acima.
+1. Etapa marcada `[x]` sem **Prova** preenchida → `check-docs` falha apontando a etapa. ✅ E17
+2. `RF01` do BRD removido da cobertura do PLAN → `check-docs` falha. ✅ E17
+3. `BRD.md` e `TRD.md` ausentes em EXECUTION → `check-docs` falha. ✅ E17
+4. `[x]` sem aceite humano registrado por etapa → `check-docs` falha. ⏳ pendente
 
 ## Perguntas abertas
 
-1. `RFxx` na cobertura: exigir citação literal (`RF01`) ou aceitar lista declarada no PLAN?
+1. O aceite humano por etapa mora no `SESSION.md` (`Validação Humana: etapa N — validada`) ou no próprio `PLAN.md` (`- **Validação Humana:** validada`)?
 2. A checagem deve ser bloqueante no protocolo 04 (passo 3.5) ou só diagnóstico?
-3. CQ-6 por etapa exige mudar o template de `PLAN.md` (campo obrigatório em toda etapa) — mudança de contrato para projetos existentes?
+3. Projetos existentes (pingpong, kamelon-page) já violam CQ-1/CQ-6/RFxx — corrigir os docs deles numa etapa separada?
