@@ -26,6 +26,25 @@ Perda de documentação aprovada pelo cliente (caro: BRD é decisão de negócio
 - **Teto de `CONTEXT.md`** (ex.: ≤120 linhas) + regra de poda: decisões antigas vão para `docs/adr/NNN-titulo.md`.
 - **`kamelon status`**: imprime estado + etapas + última prova em ≤ 15 linhas (digest para nova sessão).
 
+## Decisão (2026-12-12)
+Cinco etapas; todas as escolhas abaixo confirmadas pelo dono do projeto:
+
+| Item | Decisão | Etapa |
+|---|---|---|
+| Guarda de setup | protocolo 01 só materializa em `docs/` vazio; com `SESSION.md` presente, retoma e pergunta | E21 |
+| Arquivo do ciclo | `docs/archive/<AAAA-MM-DD>-<nome>/` com BRD/TRD/PLAN; comando `kamelon cycle archive <nome>` | E22 |
+| Diário no SESSION | `## Log` append-only, uma linha por etapa, nunca apagado | E23 |
+| Teto do CONTEXT | 120 linhas, verificado pelo `check-docs` | E24 |
+| ADRs | `docs/adr/NNN-titulo.md`; o CONTEXT guarda só o índice de uma linha | E24 |
+| `kamelon status` | corrigido: lê o campo real e conta por etapa; digest ≤ 15 linhas | E25 |
+
+## Progresso
+- [~] E21 — guarda de setup (protocolo 01)
+- [~] E22 — `kamelon cycle archive` + §7 do `AGENTS.md` + guarda de ciclo no protocolo 02
+- [~] E25 — `status` corrigido
+- [ ] E23 — log append-only no `SESSION.md`
+- [ ] E24 — teto de 120 linhas + `docs/adr/`
+
 ## Critério de aceite (observável)
 1. Rodar setup com `docs/` existente não altera nenhum arquivo (prova: `git status` limpo / hashes iguais).
 2. Iniciar segundo ciclo cria `docs/archive/…` com os documentos anteriores preservados.
@@ -39,4 +58,4 @@ Perda de documentação aprovada pelo cliente (caro: BRD é decisão de negócio
 4. `docs/adr/` já agora ou ADR continua uma seção do `CONTEXT.md`?
 
 ## Decisão
-<!-- preencher -->
+Registrada em [Decisão (2026-12-12)](#decisão-2026-12-12); as quatro perguntas acima estão respondidas ali. E23 e E24 seguem abertas.

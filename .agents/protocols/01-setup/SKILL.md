@@ -45,6 +45,7 @@ Liste os arquivos e diretórios na raiz do **PRODUTO_DIR** (ignorando `.git`, `.
 
 ### 5. Materialização (Somente após o "Sim" do usuário)
 Crie tudo em `PRODUTO_DIR`:
+- **Guarda de estado (obrigatória):** se `<PRODUTO_DIR>/docs/SESSION.md` já existe, **não copie nem sobrescreva nada**. Leia `SESSION.md` e `CONTEXT.md`, diga em que fase o projeto está e pergunte se o usuário quer continuar de onde parou ou iniciar um ciclo novo (que exige `kamelon cycle archive <nome>` antes). Só materialize em `docs/` vazio.
 - Copie o template `assets/CONTEXT.md` para `<PRODUTO_DIR>/docs/CONTEXT.md` (stack, arquitetura, comandos e decisões — ADRs).
 - Copie o template `assets/SESSION.md` para `<PRODUTO_DIR>/docs/SESSION.md` preenchendo:
   - `Estado Atual: ANALYSIS`

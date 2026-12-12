@@ -73,3 +73,5 @@ Regra universal: **o produto nasce no workspace root; o motor permanece onde est
 
 ## 7. Ciclo de Feedback
 Após concluir a execução (MVP ou ciclo), o fluxo retorna à Análise (`/brd` ou `/plan`) para planejar novas melhorias — reiniciando o ciclo de portões.
+
+**Antes de escrever o BRD do ciclo novo**, preserve o ciclo anterior: `kamelon cycle archive <nome>` move `BRD.md`, `TRD.md` e `PLAN.md` para `docs/archive/<AAAA-MM-DD>-<nome>/`. Ciclo novo nunca sobrescreve documento aprovado.

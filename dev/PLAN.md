@@ -7,9 +7,82 @@
 
 ---
 
+## v0.7.0 — K-17: histórico resistente, contexto com teto
+
+### [~] E21 — K-17a: Setup não sobrescreve `docs/` existente
+**Dependências:** E20
+**Descrição:** O Protocolo 01 copiava `SESSION.md`/`CONTEXT.md` sem olhar se já existiam — reexecutar `/setup` zerava estado validado. Agora a materialização tem guarda: `docs/` vazio é pré-requisito; com `SESSION.md` presente, o protocolo lê, informa a fase e pergunta se continua ou inicia ciclo novo (que arquiva antes).
+**Critério:** protocolo 01 com a guarda explícita · reexecução não altera hash de `docs/` · texto aponta o `kamelon cycle archive` para ciclo novo
+**Prova:**
+```bash
+$ rg -n "Guarda de estado" .agents/protocols/01-setup/SKILL.md
+48:- **Guarda de estado (obrigatória):** se `<PRODUTO_DIR>/docs/SESSION.md` já existe,
+   **não copie nem sobrescreva nada**. ... Só materialize em `docs/` vazio.
+
+$ rg -n "cycle archive" .agents/protocols/01-setup/SKILL.md .agents/protocols/02-analysis/SKILL.md AGENTS.md
+.agents/protocols/01-setup/SKILL.md:48: ... (que exige `kamelon cycle archive <nome>` antes)
+.agents/protocols/02-analysis/SKILL.md:38:**Guarda de ciclo:** se `docs/BRD.md` já existe ...
+AGENTS.md:77:**Antes de escrever o BRD do ciclo novo**, preserve o ciclo anterior ...
+```
+🔵 Entrega pronta — aguardando validação humana.
+
+### [~] E22 — K-17b: `kamelon cycle archive` preserva o ciclo anterior
+**Dependências:** E21
+**Descrição:** Não existia mecanismo para iniciar um ciclo novo sem sobrescrever `BRD.md`/`TRD.md`/`PLAN.md` — o §7 do `AGENTS.md` mandava voltar ao `/brd` e nada dizia o que fazer com os documentos velhos. Comando novo arquiva os três em `docs/archive/<AAAA-MM-DD>-<nome>/`; `SESSION.md` e `CONTEXT.md` ficam na raiz (o diário e o contexto atravessam ciclos).
+**Critério:** move só BRD/TRD/PLAN · `--dry-run` não escreve · destino existente falha · nome fora de `[a-z0-9-]` falha · SESSION/CONTEXT intactos
+**Prova:**
+```bash
+$ node bin/kamelon.js cycle archive ciclo-2 --motor "$d/Kamelon"
+🦎 Kamelon cycle — ciclo "ciclo-2" arquivado
+   Destino: /tmp/tmp.dCZMCa5NSx/docs/archive/2026-12-12-ciclo-2
+   → BRD.md
+   → TRD.md
+   → PLAN.md
+   Próximo passo: Protocolo 02-analysis (novo BRD/TRD) e Protocolo 03-planning (novo PLAN).
+
+$ ls -R "$d/docs/archive"
+docs/archive/2026-12-12-ciclo-2:
+BRD.md  PLAN.md  TRD.md
+
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 42
+ℹ fail 0
+```
+🔵 Entrega pronta — aguardando validação humana.
+
+### [~] E25 — K-17e: `kamelon status` lê o `SESSION.md` real e conta etapa por etapa
+**Dependências:** E20
+**Descrição:** O `status` lia `## Fase Atual` (formato que nenhum protocolo gera) e contava `[x]` em qualquer texto do plano. Resultado real: `fase desconhecida` e `13 etapa(s), 14 concluída(s)`. Agora lê `Estado Atual`/`Etapa Ativa`/`Última Ação`/`Prova da Etapa`, conta status por bloco de etapa e mostra linhas de `CONTEXT.md` + ADRs.
+**Critério:** fase correta nos dois projetos · contagem por bloco (texto solto não conta) · digest ≤ 15 linhas · teste cobrindo o formato antigo removido
+**Prova:**
+```bash
+# antes
+Sessão:  Kamelon — fase desconhecida
+Plano:   13 etapa(s), 14 concluída(s), 1 bloqueada(s)
+
+# depois
+$ (cd ../pingpong && node ../Kamelon/bin/kamelon.js status --motor Kamelon)
+   Sessão:  EXECUTION · etapa — (ciclo 3 finalizado)
+   Última:  Etapa 14 `[x] Concluída` — validação humana confirmada; ciclo 3 completo
+   Prova:   typecheck 0 erros; build ok (30.04 kB / 9.47 kB gzip); prefers-reduced-m…
+   Contexto: 60 linha(s)
+   Plano:   13 etapa(s) — 13 [x] · 0 [~] · 0 [ ]
+
+$ (cd ../kamelon-page && node ../Kamelon/bin/kamelon.js status --motor Kamelon)
+   Sessão:  EXECUTION · etapa 6
+   Plano:   7 etapa(s) — 5 [x] · 1 [~] · 1 [ ]
+
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 42
+ℹ fail 0
+```
+🔵 Entrega pronta — aguardando validação humana.
+
+---
+
 ## v0.6.0 — K-23
 
-### [~] E12 — K-23: Ecossistema motor-dev
+### [x] E12 — K-23: Ecossistema motor-dev
 **Dependências:** E11
 **Descrição:** Manifesto (`dev/manifest.json`), varredura automática na abertura da sessão, validação no gate. Skills dev viram ecossistema vivo: o motor as descobre, diagnostica e informa quando envelhecem.
 **Critério:** manifesto com todas as skills atuais · gate verifica manifesto vs disco · MOTOR_DEV.md com health-check na abertura · validate / test / release-check verdes
@@ -95,7 +168,7 @@ $ (cd kamelon-page && npm run projects:sync) | head -3
 $ node bin/kamelon.js validate . | head -1
 Health-check Kamelon: 45 verificações, 0 falha(s).
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
 ### [x] E15 — Arquivamento de K-22/K-23/K-24 e correção do índice
 **Dependências:** E13
@@ -120,7 +193,7 @@ K-25-arvore-fora-do-protocolo.md
 README.md
 _TEMPLATE.md
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
 ### [x] E16 — K-26: revisão de status das issues da v0.5.0
 **Dependências:** E15
@@ -137,7 +210,7 @@ K-25-arvore-fora-do-protocolo.md
 $ ls dev/issues/_arquivo | wc -l
 22
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
 ### [x] E17 — K-09: `check-docs` cobra prova, resultado visível, RFxx e BRD/TRD
 **Dependências:** E16
@@ -184,9 +257,9 @@ $ npm test 2>&1 | rg "^ℹ (pass|fail)"
 $ node bin/kamelon.js validate . | head -1
 Health-check Kamelon: 45 verificações, 0 falha(s).
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E19 — K-27: templates nascem conformes, `check-docs` cobra planejamento na fase certa
+### [x] E19 — K-27: templates nascem conformes, `check-docs` cobra planejamento na fase certa
 **Dependências:** E18
 **Descrição:** Os assets copiados no Setup nasciam com `<!-- -->` em todo campo, e o `check-docs` já reprovava CQ-4 no minuto zero. `SESSION.md` e `PLAN.md` passam a nascer com `—` e a instrução fica no protocolo (01 e 03). O checker também: trata `—`/`...`/`???` como campo vazio e só exige `PLAN.md` a partir de PLANNING — instalação recém-feita em ANALYSIS passa a ser conforme.
 **Critério:** docs copiados dos assets passam sem edição · PLAN do template não preenchido reprova · `test`/`validate`/`release-check` verdes
@@ -213,9 +286,9 @@ $ npm run release-check | tail -2
    118 verificações, 0 falha(s).
    ✅ Nenhuma divergência entre arquivos.
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
-### [~] E20 — K-09: aceite humano por etapa no `check-docs` (fecha a issue)
+### [x] E20 — K-09: aceite humano por etapa no `check-docs` (fecha a issue)
 **Dependências:** E19
 **Descrição:** O último contrato que só existia em prosa: `[x]` sem prova de aceite humano. Cada etapa do `PLAN.md` ganhou `- **Validação Humana:** validada em <AAAA-MM-DD>`; o checker exige o campo em `[x]` e reprova `[~]` que já se declara validada (contradição). Protocolos 03/04 atualizados; projetos existentes preenchidos com a data do commit da etapa (o protocolo já mandava commitar só após o aceite).
 **Critério:** `[x]` sem o campo reprova · `[x]` com `validada em ...` passa · `[~]` com `validada` reprova · pingpong/kamelon-page verdes sem inventar data (data = commit da etapa)
@@ -243,7 +316,7 @@ $ npm run release-check | tail -2
    118 verificações, 0 falha(s).
    ✅ Nenhuma divergência entre arquivos.
 ```
-🔵 Entrega pronta — aguardando validação humana.
+✅ Entrega pronta — aceite humano em 2026-12-12.
 
 ---
 

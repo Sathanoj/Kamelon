@@ -35,6 +35,8 @@ Resultado: o `BRD.md` é um contrato — cada linha responde a uma pergunta feit
 
 ## Caminho A: Projeto Novo
 
+**Guarda de ciclo:** se `docs/BRD.md` já existe (de um ciclo anterior), **não sobrescreva**. Rode `kamelon cycle archive <nome>` primeiro — os documentos aprovados vão para `docs/archive/<data>-<nome>/` — e só então escreva o BRD do ciclo novo. Sem essa guarda, um segundo ciclo apaga a decisão de negócio do primeiro.
+
 ### Etapa 2.1 — Entrevista de Negócio (`docs/BRD.md`)
 Role do analista: ouvir o cliente, entender o problema e fechar o escopo.
 

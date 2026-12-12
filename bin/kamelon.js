@@ -19,6 +19,7 @@ Uso:
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
   kamelon status [dir] [--motor <path>]      Resumo da sessão atual (auto-detecta Kamelon/)
   kamelon check-docs [dir] [--motor <path>]  Valida conformidade dos docs/ do projeto
+  kamelon cycle archive <nome> [--dry-run]   Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon help                               Mostra esta ajuda
   kamelon --version | -v                     Mostra a versão
 
@@ -706,6 +707,56 @@ async function main() {
       break;
     }
 
+    case "cycle": {
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--dry-run", "--motor"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help") || positional[0] !== "archive") {
+        console.log(
+          `Uso: kamelon cycle archive <nome> [--dry-run] [--motor <path>]\n\n  Arquiva os documentos do ciclo atual em docs/archive/<AAAA-MM-DD>-<nome>/\n  (move BRD.md, TRD.md e PLAN.md; SESSION.md e CONTEXT.md ficam onde estão).\n  Depois disso, o ciclo novo começa pelo Protocolo 02-analysis.`,
+        );
+        break;
+      }
+      const nome = positional[1];
+      if (!nome || !/^[a-z0-9][a-z0-9-]*$/i.test(nome)) {
+        fail("informe um nome de ciclo (letras, números e hífen), ex.: kamelon cycle archive ciclo-2");
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, [], process.cwd());
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
+      const arquivaveis = ["BRD.md", "TRD.md", "PLAN.md"];
+      const presentes = arquivaveis.filter((f) => fs.existsSync(path.join(docsDir, f)));
+      if (!presentes.length) {
+        fail(`nada para arquivar em ${docsDir} (sem BRD.md, TRD.md ou PLAN.md)`);
+        break;
+      }
+
+      const data = new Date().toISOString().slice(0, 10);
+      const destino = path.join(docsDir, "archive", `${data}-${nome}`);
+      if (fs.existsSync(destino)) {
+        fail(`destino já existe: ${destino}`);
+        break;
+      }
+
+      if (flags.has("--dry-run")) {
+        console.log(`🦎 Kamelon cycle (dry-run) — arquivaria em ${destino}`);
+        for (const f of presentes) console.log(`   → ${f}`);
+        break;
+      }
+
+      fs.mkdirSync(destino, { recursive: true });
+      for (const f of presentes) fs.renameSync(path.join(docsDir, f), path.join(destino, f));
+      console.log(`🦎 Kamelon cycle — ciclo "${nome}" arquivado`);
+      console.log(`   Destino: ${destino}`);
+      for (const f of presentes) console.log(`   → ${f}`);
+      console.log(`   Próximo passo: Protocolo 02-analysis (novo BRD/TRD) e Protocolo 03-planning (novo PLAN).`);
+      break;
+    }
+
     case "status": {
       const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--motor"]);
       if (unknown.length) {
@@ -740,26 +791,42 @@ async function main() {
       const sessionFile = path.join(wsRoot, "docs/SESSION.md");
       if (fs.existsSync(sessionFile)) {
         const sessionContent = fs.readFileSync(sessionFile, "utf8");
-        const phaseMatch = sessionContent.match(/## Fase Atual\s*\n\s*(ANALYSIS|PLANNING|EXECUTION)/i);
-        const phase = phaseMatch ? phaseMatch[1] : "desconhecida";
-        console.log(`   Sessão:  ${path.basename(dir)} — fase ${phase}`);
+        const campo = (nome) => {
+          const m = sessionContent.match(new RegExp(`\\*\\*${nome}:\\*\\*\\s*(.*)`));
+          return m ? m[1].trim().replace(/`/g, "") : "";
+        };
+        const corta = (v, n = 72) => (v.length > n ? `${v.slice(0, n - 1)}…` : v);
+        const fase = campo("Estado Atual") || "desconhecida";
+        const etapa = campo("Etapa Ativa");
+        const ultima = campo("Última Ação");
+        const prova = campo("Prova da Etapa");
+        console.log(`   Sessão:  ${fase}${etapa && etapa !== "—" ? ` · etapa ${etapa}` : ""}`);
+        if (ultima && ultima !== "—") console.log(`   Última:  ${corta(ultima)}`);
+        if (prova && prova !== "—") console.log(`   Prova:   ${corta(prova)}`);
       } else {
         console.log("   Sessão:  nenhuma sessão ativa (docs/SESSION.md não encontrado)");
       }
 
       // docs/CONTEXT.md (no workspace root)
-      if (fs.existsSync(path.join(wsRoot, "docs/CONTEXT.md"))) {
-        console.log("   Contexto: docs/CONTEXT.md presente");
+      const contextFile = path.join(wsRoot, "docs/CONTEXT.md");
+      if (fs.existsSync(contextFile)) {
+        const linhas = fs.readFileSync(contextFile, "utf8").split("\n").length;
+        const adrsDir = path.join(wsRoot, "docs/adr");
+        const adrs = fs.existsSync(adrsDir)
+          ? fs.readdirSync(adrsDir).filter((f) => f.endsWith(".md")).length
+          : 0;
+        console.log(`   Contexto: ${linhas} linha(s)${adrs ? ` · ${adrs} ADR(s) em docs/adr/` : ""}`);
       }
 
       // docs/PLAN.md (no workspace root)
       const planFile = path.join(wsRoot, "docs/PLAN.md");
       if (fs.existsSync(planFile)) {
-        const planContent = fs.readFileSync(planFile, "utf8");
-        const totalSteps = (planContent.match(/^### /gm) || []).length;
-        const completedSteps = (planContent.match(/\[x\]/g) || []).length;
-        const blockedSteps = (planContent.match(/\[~\]/g) || []).length;
-        console.log(`   Plano:   ${totalSteps} etapa(s), ${completedSteps} concluída(s), ${blockedSteps} bloqueada(s)`);
+        const blocos = fs.readFileSync(planFile, "utf8").split(/^### /m).slice(1);
+        const contar = (s) => blocos.filter((b) => b.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] === s).length;
+        const feitas = contar("x");
+        const prontas = contar("~");
+        const pendentes = contar(" ");
+        console.log(`   Plano:   ${blocos.length} etapa(s) — ${feitas} [x] · ${prontas} [~] · ${pendentes} [ ]`);
       } else {
         console.log("   Plano:   nenhum plano (docs/PLAN.md não encontrado)");
       }

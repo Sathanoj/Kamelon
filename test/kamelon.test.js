@@ -325,12 +325,15 @@ test("kamelon status: lê docs/ quando existe", () => {
   const dest = tmpDir();
   cli(["init", dest]);
   fs.mkdirSync(path.join(dest, "docs"), { recursive: true });
-  fs.writeFileSync(path.join(dest, "docs/SESSION.md"), "## Fase Atual\nANALYSIS\n");
-  fs.writeFileSync(path.join(dest, "docs/PLAN.md"), "### Etapa 1\n[x] feito\n### Etapa 2\n[x] feito\n### Etapa 3\n[~] bloqueado\n");
+  fs.writeFileSync(path.join(dest, "docs/SESSION.md"), "# Sessão Kamelon\n\n- **Estado Atual:** ANALYSIS\n");
+  fs.writeFileSync(
+    path.join(dest, "docs/PLAN.md"),
+    "### Etapa 1: a\n- **Status:** `[x] Concluída`\n### Etapa 2: b\n- **Status:** `[x] Concluída`\n### Etapa 3: c\n- **Status:** `[~] Entrega pronta`\n"
+  );
   const r = cli(["status", "--motor", motorDir(dest)]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /fase ANALYSIS/i);
-  assert.match(r.stdout, /3 etapa.*2 concluída.*1 bloqueada/);
+  assert.match(r.stdout, /Sessão:  ANALYSIS/);
+  assert.match(r.stdout, /3 etapa\(s\) — 2 \[x\] · 1 \[~\] · 0 \[ \]/);
 });
 
 test("kamelon uninstall: sem --purge preserva docs/ do usuário", () => {
@@ -512,6 +515,62 @@ test("kamelon check-docs: [~] com aceite declarado reprova (contradição CQ-1)"
   const r = cli(["check-docs", "--motor", motorDir(dest)]);
   assert.notEqual(r.status, 0, r.stdout);
   assert.match(r.stdout, /etapa \[~\] declarada validada — deve ser \[x\]/);
+});
+
+test("kamelon cycle archive: move BRD/TRD/PLAN para docs/archive/<data>-<nome>", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  for (const f of ["BRD.md", "TRD.md", "PLAN.md", "SESSION.md", "CONTEXT.md"]) {
+    fs.writeFileSync(path.join(dest, "docs", f), `# ${f}\n`);
+  }
+  const r = cli(["cycle", "archive", "ciclo-2", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+
+  const archiveRoot = path.join(dest, "docs", "archive");
+  const dirs = fs.readdirSync(archiveRoot);
+  assert.equal(dirs.length, 1);
+  assert.match(dirs[0], /^\d{4}-\d{2}-\d{2}-ciclo-2$/);
+  for (const f of ["BRD.md", "TRD.md", "PLAN.md"]) {
+    assert.ok(fs.existsSync(path.join(archiveRoot, dirs[0], f)), `${f} arquivado`);
+    assert.ok(!fs.existsSync(path.join(dest, "docs", f)), `${f} saiu da raiz`);
+  }
+  assert.ok(fs.existsSync(path.join(dest, "docs", "SESSION.md")), "SESSION permanece");
+  assert.ok(fs.existsSync(path.join(dest, "docs", "CONTEXT.md")), "CONTEXT permanece");
+});
+
+test("kamelon cycle archive: --dry-run não move nada e nome inválido falha", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"), "# Plano\n");
+
+  const dry = cli(["cycle", "archive", "ciclo-2", "--dry-run", "--motor", motorDir(dest)]);
+  assert.equal(dry.status, 0, dry.stdout + dry.stderr);
+  assert.match(dry.stdout, /dry-run/);
+  assert.ok(fs.existsSync(path.join(dest, "docs", "PLAN.md")));
+  assert.ok(!fs.existsSync(path.join(dest, "docs", "archive")));
+
+  const bad = cli(["cycle", "archive", "../x", "--motor", motorDir(dest)]);
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /nome de ciclo/);
+  assert.ok(fs.existsSync(path.join(dest, "docs", "PLAN.md")));
+});
+
+test("kamelon status: lê Estado Atual e conta etapas por bloco", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `2`\n- **Última Ação:** etapa 1 concluída\n- **Prova da Etapa:** `npm test` → 5/5\n"
+  );
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: a\n- **Status:** `[x] Concluída`\n\n### Etapa 2: b\n- **Status:** `[~] Entrega pronta`\n\n### Etapa 3: c\n- **Status:** `[ ] Pendente`\n\nTexto solto com [x] no meio não conta.\n"
+  );
+  const r = cli(["status", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Sessão:  EXECUTION · etapa 2/);
+  assert.match(r.stdout, /Plano:   3 etapa\(s\) — 1 \[x\] · 1 \[~\] · 1 \[ \]/);
+  assert.match(r.stdout, /Prova:   npm test → 5\/5/);
 });
 
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {

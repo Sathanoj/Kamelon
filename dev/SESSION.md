@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E20 (K-09) — cada etapa do `PLAN.md` passou a exigir `- **Validação Humana:** validada em <data>` para ser `[x]`; `[~]` que se declara validada reprova (contradição). Protocolos 03/04 atualizados, pingpong (13 etapas) e kamelon-page (5) preenchidos com a data do commit da etapa. K-09 fechada e arquivada.
-**Prova:** `test` 39/0 · `validate` 45/0 · `release-check` 118/0 · `check-docs` 19/0 nos dois projetos
+**Última Ação:** K-17 em 3 de 5 etapas — E21 (guarda de setup), E22 (`kamelon cycle archive`) e E25 (`status` corrigido: fase e contagem por etapa). Faltam E23 (log no `SESSION.md`) e E24 (teto de 120 linhas + `docs/adr/`).
+**Prova:** `test` 42/0 · `validate` 45/0 · `release-check` 120/0 · `cycle archive` movendo BRD/TRD/PLAN em projeto descartável · `status` correto nos dois projetos
 
-**Próximo Passo:** aceite das E19/E20; depois restam só K-17 (histórico de ciclos destrutível) e K-18 (visão de futuro) na fila.
+**Próximo Passo:** aceite de E21/E22/E25; depois E23 (log append-only) e E24 (teto do CONTEXT + ADRs).
 
 ---
 
