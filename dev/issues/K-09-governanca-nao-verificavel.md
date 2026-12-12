@@ -37,4 +37,4 @@
 
 1. O aceite humano por etapa mora no `SESSION.md` (`Validação Humana: etapa N — validada`) ou no próprio `PLAN.md` (`- **Validação Humana:** validada`)?
 2. A checagem deve ser bloqueante no protocolo 04 (passo 3.5) ou só diagnóstico?
-3. Projetos existentes (pingpong, kamelon-page) já violam CQ-1/CQ-6/RFxx — corrigir os docs deles numa etapa separada?
+3. Projetos existentes (pingpong, kamelon-page) já violam CQ-1/CQ-6/RFxx — corrigir os docs deles numa etapa separada? ✅ Feito na E18: ambos passam com 17/0.

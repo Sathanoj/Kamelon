@@ -139,7 +139,7 @@ $ ls dev/issues/_arquivo | wc -l
 ```
 🔵 Entrega pronta — aguardando validação humana.
 
-### [~] E17 — K-09: `check-docs` cobra prova, resultado visível, RFxx e BRD/TRD
+### [x] E17 — K-09: `check-docs` cobra prova, resultado visível, RFxx e BRD/TRD
 **Dependências:** E16
 **Descrição:** `check-docs` só contava `###` e `[x]`. Agora ele lê etapa por etapa: status obrigatório, `Prova` preenchida em `[x]`/`[~]`, `Resultado Visível` preenchido em toda etapa, cobertura `RFxx` (BRD × PLAN) e `BRD.md`/`TRD.md` exigidos a partir da fase PLANNING. Fica de fora, por depender de semântica nova no `SESSION.md`, a checagem de `[x]` sem validação humana.
 **Critério:** fixture dos templates passa · docs vazios reprovam · projeto com etapa `[x]` sem Prova reprova · `RFxx` ausente reprova · `validate`/`test`/`release-check` verdes
@@ -162,6 +162,27 @@ $ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "❌"
 
 $ npm run release-check | tail -2
    118 verificações, 0 falha(s).
+```
+✅ Entrega pronta — aceite humano em 2026-12-12.
+
+### [~] E18 — K-27: `check-docs` sem falsos positivos e projetos de exemplo conformes
+**Dependências:** E17
+**Descrição:** Ao rodar o `check-docs` novo nos dois projetos reais apareceram três falsos positivos do próprio checker (`**Resultado Visível (Auditivo)**` não casava, `Etapa Ativa: —` reprovava em ciclo concluído, faixa `RF04–07` não contava o intervalo) e violações reais nos docs deles (pingpong: etapas 11–14 `[x]` sem Prova/Resultado Visível; ambos: placeholder herdeiro do template). Corrigir o checker e os docs — sem tocar em código dos projetos.
+**Critério:** `check-docs` verde nos dois projetos · `test`/`validate`/`release-check` verdes · nenhuma etapa `[x]` inventada (prova com commit real + saída de build)
+**Prova:**
+```bash
+$ node bin/kamelon.js check-docs --motor ../pingpong/Kamelon | rg "verificações"
+   17 verificações, 0 falha(s), 17 ok.
+
+$ node bin/kamelon.js check-docs --motor ../kamelon-page/Kamelon | rg "verificações"
+   17 verificações, 0 falha(s), 17 ok.
+
+$ npm test 2>&1 | rg "^ℹ (pass|fail)"
+ℹ pass 35
+ℹ fail 0
+
+$ node bin/kamelon.js validate . | head -1
+Health-check Kamelon: 45 verificações, 0 falha(s).
 ```
 🔵 Entrega pronta — aguardando validação humana.
 

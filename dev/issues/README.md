@@ -29,6 +29,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 | K-17 | Histórico de ciclos/docs destrutível + teto de contexto | médio | aberta |
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
 | K-25 | Reorganização da árvore fora do protocolo | médio | corrigida (E14 aguardando aceite) |
+| K-27 | Template do `SESSION.md` nasce reprovando no CQ-4 | baixo | aberta |
 
 **Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x) e K-10, K-13, K-14, K-15, K-26 (revisão de 2026-12-12).
 

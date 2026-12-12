@@ -588,7 +588,10 @@ async function main() {
           phase = stateMatch[1].toUpperCase();
           check(validStates.includes(phase), `SESSION.md: Estado Atual '${phase}' válido (${validStates.join(", ")})`);
           if (phase === "EXECUTION") {
-            check(/Etapa Ativa:\**\s*`?\d+/i.test(sessionContent), "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)");
+            check(
+              /Etapa Ativa:\**\s*(`?\d+|—|-)/i.test(sessionContent),
+              "SESSION.md: 'Etapa Ativa' presente (fase EXECUTION)",
+            );
           }
         }
       }
@@ -610,7 +613,7 @@ async function main() {
             title: titleLine.trim(),
             status: body.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] ?? null,
             proof: (body.match(/\*\*Prova[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
-            visible: (body.match(/\*\*Resultado Visível:?\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+            visible: (body.match(/\*\*Resultado Visível[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
           });
         }
 
@@ -638,8 +641,15 @@ async function main() {
       // 3b. Cobertura RF: todo requisito do BRD citado em alguma etapa (K-09)
       const brdContent = readIf(brdPath);
       if (brdContent !== null && planContent !== null) {
+        const rfNum = (s) => Number(String(s).replace(/\D/g, ""));
+        const citados = new Set((planContent.match(/RF\d+/g) ?? []).map(rfNum));
+        // faixas tipo "RF04–07" / "RF04-07" contam todos os ids do intervalo
+        for (const m of planContent.matchAll(/RF(\d+)\s*[–—-]\s*(?:RF)?(\d+)/g)) {
+          const [a, b] = [Number(m[1]), Number(m[2])];
+          if (b > a && b - a < 100) for (let i = a; i <= b; i++) citados.add(i);
+        }
         const ids = [...new Set(brdContent.match(/RF\d+/g) ?? [])].sort();
-        const faltando = ids.filter((id) => !new RegExp(`\\b${id}\\b`).test(planContent));
+        const faltando = ids.filter((id) => !citados.has(rfNum(id)));
         check(
           faltando.length === 0,
           `Cobertura RF: ${ids.length - faltando.length}/${ids.length} requisito(s) do BRD citados no PLAN${faltando.length ? ` — faltam ${faltando.join(", ")}` : ""}`,
