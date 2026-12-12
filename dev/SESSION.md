@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.6.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** E12 — K-23: Ecossistema motor-dev criado. Manifesto (`dev/manifest.json`), skill `dev:health` (varredura automática na abertura), `MOTOR_DEV.md` com diagnóstico automático como passo 1, gate com 16 checks novos (manifesto vs disco, frontmatter, skills órfãs). 112 checks, 0 falhas.
-**Prova:** `release-check` 112/0 · `validate` 45/0 · `npm test` 35/0 · skills enumeradas no manifesto todas `viva`
+**Última Ação:** E13 — K-24: `dev:health` entrou no `dev/manifest.json` e o gate perdeu a exceção hardcoded que escondia a inconsistência. Toda skill em `dev/skills/` agora precisa estar inventariada, sem allowlist.
+**Prova:** `release-check` 118/0 · skill órfã em disco reprova (122 checks, 1 falha) · `validate` 45/0 · `npm test` 35/0
 
-**Próximo Passo:** push de `main` para validar K-22 no CI (gate `release-check` é o primeiro job). Depois: K-17 (histórico de docs destrutível) ou K-18 (gerador de integrações).
+**Próximo Passo:** validação humana da E13; depois arquivar K-22/K-23/K-24 e atacar K-17 (histórico de docs destrutível).
 
 ---
 

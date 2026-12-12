@@ -43,6 +43,35 @@ $ rg -A1 "Diagnóstico automático" dev/MOTOR_DEV.md
 
 ---
 
+## v0.6.1 — K-24
+
+### [x] E13 — K-24: `dev:health` no manifesto, sem exceção no gate
+**Dependências:** E12
+**Descrição:** A skill de varredura ficou fora do `dev/manifest.json` e o gate escondeu o fato com `dir !== "dev/skills/dev/health"`. Remover a exceção e inventariar a skill — toda skill em `dev/skills/` passa a ser exigida no manifesto, sem allowlist.
+**Critério:** manifesto com 3 skills · `release-check.js` sem a string `dev/skills/dev/health` · skill órfã reprova · 118 checks / 0 falha
+**Prova:**
+```bash
+$ node -e "const m=require('./dev/manifest.json');console.log(m.skills.map(s=>s.name).join(', '))"
+find-issues, release-verify, dev:health
+
+$ rg -c "dev/skills/dev/health" scripts/release-check.js || echo "0 (exceção removida)"
+0 (exceção removida)
+
+$ npm run release-check | tail -2
+   118 verificações, 0 falha(s).
+   ✅ Nenhuma divergência entre arquivos.
+
+# contraprova: skill em disco sem manifesto reprova
+$ mkdir -p dev/skills/fake-probe && printf -- '---\nname: fake-probe\n---\n' > dev/skills/fake-probe/SKILL.md
+$ npm run release-check | rg falha
+   122 verificações, 1 falha(s).
+   ❌ dev: skill em disco 'fake-probe' está no manifesto
+$ rm -rf dev/skills/fake-probe
+```
+✅ Entrega pronta — aceite humano em 2026-12-12.
+
+---
+
 ## v0.5.2 — K-22
 
 ### [x] E11 — K-22: CI não valida tag antiga com validador novo

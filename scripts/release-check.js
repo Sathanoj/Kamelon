@@ -91,7 +91,7 @@ if (exists("dev/manifest.json")) {
     const walkSkills = (dir) => {
       for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
         if (e.isDirectory()) walkSkills(path.join(dir, e.name));
-        else if (e.name === "SKILL.md" && dir !== "dev/skills/dev/health") diskSkills.push(path.join(dir, e.name));
+        else if (e.name === "SKILL.md") diskSkills.push(path.join(dir, e.name));
       }
     };
     if (exists("dev/skills")) walkSkills("dev/skills");

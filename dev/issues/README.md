@@ -29,6 +29,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 | K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
 | K-22 | CI valida tag antiga com o validador novo | alto | corrigida (aguardando CI) |
 | K-23 | Ecossistema motor-dev: auto-diagnóstico + manifest | alto | corrigida |
+| K-24 | `dev:health` fora do manifesto e invisível ao gate | médio | corrigida |
 
 **Arquivadas:** K-01 a K-08, K-09, K-10, K-12, K-13, K-14, K-15, K-16, K-19 (v0.5.0) e K-11, K-20, K-21 (v0.5.1) — em `_arquivo/`.
 

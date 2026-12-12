@@ -13,6 +13,13 @@
       "description": "Auditoria pré-release executável com node scripts/release-check.js",
       "status": "viva",
       "criada": "2026-12-10"
+    },
+    {
+      "name": "dev:health",
+      "path": "skills/dev/health/SKILL.md",
+      "description": "Varredura automática do ecossistema motor-dev na abertura da sessão",
+      "status": "viva",
+      "criada": "2026-12-10"
     }
   ]
 }
