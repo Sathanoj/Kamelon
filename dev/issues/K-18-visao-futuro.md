@@ -1,6 +1,6 @@
 # K-18 — Fonte única de integrações, perfis e i18n (visão de futuro)
 
-- **Status:** aberta
+- **Status:** em andamento (E27)
 - **Severidade:** futuro
 - **Arquivos:** `.opencode/opencode.json`, `.claude-plugin/marketplace.json`, `.vscode/settings.json`, `README.md`, `AGENTS.md`, `.agents/protocols/*`
 - **Origem:** análise do projeto (2026-12-07)
@@ -28,10 +28,10 @@ Ligado a K-09: relatório `kamelon report` (etapas, provas, tempo entre aprovaç
 Cada subitem vira uma issue própria quando for priorizado; esta issue serve como guarda-chuva de visão.
 
 ## Perguntas abertas
-1. Qual dessas frentes você quer priorizar primeiro (1 a 5)?
+1. Qual dessas frentes você quer priorizar primeiro (1 a 5)? → **1. Fonte única de integrações** (em andamento)
 2. `--profile` faz sentido para o seu público (games, web, interno)?
 3. Tradução: você mantém EN, ou abre para a comunidade com `CONTRIBUTING`?
 4. "Modo time" é horizonte real ou descartamos para não inflar o motor?
 
 ## Decisão
-<!-- preencher -->
+2026-12-12: Iniciada E27 (K-18.1) — esquema declarativo em `integrations/kamelon.json` + `kamelon render --target opencode|claude|vscode|github|all`. `lib/install.js` refatorado para usar o gerador. 4 targets implementados. Próximos: E27a (testes), E27b (install.sh/ps1), E27c (ADR-009).

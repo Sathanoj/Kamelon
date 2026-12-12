@@ -37,5 +37,15 @@ Decisões aceitas:
 - **ADR:** decisão que precisa de alternativas/porquês vira `docs/adr/NNN-titulo.md`; decisão de uma frase fica como linha do índice no CONTEXT.
 - SQLite, se um dia houver pergunta que `rg` não responda, entra como **cache derivado** (`.gitignore`), nunca como fonte da verdade.
 
+### ADR-009: Fonte única de integrações — esquema declarativo + `kamelon render` (K-18.1)
+Antes: 3 arquivos à mão (`.opencode/opencode.json`, `.claude-plugin/plugins/kamelon/.claude-plugin/plugin.json`, `.vscode/settings.json`) + JSON duplicado no README. Toda ferramenta nova dobrava manutenção.
+Depois: `integrations/kamelon.json` define motor, protocolos e targets. `kamelon render --target opencode|claude|vscode|github|all` gera os arquivos. `lib/install.js` chama o gerador em vez de copiar estáticos.
+Decisões:
+- **Schema versionado** (`version: "1"`) para migração futura.
+- **Targets explícitos** no JSON (enabled, output paths, sensibilidade).
+- **GitHub Instructions** como target extra (`.github/instructions/*.instructions.md`).
+- **Single source of truth**: README aponta para `kamelon render`, não cola JSON.
+- Extensível: novo target = entrada no JSON + case no gerador.
+
 ### ADR-005: Branch do ciclo, não branch por etapa (K-11)
 Um commit por etapa direto na `main` polui o histórico com estados intermediários e mistura trabalho do usuário; uma branch por etapa gera 20–30 branches de um commit só. O meio-termo adotado: **uma branch por ciclo de execução** (`kamelon/ciclo-<nome>`, criada só quando a branch atual é `main`/`master`) com **um commit por etapa validada**. Rollback por etapa é `git reset` local na branch; a `main` recebe apenas o ciclo validado, num único merge `--no-ff`. Git é altamente recomendado, nunca obrigatório: sem repositório, o protocolo avisa "sem rollback", oferece `git init` e registra a recusa.

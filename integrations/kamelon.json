@@ -1,0 +1,56 @@
+{
+  "version": "1",
+  "motor": {
+    "name": "kamelon",
+    "version": "0.7.0",
+    "description": "Motor Kamelon — 4 protocolos de engenharia para desenvolvimento com IA"
+  },
+  "protocols": [
+    {
+      "id": "01",
+      "name": "01-setup",
+      "description": "Diagnostica o diretório (projeto novo vs. em andamento), detecta a topologia de instalação (embutido ou subpasta) e solicita autorização para inicializar a camada de documentação (docs/).",
+      "source": ".agents/protocols/01-setup/SKILL.md"
+    },
+    {
+      "id": "02",
+      "name": "02-analysis",
+      "description": "Atua como analista de sistemas — conduz entrevistas adaptativas de negócio (BRD) e arquitetura técnica (TRD), ou mapeia uma codebase existente.",
+      "source": ".agents/protocols/02-analysis/SKILL.md"
+    },
+    {
+      "id": "03",
+      "name": "03-planning",
+      "description": "Quebra os requisitos técnicos e de negócio em etapas atômicas no docs/PLAN.md com resultados visíveis e critérios de aceite observáveis.",
+      "source": ".agents/protocols/03-planning/SKILL.md"
+    },
+    {
+      "id": "04",
+      "name": "04-execution",
+      "description": "Implementa estritamente uma etapa do docs/PLAN.md por vez, registra prova de verificação, valida com o humano (dupla aprovação) e mantém docs/SESSION.md atualizado.",
+      "source": ".agents/protocols/04-execution/SKILL.md"
+    }
+  ],
+  "targets": {
+    "opencode": {
+      "enabled": true,
+      "output": ".opencode/opencode.json",
+      "schema": "https://opencode.ai/config.json"
+    },
+    "claude": {
+      "enabled": true,
+      "marketplaceOutput": ".claude-plugin/marketplace.json",
+      "pluginOutput": ".claude-plugin/plugins/kamelon/.claude-plugin/plugin.json",
+      "pluginName": "kamelon"
+    },
+    "vscode": {
+      "enabled": true,
+      "output": ".vscode/settings.json",
+      "sensitive": true
+    },
+    "github": {
+      "enabled": true,
+      "outputDir": ".github/instructions"
+    }
+  }
+}

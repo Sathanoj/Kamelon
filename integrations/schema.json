@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kamelon Integrations Schema",
+  "type": "object",
+  "properties": {
+    "version": { "type": "string", "const": "1" },
+    "motor": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "version", "description"]
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9]+$" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "source": { "type": "string" }
+        },
+        "required": ["id", "name", "description", "source"]
+      }
+    },
+    "targets": {
+      "type": "object",
+      "properties": {
+        "opencode": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "output": { "type": "string" },
+            "schema": { "type": "string" }
+          }
+        },
+        "claude": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "marketplaceOutput": { "type": "string" },
+            "pluginOutput": { "type": "string" },
+            "pluginName": { "type": "string" }
+          }
+        },
+        "vscode": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "output": { "type": "string" },
+            "sensitive": { "type": "boolean" }
+          }
+        },
+        "github": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "outputDir": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "required": ["version", "motor", "protocols", "targets"]
+}

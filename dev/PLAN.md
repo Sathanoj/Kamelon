@@ -7,6 +7,46 @@
 
 ---
 
+## v0.8.0 — K-18: fonte única de integrações (kamelon render)
+
+### [~] E27 — K-18.1: esquema declarativo + `kamelon render`
+**Dependências:** v0.7.0
+**Descrição:** Substituir 3 arquivos à mão (`.opencode/opencode.json`, `.claude-plugin/plugins/kamelon/.claude-plugin/plugin.json`, `.vscode/settings.json`) + trechos JSON no README por uma única fonte declarativa (`integrations/`) e um gerador (`kamelon render --target opencode|claude|vscode|github|all`).
+**Critério:** `kamelon render --target all` produz os 4 targets idênticos aos atuais · `--target` aceita lista separada por vírgula · `--out` redireciona saída · `lib/install.js` usa o gerador em vez de copiar estático · README substitui JSON por comando · install.sh/ps1 usam render
+**Prova:**
+```bash
+$ node bin/kamelon.js render --dry-run --target all
+  [dry-run] .opencode/opencode.json
+  [dry-run] .claude-plugin/marketplace.json
+  [dry-run] .claude-plugin/plugins/kamelon/.claude-plugin/plugin.json
+  [dry-run] .vscode/settings.json
+  ✓ .github/instructions/01-01-setup.instructions.md
+  ...
+$ node bin/kamelon.js init /tmp/test --dry-run
+  Integrações:
+    + opencode (1 novo(s))
+    + claude (2 novo(s))
+    + vscode (1 novo(s))
+    + github (4 novo(s))
+```
+
+#### [~] E27a — testes de `kamelon render`
+**Dependências:** E27
+**Descrição:** Testes automatizados para: `--target` único, lista, `all`; `--out` para diretório; `--dry-run` não escreve; target inválido falha; integração com install (dry-run e real).
+**Critério:** `npm test` passa com novos testes
+
+#### [~] E27b — install.sh/ps1 usam `kamelon render`
+**Dependências:** E27
+**Descrição:** Os instaladores shell/PowerShell devem chamar `node bin/kamelon.js render` em vez de copiar arquivos estáticos, para manter single source of truth.
+**Critério:** `install.sh --dry-run` mostra integrações geradas; instalação real cria arquivos idênticos ao npm pack
+
+#### [~] E27c — ADR-009: fonte única de integrações
+**Dependências:** E27
+**Descrição:** Registrar a decisão: esquema declarativo em `integrations/kamelon.json`, gerador `kamelon render`, 4 targets suportados, extensível.
+**Critério:** ADR-009 em `dev/CONTEXT.md` e `dev/issues/K-18-visao-futuro.md` atualizada
+
+---
+
 ## v0.7.0 — K-17: histórico resistente, contexto com teto
 
 ### [x] E21 — K-17a: Setup não sobrescreve `docs/` existente

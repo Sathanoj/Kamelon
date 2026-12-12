@@ -12,17 +12,18 @@ const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
 
 Uso:
-  kamelon init [dir] [--force] [--dry-run]   Cria projeto em [dir] com motor em [dir]/Kamelon/
-  kamelon validate [dir] [--motor <path>]    Health-check do motor (default: auto-detecta Kamelon/)
-  kamelon doctor [dir] [--motor <path>]      Diagnóstico: versão, integridade, conflitos
+  kamelon init [dir] [--force] [--dry-run]      Cria projeto em [dir] com motor em [dir]/Kamelon/
+  kamelon validate [dir] [--motor <path>]       Health-check do motor (default: auto-detecta Kamelon/)
+  kamelon doctor [dir] [--motor <path>]         Diagnóstico: versão, integridade, conflitos
   kamelon upgrade [dir] [--to <ver>] [--motor <path>]  Atualiza motor (default: latest)
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
-  kamelon status [dir] [--motor <path>]      Resumo da sessão atual (auto-detecta Kamelon/)
-  kamelon check-docs [dir] [--motor <path>]  Valida conformidade dos docs/ do projeto
-  kamelon cycle archive <nome> [--dry-run]   Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
-  kamelon log rotate [n]                     Move o diário antigo do SESSION para docs/archive/log-<ano>.md
-  kamelon help                               Mostra esta ajuda
-  kamelon --version | -v                     Mostra a versão
+  kamelon status [dir] [--motor <path>]         Resumo da sessão atual (auto-detecta Kamelon/)
+  kamelon check-docs [dir] [--motor <path>]     Valida conformidade dos docs/ do projeto
+  kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
+  kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
+  kamelon render [--target <t>] [--out <dir>]   Gera integrações a partir de integrations/kamelon.json
+  kamelon help                                  Mostra esta ajuda
+  kamelon --version | -v                        Mostra a versão
 
 Exemplos:
   kamelon init meu-app
@@ -33,6 +34,8 @@ Exemplos:
   kamelon status            # auto-detecta Kamelon/ se existir
   kamelon upgrade --to latest --motor Kamelon
   kamelon uninstall --motor Kamelon
+  kamelon render --target all
+  kamelon render --target opencode,claude --out ./dist
 `;
 
 const INIT_HELP = `
@@ -875,6 +878,176 @@ async function main() {
       fs.writeFileSync(sessionFile, linhas.join("\n"));
       console.log(`🦎 Kamelon log — ${movidas.length} entrada(s) arquivada(s), ${keep} mantida(s) no SESSION`);
       for (const [ano, ls] of porAno) console.log(`   → docs/archive/log-${ano}.md (+${ls.length})`);
+      break;
+    }
+
+    case "render": {
+      // Parse flags com valor (--target, --out) + booleanas
+      const renderArgs = [...globalArgs];
+      let targetArg = "all";
+      let outDir = null;
+      for (let i = 0; i < renderArgs.length; i++) {
+        if (renderArgs[i] === "--target" && i + 1 < renderArgs.length) {
+          targetArg = renderArgs[i + 1];
+          renderArgs.splice(i, 2);
+          i--;
+        } else if (renderArgs[i] === "--out" && i + 1 < renderArgs.length) {
+          outDir = renderArgs[i + 1];
+          renderArgs.splice(i, 2);
+          i--;
+        }
+      }
+      const { flags, positional, unknown } = parseArgs(renderArgs, ["--help", "--dry-run"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(`Uso: kamelon render [--target <t>] [--out <dir>] [--dry-run]\n\n  --target  alvo(s) separado(s) por vírgula: opencode,claude,vscode,github,all (default: all)\n  --out     diretório de saída (default: stdout ou workspace root se --target all)\n  --dry-run mostra o que seria gerado, sem escrever`);
+        break;
+      }
+
+      const targets = targetArg.split(",").map((t) => t.trim());
+      const dryRun = flags.has("--dry-run");
+
+      // Lê package.json do motor (onde bin/kamelon.js está)
+      const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
+      const motorVersion = pkg.version;
+
+      // Carrega a configuração declarativa
+      const configPath = path.join(__dirname, "..", "integrations", "kamelon.json");
+      if (!fs.existsSync(configPath)) {
+        fail(`integrations/kamelon.json não encontrado`);
+        break;
+      }
+      const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      config.motor.version = motorVersion;
+
+      // Determina workspace root
+      const wsRoot = outDir ? path.resolve(outDir) : process.cwd();
+
+      const validTargets = ["opencode", "claude", "vscode", "github", "all"];
+      for (const t of targets) {
+        if (!validTargets.includes(t)) {
+          fail(`target inválido: ${t} (válidos: ${validTargets.join(", ")})`);
+          return;
+        }
+      }
+
+      const toRender = targets.includes("all") ? ["opencode", "claude", "vscode", "github"] : targets;
+
+      for (const t of toRender) {
+        const tc = config.targets[t];
+        if (!tc || tc.enabled === false) continue;
+
+        let output = "";
+        let outPath = "";
+
+        switch (t) {
+          case "opencode": {
+            output = JSON.stringify(
+              {
+                $schema: tc.schema,
+                skills: [".agents/protocols"],
+              },
+              null,
+              2
+            );
+            outPath = outDir ? path.join(outDir, tc.output) : path.join(wsRoot, tc.output);
+            break;
+          }
+          case "claude": {
+            // marketplace.json
+            const marketplace = {
+              name: config.motor.name,
+              owner: { name: "Kamelon" },
+              description: "Marketplace local do Motor Kamelon — protocolos de engenharia para desenvolvimento com IA",
+              plugins: [
+                {
+                  name: config.motor.name,
+                  source: "./plugins/kamelon",
+                },
+              ],
+            };
+            const mPath = outDir ? path.join(outDir, tc.marketplaceOutput) : path.join(wsRoot, tc.marketplaceOutput);
+            if (!dryRun) {
+              fs.mkdirSync(path.dirname(mPath), { recursive: true });
+              fs.writeFileSync(mPath, JSON.stringify(marketplace, null, 2));
+              console.log(`  ✓ ${path.relative(wsRoot, mPath)}`);
+            } else {
+              console.log(`  [dry-run] ${path.relative(wsRoot, mPath)}`);
+              console.log(JSON.stringify(marketplace, null, 2));
+            }
+
+            // plugin.json
+            const skills = config.protocols.map((p) => ({
+              name: p.name,
+              description: p.description,
+              source: `../../../../${p.source}`,
+            }));
+            const plugin = {
+              name: tc.pluginName,
+              version: motorVersion,
+              description: config.motor.description,
+              skills,
+            };
+            const pPath = outDir ? path.join(outDir, tc.pluginOutput) : path.join(wsRoot, tc.pluginOutput);
+            if (!dryRun) {
+              fs.mkdirSync(path.dirname(pPath), { recursive: true });
+              fs.writeFileSync(pPath, JSON.stringify(plugin, null, 2));
+              console.log(`  ✓ ${path.relative(wsRoot, pPath)}`);
+            } else {
+              console.log(`  [dry-run] ${path.relative(wsRoot, pPath)}`);
+              console.log(JSON.stringify(plugin, null, 2));
+            }
+            continue;
+          }
+          case "vscode": {
+            output = JSON.stringify(
+              {
+                "chat.useAgentsMdFile": true,
+                "chat.useNestedAgentsMdFiles": false,
+                "chat.agentSkillsLocations": {
+                  ".agents/protocols": true,
+                  ".agents/skills": true,
+                },
+                "files.eol": "auto",
+              },
+              null,
+              2
+            );
+            outPath = outDir ? path.join(outDir, tc.output) : path.join(wsRoot, tc.output);
+            break;
+          }
+          case "github": {
+            // Gera .github/instructions/*.instructions.md a partir dos protocolos
+            const instructionsDir = outDir ? path.join(outDir, tc.outputDir) : path.join(wsRoot, tc.outputDir);
+            if (!dryRun) fs.mkdirSync(instructionsDir, { recursive: true });
+            for (const p of config.protocols) {
+              const content = `# ${p.name}\n\n${p.description}\n\n---\n\nSource: ${p.source}\n`;
+              const fileName = `${p.id}-${p.name}.instructions.md`;
+              if (!dryRun) fs.writeFileSync(path.join(instructionsDir, fileName), content);
+              console.log(`  ✓ ${tc.outputDir}/${fileName}`);
+            }
+            continue;
+          }
+        }
+
+        if (outPath) {
+          if (!dryRun) {
+            fs.mkdirSync(path.dirname(outPath), { recursive: true });
+            fs.writeFileSync(outPath, output);
+            console.log(`  ✓ ${path.relative(wsRoot, outPath)}`);
+          } else {
+            console.log(`  [dry-run] ${path.relative(wsRoot, outPath)}`);
+            console.log(output);
+          }
+        }
+      }
+
+      if (!dryRun && !outDir && toRender.includes("vscode")) {
+        console.log("  ⚠ .vscode/settings.json é sensível — não sobrescreve se já existir. Use --force no init.");
+      }
       break;
     }
 

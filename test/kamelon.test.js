@@ -663,6 +663,71 @@ test("kamelon log rotate: move o excedente para docs/archive/log-<ano>.md (K-17)
   assert.equal(depois.status, 0, depois.stdout);
 });
 
+test("kamelon render: --target all --dry-run gera os 4 targets (K-18)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const r = cli(["render", "--target", "all", "--dry-run", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /\[dry-run\] \.opencode\/opencode\.json/);
+  assert.match(r.stdout, /\[dry-run\] \.claude-plugin\/marketplace\.json/);
+  assert.match(r.stdout, /\[dry-run\] \.claude-plugin\/plugins\/kamelon\/\.claude-plugin\/plugin\.json/);
+  assert.match(r.stdout, /\[dry-run\] \.vscode\/settings\.json/);
+  assert.match(r.stdout, /✓ \.github\/instructions\/01-01-setup\.instructions\.md/);
+  assert.match(r.stdout, /✓ \.github\/instructions\/04-04-execution\.instructions\.md/);
+});
+
+test("kamelon render: --target opencode,claude --out diretório (K-18)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const outDir = path.join(dest, "out");
+  const r = cli(["render", "--target", "opencode,claude", "--out", outDir, "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(fs.existsSync(path.join(outDir, ".opencode", "opencode.json")));
+  assert.ok(fs.existsSync(path.join(outDir, ".claude-plugin", "marketplace.json")));
+  assert.ok(fs.existsSync(path.join(outDir, ".claude-plugin", "plugins", "kamelon", ".claude-plugin", "plugin.json")));
+  assert.ok(!fs.existsSync(path.join(outDir, ".vscode", "settings.json")));
+  assert.ok(!fs.existsSync(path.join(outDir, ".github", "instructions")));
+});
+
+test("kamelon render: target inválido falha (K-18)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const r = cli(["render", "--target", "inexistente", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /target inválido/);
+});
+
+test("kamelon render: --dry-run não sobrescreve arquivos (K-18)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const motorDirPath = motorDir(dest);
+  // Captura mtimes antes do dry-run
+  const before = {
+    opencode: fs.statSync(path.join(motorDirPath, ".opencode", "opencode.json")).mtimeMs,
+    claudeMarket: fs.statSync(path.join(motorDirPath, ".claude-plugin", "marketplace.json")).mtimeMs,
+    claudePlugin: fs.statSync(path.join(motorDirPath, ".claude-plugin", "plugins", "kamelon", ".claude-plugin", "plugin.json")).mtimeMs,
+    vscode: fs.statSync(path.join(motorDirPath, ".vscode", "settings.json")).mtimeMs,
+  };
+  const r = cli(["render", "--target", "all", "--dry-run", "--motor", motorDirPath]);
+  assert.equal(r.status, 0);
+  // Verifica que mtimes não mudaram (dry-run não escreve)
+  assert.equal(fs.statSync(path.join(motorDirPath, ".opencode", "opencode.json")).mtimeMs, before.opencode);
+  assert.equal(fs.statSync(path.join(motorDirPath, ".claude-plugin", "marketplace.json")).mtimeMs, before.claudeMarket);
+  assert.equal(fs.statSync(path.join(motorDirPath, ".claude-plugin", "plugins", "kamelon", ".claude-plugin", "plugin.json")).mtimeMs, before.claudePlugin);
+  assert.equal(fs.statSync(path.join(motorDirPath, ".vscode", "settings.json")).mtimeMs, before.vscode);
+});
+
+test("kamelon init usa render para integrações (K-18)", () => {
+  const dest = tmpDir();
+  const r = cli(["init", dest, "--dry-run", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Integrações/);
+  assert.match(r.stdout, /opencode.*novo/);
+  assert.match(r.stdout, /claude.*novo/);
+  assert.match(r.stdout, /vscode.*novo/);
+  assert.match(r.stdout, /github.*novo/);
+});
+
 test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
   const dest = tmpDir();
   cli(["init", dest]);
