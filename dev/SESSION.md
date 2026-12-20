@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E29** entregue (`K-20`) — comando `kamelon report` (só leitura, `--json` opcional) com baseline registrado de `pingpong` e `kamelon-page`; 4 testes novos.
-**Prova:** `test` 60/0 (1 skip de rede) · `validate` 45/0 · `release-check` 127/0 · `report` em pingpong e kamelon-page com docs sha256 intactos · `git status` limpo
+**Última Ação:** **E29** aprovada pelo humano (`[x]`); K-20 corrigida e arquivada.
+**Prova:** `test` 60/0 (1 skip de rede) · `validate` 45/0 · `release-check` 127/0 · baseline registrado (pingpong 853 linhas · kamelon-page 295 linhas)
 
-**Próximo Passo:** aceite humano de **E29** (marcar `[x]` e a K-20 como corrigida) — depois iniciar `E30` (`lib/core/documents/`, K-21).
+**Próximo Passo:** iniciar `E30` — `lib/core/documents/` (extração da Camada Documental, K-21).
 
 ---
 
@@ -16,7 +16,7 @@
 | ID | Título | Severidade | Status |
 |---|---|---|---|
 | K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
-| K-20 | `kamelon report` v0 — baseline (E29) | médio | entrega pronta — aguardando aceite |
+| K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | decidida |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | decidida |
 | K-23 | `kamelon context --for` (E32) | médio | decidida |
@@ -33,3 +33,4 @@
 - 2026-12-20 · Etapa 28 (K-19/E0) [x] · validada — decisões D1–D10 e roadmap E29–E35
 - 2026-12-20 · Issues K-20 a K-26 criadas e indexadas · status `decidida`
 - 2026-12-20 · Etapa 29 (K-20) [~] · entregue — `kamelon report` v0, baseline registrado (pingpong 853 linhas · kamelon-page 295 linhas)
+- 2026-12-20 · Etapa 29 (K-20) [x] · validada

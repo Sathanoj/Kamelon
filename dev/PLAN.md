@@ -86,7 +86,7 @@ DECISOES.md  DOCUMENT_LAYER_SPEC.md  Kamelon_Arquitetura_Mestre_Proposta.md
 ```
 ✅ **Aprovada em 2026-12-20** (prova + aceite humano) — decisões D1–D10 fechadas; `E29` liberada.
 
-### [~] E29 — K-19/E1: baseline (`kamelon report` v0)
+### [x] E29 — K-19/E1: baseline (`kamelon report` v0)
 **Dependências:** E28
 **Descrição:** Relatório simples de contagens sobre os documentos existentes: etapas, provas registradas, placeholders, requisitos identificados, referências entre requisitos e etapas, linhas por documento, dias entre aprovações (a partir do `## Log`). Linhas/caracteres rotulados como estimativa, nunca como tokens.
 **Critério:** `kamelon report` roda em `pingpong` e `kamelon-page` · saída só de leitura, nenhum arquivo alterado · números registrados antes da E2
@@ -109,7 +109,7 @@ $ node bin/kamelon.js report --motor ../kamelon-page/Kamelon
 $ sha256sum docs/*.md antes × depois (pingpong e kamelon-page) → docs-intactos
 $ npm run check → test 60/0 (1 skip de rede) · validate 45/0 · release-check 127/0
 ```
-`--json` devolve o mesmo relatório em formato estável (`totals.unit: "estimate"`). Fora do gate (`check`): comando sob demanda. Sem `## Log`, o relatório declara "seção '## Log' ausente" em vez de inventar intervalo. ⏳ Entrega pronta — aguardando aceite humano.
+`--json` devolve o mesmo relatório em formato estável (`totals.unit: "estimate"`). Fora do gate (`check`): comando sob demanda. Sem `## Log`, o relatório declara "seção '## Log' ausente" em vez de inventar intervalo. ✅ **Aprovada em 2026-12-20** — baseline registrado; E30 liberada.
 
 ### [ ] E30 — K-19/E2: Camada Documental (extração)
 **Dependências:** E29
