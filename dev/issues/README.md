@@ -25,8 +25,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-18 | Fonte única de integrações, perfis, i18n | futuro | em execução — aguardando aceite (E27) |
-| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 entregue) |
+| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
 
 ### Ciclo K-19 — uma issue por etapa do roadmap
 
@@ -42,7 +41,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 > Decisões que governam a bateria: `dev/evolucao-MCP/DECISOES.md` (D1–D10). Ordem inegociável: baseline → refatoração → auditoria → contexto → escrita → MCP.
 
-**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0).
+**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0), K-18 (v0.8.0 — E27 aprovada em 2026-12-20).
 
 ---
 
