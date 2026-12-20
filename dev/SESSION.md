@@ -4,10 +4,10 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E27** e **E28** aprovadas pelo humano (marcadas `[x]`); K-18 arquivada. Bateria de issues do ciclo K-19 decidida: K-20 (`report`/E29), K-21 (camada/E30), K-22 (`audit`/E31), K-23 (`context`/E32), K-24 (`step submit|approve|reject`/E33), K-25 (MCP leitura/E34), K-26 (MCP escrita/E35).
-**Prova:** `test` 56/0 (1 skip de rede) · `validate` 45/0 · `release-check` 125/0 · `git status` limpo
+**Última Ação:** **E29** entregue (`K-20`) — comando `kamelon report` (só leitura, `--json` opcional) com baseline registrado de `pingpong` e `kamelon-page`; 4 testes novos.
+**Prova:** `test` 60/0 (1 skip de rede) · `validate` 45/0 · `release-check` 127/0 · `report` em pingpong e kamelon-page com docs sha256 intactos · `git status` limpo
 
-**Próximo Passo:** iniciar a **K-20 / E29** — `kamelon report` v0 (baseline antes da extração da camada).
+**Próximo Passo:** aceite humano de **E29** (marcar `[x]` e a K-20 como corrigida) — depois iniciar `E30` (`lib/core/documents/`, K-21).
 
 ---
 
@@ -16,7 +16,7 @@
 | ID | Título | Severidade | Status |
 |---|---|---|---|
 | K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
-| K-20 | `kamelon report` v0 — baseline (E29) | médio | decidida — próxima |
+| K-20 | `kamelon report` v0 — baseline (E29) | médio | entrega pronta — aguardando aceite |
 | K-21 | Document Layer — extrair parsers (E30) | alto | decidida |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | decidida |
 | K-23 | `kamelon context --for` (E32) | médio | decidida |
@@ -32,3 +32,4 @@
 - 2026-12-20 · Etapa 27 (K-18.1) [x] · validada — `render`, instaladores via gerador, ADR-009
 - 2026-12-20 · Etapa 28 (K-19/E0) [x] · validada — decisões D1–D10 e roadmap E29–E35
 - 2026-12-20 · Issues K-20 a K-26 criadas e indexadas · status `decidida`
+- 2026-12-20 · Etapa 29 (K-20) [~] · entregue — `kamelon report` v0, baseline registrado (pingpong 853 linhas · kamelon-page 295 linhas)

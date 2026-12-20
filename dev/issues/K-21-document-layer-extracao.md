@@ -33,7 +33,7 @@ Cada comando cresceu lendo o documento de que precisava, sem uma camada comum. N
 - **C.** Reescrever com AST Markdown (dependência e superfície maior que o problema).
 
 ## Critério de aceite (observável)
-`check-docs`, `status`, `log rotate` e `cycle archive` passam a usar um único módulo; os 56 testes existentes continuam verdes **sem alteração de comportamento**; `bin/kamelon.js` encolhe; `lib/core/documents/` não importa nada de `bin/`.
+`check-docs`, `status`, `log rotate` e `cycle archive` passam a usar um único módulo; os 60 testes existentes continuam verdes **sem alteração de comportamento**; `bin/kamelon.js` encolhe; `lib/core/documents/` não importa nada de `bin/`.
 
 ## Perguntas abertas
 1. O scanner devolve posições de linha? (necessário para erro localizável na K-24)

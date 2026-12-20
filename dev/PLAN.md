@@ -86,11 +86,30 @@ DECISOES.md  DOCUMENT_LAYER_SPEC.md  Kamelon_Arquitetura_Mestre_Proposta.md
 ```
 ✅ **Aprovada em 2026-12-20** (prova + aceite humano) — decisões D1–D10 fechadas; `E29` liberada.
 
-### [ ] E29 — K-19/E1: baseline (`kamelon report` v0)
+### [~] E29 — K-19/E1: baseline (`kamelon report` v0)
 **Dependências:** E28
 **Descrição:** Relatório simples de contagens sobre os documentos existentes: etapas, provas registradas, placeholders, requisitos identificados, referências entre requisitos e etapas, linhas por documento, dias entre aprovações (a partir do `## Log`). Linhas/caracteres rotulados como estimativa, nunca como tokens.
 **Critério:** `kamelon report` roda em `pingpong` e `kamelon-page` · saída só de leitura, nenhum arquivo alterado · números registrados antes da E2
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node bin/kamelon.js report --motor ../pingpong/Kamelon
+  Documentos: BRD 66 · TRD 533 · PLAN 169 · SESSION 25 · CONTEXT 60 linhas (estimativa)
+  Plano: 13 etapas (13 [x] · 0 [~] · 0 [ ]) · 13 provas · 13 aprovadas · 0 placeholders
+  Rastreabilidade: 12 RF no BRD · 12/12 citados no PLAN · 21 vínculos etapa→RF
+  Log: 13 entradas · 2026-12-08 → 2026-12-10 (2 dias) · entre aprovações: média 0.2 · máx 1
+  Total: 853 linhas · 51661 caracteres (estimativa — não é contagem de tokens)
+
+$ node bin/kamelon.js report --motor ../kamelon-page/Kamelon
+  Documentos: BRD 51 · TRD 98 · PLAN 88 · SESSION 23 · CONTEXT 35 linhas (estimativa)
+  Plano: 7 etapas (5 [x] · 1 [~] · 1 [ ]) · 6 provas · 5 aprovadas · 0 placeholders
+  Rastreabilidade: 11 RF no BRD · 11/11 citados no PLAN · 11 vínculos etapa→RF
+  Log: 6 entradas · 2026-12-08 → 2026-12-09 (1 dia) · entre aprovações: média 0 · máx 0
+  Total: 295 linhas · 23601 caracteres (estimativa — não é contagem de tokens)
+
+$ sha256sum docs/*.md antes × depois (pingpong e kamelon-page) → docs-intactos
+$ npm run check → test 60/0 (1 skip de rede) · validate 45/0 · release-check 127/0
+```
+`--json` devolve o mesmo relatório em formato estável (`totals.unit: "estimate"`). Fora do gate (`check`): comando sob demanda. Sem `## Log`, o relatório declara "seção '## Log' ausente" em vez de inventar intervalo. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E30 — K-19/E2: Camada Documental (extração)
 **Dependências:** E29
