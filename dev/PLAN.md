@@ -9,7 +9,7 @@
 
 ## v0.8.0 — K-18: fonte única de integrações (kamelon render)
 
-### [~] E27 — K-18.1: esquema declarativo + `kamelon render`
+### [x] E27 — K-18.1: esquema declarativo + `kamelon render`
 **Dependências:** v0.7.0
 **Descrição:** Substituir 3 arquivos à mão (`.opencode/opencode.json`, `.claude-plugin/plugins/kamelon/.claude-plugin/plugin.json`, `.vscode/settings.json`) + trechos JSON no README por uma única fonte declarativa (`integrations/`) e um gerador (`kamelon render --target opencode|claude|vscode|github|all`).
 **Critério:** `kamelon render --target all` produz os 4 targets idênticos aos atuais · `--target` aceita lista separada por vírgula · `--out` redireciona saída · `lib/install.js` usa o gerador em vez de copiar estático · README substitui JSON por comando · install.sh/ps1 usam render
@@ -30,15 +30,15 @@ $ node bin/kamelon.js init . --dry-run
     + vscode (1 novo(s))
     + github (4 novo(s))
 ```
-✅ Entrega pronta — aguardando aceite humano (`E27a`, `E27b`, `E27c` entregues em 2026-12-20).
+✅ **Aprovada em 2026-12-20** (prova + aceite humano) — `E27a`, `E27b`, `E27c` entregues e validados. K-18 arquivada.
 
-#### [~] E27a — testes de `kamelon render`
+#### [x] E27a — testes de `kamelon render`
 **Dependências:** E27
 **Descrição:** Testes automatizados para: `--target` único, lista, `all`; `--out` para diretório; `--dry-run` não escreve; target inválido falha; integração com install (dry-run e real).
 **Critério:** `npm test` passa com novos testes
 **Prova:** `npm test` 56/0 (5 testes do render + 4 de conflito/idempotência/.vscode sensível)
 
-#### [~] E27b — install.sh/ps1 usam `kamelon render`
+#### [x] E27b — install.sh/ps1 usam `kamelon render`
 **Dependências:** E27
 **Descrição:** Os instaladores shell/PowerShell devem chamar `node bin/kamelon.js render` em vez de copiar arquivos estáticos, para manter single source of truth.
 **Critério:** `install.sh --dry-run` mostra integrações geradas; instalação real cria arquivos idênticos ao npm pack
@@ -53,7 +53,7 @@ $ bash install.sh . --from <repo>
 ```
 Fallback estático permanece quando não há Node. `install.ps1` com a mesma lógica (sem `pwsh` nesta máquina: validado só por inspeção de paridade).
 
-#### [~] E27c — ADR-009: fonte única de integrações
+#### [x] E27c — ADR-009: fonte única de integrações
 **Dependências:** E27
 **Descrição:** Registrar a decisão: esquema declarativo em `integrations/kamelon.json`, gerador `kamelon render`, 4 targets suportados, extensível.
 **Critério:** ADR-009 em `dev/CONTEXT.md` e `dev/issues/K-18-visao-futuro.md` atualizada
@@ -66,7 +66,7 @@ Fallback estático permanece quando não há Node. `install.ps1` com a mesma ló
 > **Marco do ciclo:** o Kamelon interpreta seus próprios documentos, conduz o trabalho e verifica o que realmente aconteceu sem depender de o agente lembrar das regras. **MCP não é o marco.**
 > **Fonte das decisões:** `dev/evolucao-MCP/DECISOES.md` (D1–D10) e `dev/issues/K-19-arquitetura-core.md`.
 
-### [~] E28 — K-19/E0: decisões arquiteturais e revisão dos documentos
+### [x] E28 — K-19/E0: decisões arquiteturais e revisão dos documentos
 **Dependências:** —
 **Descrição:** Consolidar as decisões da análise arquitetural (D1–D10), revisar `Kamelon_Arquitetura_Mestre_Proposta.md` e `DOCUMENT_LAYER_SPEC.md` para não contradizerem as decisões, abrir a K-19 e registrar o roadmap. Sem código de produto.
 **Critério:** `dev/evolucao-MCP/DECISOES.md` existe com D1–D10 e roadmap · os dois documentos apontam para ele · nenhuma afirmação de TypeScript/YAML/ordem antiga contradiz o `DECISOES.md` · `dev/issues/K-19-arquitetura-core.md` decidida
@@ -84,6 +84,7 @@ Kamelon_Arquitetura_Mestre_Proposta.md:944: ... roadmap vigente está na §2 do 
 $ ls dev/evolucao-MCP/
 DECISOES.md  DOCUMENT_LAYER_SPEC.md  Kamelon_Arquitetura_Mestre_Proposta.md
 ```
+✅ **Aprovada em 2026-12-20** (prova + aceite humano) — decisões D1–D10 fechadas; `E29` liberada.
 
 ### [ ] E29 — K-19/E1: baseline (`kamelon report` v0)
 **Dependências:** E28
