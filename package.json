@@ -28,6 +28,7 @@
   "files": [
     "bin/",
     "lib/",
+    "integrations/",
     "AGENTS.md",
     "CHANGELOG.md",
     "LICENSE",

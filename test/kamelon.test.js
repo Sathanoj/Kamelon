@@ -672,8 +672,9 @@ test("kamelon render: --target all --dry-run gera os 4 targets (K-18)", () => {
   assert.match(r.stdout, /\[dry-run\] \.claude-plugin\/marketplace\.json/);
   assert.match(r.stdout, /\[dry-run\] \.claude-plugin\/plugins\/kamelon\/\.claude-plugin\/plugin\.json/);
   assert.match(r.stdout, /\[dry-run\] \.vscode\/settings\.json/);
-  assert.match(r.stdout, /✓ \.github\/instructions\/01-01-setup\.instructions\.md/);
-  assert.match(r.stdout, /✓ \.github\/instructions\/04-04-execution\.instructions\.md/);
+  assert.match(r.stdout, /\[dry-run\] \.github\/instructions\/01-01-setup\.instructions\.md/);
+  assert.match(r.stdout, /\[dry-run\] \.github\/instructions\/04-04-execution\.instructions\.md/);
+  assert.match(r.stdout, /[0-9]+ arquivo\(s\) planejado\(s\)/);
 });
 
 test("kamelon render: --target opencode,claude --out diretório (K-18)", () => {
@@ -715,6 +716,64 @@ test("kamelon render: --dry-run não sobrescreve arquivos (K-18)", () => {
   assert.equal(fs.statSync(path.join(motorDirPath, ".claude-plugin", "marketplace.json")).mtimeMs, before.claudeMarket);
   assert.equal(fs.statSync(path.join(motorDirPath, ".claude-plugin", "plugins", "kamelon", ".claude-plugin", "plugin.json")).mtimeMs, before.claudePlugin);
   assert.equal(fs.statSync(path.join(motorDirPath, ".vscode", "settings.json")).mtimeMs, before.vscode);
+});
+
+test("kamelon render: arquivo divergente vira conflito e não é sobrescrito (E27a)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const motorDirPath = motorDir(dest);
+  const alvo = path.join(motorDirPath, ".opencode", "opencode.json");
+  fs.writeFileSync(alvo, '{"custom": true}\n');
+
+  const r = cli(["render", "--target", "opencode", "--out", motorDirPath, "--motor", motorDirPath]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /conflito/);
+  assert.equal(read(alvo), '{"custom": true}\n', "sobrescreveu sem --force");
+});
+
+test("kamelon render: --force atualiza arquivo divergente (E27a)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const motorDirPath = motorDir(dest);
+  const alvo = path.join(motorDirPath, ".opencode", "opencode.json");
+  fs.writeFileSync(alvo, '{"custom": true}\n');
+
+  const r = cli(["render", "--target", "opencode", "--out", motorDirPath, "--force", "--motor", motorDirPath]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /atualizado/);
+  assert.deepEqual(JSON.parse(read(alvo)), {
+    $schema: "https://opencode.ai/config.json",
+    skills: [".agents/protocols"],
+  });
+});
+
+test("kamelon render: arquivo idêntico é pulado, não reescrito (E27a)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const motorDirPath = motorDir(dest);
+  const alvo = path.join(motorDirPath, ".opencode", "opencode.json");
+  const antes = fs.statSync(alvo).mtimeMs;
+
+  const r = cli(["render", "--target", "opencode", "--out", motorDirPath, "--motor", motorDirPath]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /idêntico/);
+  assert.match(r.stdout, /0 novo\(s\)/);
+  assert.match(r.stdout, /0 conflito\(s\)/);
+  assert.equal(fs.statSync(alvo).mtimeMs, antes);
+});
+
+test("kamelon render: .vscode/ existente é inviolável (E27a)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  const outDir = path.join(dest, "projeto");
+  fs.mkdirSync(path.join(outDir, ".vscode"), { recursive: true });
+  const settings = path.join(outDir, ".vscode", "settings.json");
+  fs.writeFileSync(settings, '{"meu": true}\n');
+
+  const r = cli(["render", "--target", "vscode", "--out", outDir, "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /pulada/);
+  assert.equal(read(settings), '{"meu": true}\n', "mexeu no .vscode do projeto");
 });
 
 test("kamelon init usa render para integrações (K-18)", () => {

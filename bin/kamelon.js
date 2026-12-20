@@ -897,18 +897,19 @@ async function main() {
           i--;
         }
       }
-      const { flags, positional, unknown } = parseArgs(renderArgs, ["--help", "--dry-run"]);
+      const { flags, positional, unknown } = parseArgs(renderArgs, ["--help", "--dry-run", "--force"]);
       if (unknown.length) {
         fail(`flag desconhecida: ${unknown.join(", ")}`);
         break;
       }
       if (flags.has("--help")) {
-        console.log(`Uso: kamelon render [--target <t>] [--out <dir>] [--dry-run]\n\n  --target  alvo(s) separado(s) por vírgula: opencode,claude,vscode,github,all (default: all)\n  --out     diretório de saída (default: stdout ou workspace root se --target all)\n  --dry-run mostra o que seria gerado, sem escrever`);
+        console.log(`Uso: kamelon render [--target <t>] [--out <dir>] [--dry-run] [--force]\n\n  --target  alvo(s) separado(s) por vírgula: opencode,claude,vscode,github,all (default: all)\n  --out     diretório de saída (default: diretório atual)\n  --dry-run mostra o plano, sem escrever\n  --force   sobrescreve arquivo divergente (sem ele, divergência vira conflito)`);
         break;
       }
 
       const targets = targetArg.split(",").map((t) => t.trim());
       const dryRun = flags.has("--dry-run");
+      const force = flags.has("--force");
 
       // Lê package.json do motor (onde bin/kamelon.js está)
       const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
@@ -935,17 +936,46 @@ async function main() {
       }
 
       const toRender = targets.includes("all") ? ["opencode", "claude", "vscode", "github"] : targets;
+      const summary = { added: 0, updated: 0, skipped: 0, conflicts: 0 };
+      let planned = 0;
+
+      // Estado por arquivo: + novo · ↻ atualizado · = idêntico · !! conflito (sem --force)
+      const writeTarget = (outPath, content) => {
+        const rel = path.relative(wsRoot, outPath) || outPath;
+        if (dryRun) {
+          planned++;
+          console.log(`  [dry-run] ${rel}`);
+          return;
+        }
+        if (fs.existsSync(outPath)) {
+          if (fs.readFileSync(outPath, "utf8") === content) {
+            summary.skipped++;
+            console.log(`  = ${rel} (idêntico)`);
+            return;
+          }
+          if (!force) {
+            summary.conflicts++;
+            console.log(`  !! conflito: ${rel} — use --force para atualizar`);
+            return;
+          }
+          fs.writeFileSync(outPath, content);
+          summary.updated++;
+          console.log(`  ↻ ${rel} (atualizado)`);
+          return;
+        }
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, content);
+        summary.added++;
+        console.log(`  + ${rel}`);
+      };
 
       for (const t of toRender) {
         const tc = config.targets[t];
         if (!tc || tc.enabled === false) continue;
 
-        let output = "";
-        let outPath = "";
-
         switch (t) {
           case "opencode": {
-            output = JSON.stringify(
+            const content = JSON.stringify(
               {
                 $schema: tc.schema,
                 skills: [".agents/protocols"],
@@ -953,7 +983,7 @@ async function main() {
               null,
               2
             );
-            outPath = outDir ? path.join(outDir, tc.output) : path.join(wsRoot, tc.output);
+            writeTarget(path.join(wsRoot, tc.output), content);
             break;
           }
           case "claude": {
@@ -969,15 +999,7 @@ async function main() {
                 },
               ],
             };
-            const mPath = outDir ? path.join(outDir, tc.marketplaceOutput) : path.join(wsRoot, tc.marketplaceOutput);
-            if (!dryRun) {
-              fs.mkdirSync(path.dirname(mPath), { recursive: true });
-              fs.writeFileSync(mPath, JSON.stringify(marketplace, null, 2));
-              console.log(`  ✓ ${path.relative(wsRoot, mPath)}`);
-            } else {
-              console.log(`  [dry-run] ${path.relative(wsRoot, mPath)}`);
-              console.log(JSON.stringify(marketplace, null, 2));
-            }
+            writeTarget(path.join(wsRoot, tc.marketplaceOutput), JSON.stringify(marketplace, null, 2));
 
             // plugin.json
             const skills = config.protocols.map((p) => ({
@@ -991,19 +1013,17 @@ async function main() {
               description: config.motor.description,
               skills,
             };
-            const pPath = outDir ? path.join(outDir, tc.pluginOutput) : path.join(wsRoot, tc.pluginOutput);
-            if (!dryRun) {
-              fs.mkdirSync(path.dirname(pPath), { recursive: true });
-              fs.writeFileSync(pPath, JSON.stringify(plugin, null, 2));
-              console.log(`  ✓ ${path.relative(wsRoot, pPath)}`);
-            } else {
-              console.log(`  [dry-run] ${path.relative(wsRoot, pPath)}`);
-              console.log(JSON.stringify(plugin, null, 2));
-            }
-            continue;
+            writeTarget(path.join(wsRoot, tc.pluginOutput), JSON.stringify(plugin, null, 2));
+            break;
           }
           case "vscode": {
-            output = JSON.stringify(
+            // Sensível: .vscode/ do projeto é inviolável (pasta ou arquivo)
+            if (!dryRun && fs.existsSync(path.join(wsRoot, ".vscode"))) {
+              summary.skipped++;
+              console.log("  = .vscode/settings.json (pulada: .vscode/ já existe — respeitamos sua config)");
+              break;
+            }
+            const content = JSON.stringify(
               {
                 "chat.useAgentsMdFile": true,
                 "chat.useNestedAgentsMdFiles": false,
@@ -1016,37 +1036,27 @@ async function main() {
               null,
               2
             );
-            outPath = outDir ? path.join(outDir, tc.output) : path.join(wsRoot, tc.output);
+            writeTarget(path.join(wsRoot, tc.output), content);
             break;
           }
           case "github": {
             // Gera .github/instructions/*.instructions.md a partir dos protocolos
-            const instructionsDir = outDir ? path.join(outDir, tc.outputDir) : path.join(wsRoot, tc.outputDir);
-            if (!dryRun) fs.mkdirSync(instructionsDir, { recursive: true });
             for (const p of config.protocols) {
               const content = `# ${p.name}\n\n${p.description}\n\n---\n\nSource: ${p.source}\n`;
               const fileName = `${p.id}-${p.name}.instructions.md`;
-              if (!dryRun) fs.writeFileSync(path.join(instructionsDir, fileName), content);
-              console.log(`  ✓ ${tc.outputDir}/${fileName}`);
+              writeTarget(path.join(wsRoot, tc.outputDir, fileName), content);
             }
-            continue;
-          }
-        }
-
-        if (outPath) {
-          if (!dryRun) {
-            fs.mkdirSync(path.dirname(outPath), { recursive: true });
-            fs.writeFileSync(outPath, output);
-            console.log(`  ✓ ${path.relative(wsRoot, outPath)}`);
-          } else {
-            console.log(`  [dry-run] ${path.relative(wsRoot, outPath)}`);
-            console.log(output);
+            break;
           }
         }
       }
 
-      if (!dryRun && !outDir && toRender.includes("vscode")) {
-        console.log("  ⚠ .vscode/settings.json é sensível — não sobrescreve se já existir. Use --force no init.");
+      if (dryRun) {
+        console.log(`  → ${planned} arquivo(s) planejado(s) — dry-run, nada foi escrito`);
+      } else {
+        console.log(
+          `  → ${summary.added} novo(s) · ${summary.updated} atualizado(s) · ${summary.skipped} idêntico(s) · ${summary.conflicts} conflito(s)`
+        );
       }
       break;
     }

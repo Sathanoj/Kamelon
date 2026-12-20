@@ -190,6 +190,10 @@ try {
   }
   check(files.includes("README.md"), "pacote npm inclui README.md");
   check(files.some((f) => f === "bin/kamelon.js"), "pacote npm inclui a CLI");
+  check(
+    files.includes("integrations/kamelon.json"),
+    "pacote npm inclui integrations/kamelon.json (fonte do 'kamelon render')"
+  );
 } catch (e) {
   check(false, "npm pack --dry-run executável", e.message.split("\n")[0]);
 }
