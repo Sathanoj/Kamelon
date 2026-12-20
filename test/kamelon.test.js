@@ -838,3 +838,96 @@ test("kamelon check-docs: reprova docs vazios (sem falso positivo)", () => {
   assert.notEqual(r.status, 0, "docs vazios deveriam falhar");
   assert.match(r.stdout, /falha\(s\)/);
 });
+
+function reportDocs(dest) {
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `2`\n\n## Log\n- 2026-12-08 · Etapa 1 [x] · prova: ok\n- 2026-12-10 · Etapa 2 [x] · prova: ok\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — primeira\n- RF02 — segunda\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    [
+      "# Plano",
+      "",
+      "### Etapa 1: tela",
+      "- **Status:** `[x] Concluída`",
+      "- **Requisitos:** RF01, RF02",
+      "- **Prova:** npm test ok",
+      "- **Validação Humana:** validada",
+      "- **Resultado Visível:** tela",
+      "",
+      "### Etapa 2: outra",
+      "- **Status:** `[~] Em execução`",
+      "- **Requisitos:** RF02",
+      "- **Prova:** rodou",
+      "- **Resultado Visível:** tela 2",
+      "",
+    ].join("\n")
+  );
+}
+
+test("kamelon report: contagens do baseline e nada é alterado (K-19/E29)", () => {
+  const dest = tmpDir();
+  reportDocs(dest);
+  const docsDir = path.join(dest, "docs");
+  const before = fs.readdirSync(docsDir).map((f) => [f, read(path.join(docsDir, f)), fs.statSync(path.join(docsDir, f)).mtimeMs]);
+
+  const r = cli(["report", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Etapas:\s+2\b/);
+  assert.match(r.stdout, /1 \[x\] · 1 \[~\] · 0 \[ \]/);
+  assert.match(r.stdout, /Provas registradas:\s+2\b/);
+  assert.match(r.stdout, /Aprovadas:\s+1\b/);
+  assert.match(r.stdout, /Placeholders:\s+0\b/);
+  assert.match(r.stdout, /Requisitos no BRD:\s+2\b/);
+  assert.match(r.stdout, /Citados no PLAN:\s+2\/2\b/);
+  assert.match(r.stdout, /Vínculos etapa→RF:\s+3\b/);
+  assert.match(r.stdout, /média 2 dia\(s\) · máx 2 dia\(s\)/);
+  assert.match(r.stdout, /estimativa — não é contagem de tokens/);
+  assert.match(r.stdout, /Nenhum arquivo foi alterado/);
+
+  const after = fs.readdirSync(docsDir).map((f) => [f, read(path.join(docsDir, f)), fs.statSync(path.join(docsDir, f)).mtimeMs]);
+  assert.deepEqual(after, before, "report alterou arquivos de docs/");
+});
+
+test("kamelon report --json devolve o mesmo relatório em JSON (K-19/E29)", () => {
+  const dest = tmpDir();
+  reportDocs(dest);
+  const r = cli(["report", "--motor", motorDir(dest), "--json"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const j = JSON.parse(r.stdout);
+  assert.equal(j.plan.stages, 2);
+  assert.equal(j.plan.proofs, 2);
+  assert.equal(j.plan.approved, 1);
+  assert.equal(j.requirements.inBrd, 2);
+  assert.deepEqual(j.requirements.missing, []);
+  assert.equal(j.references, 3);
+  assert.equal(j.log.entries, 2);
+  assert.equal(j.log.daysBetweenApprovals.avg, 2);
+  assert.equal(j.totals.unit, "estimate");
+});
+
+test("kamelon report: sem '## Log' e requisito faltando são declarados, não escondidos (K-19/E29)", () => {
+  const dest = tmpDir();
+  reportDocs(dest);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"), "# Sessão\n\n- **Estado Atual:** ANALYSIS\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01 — a\n- RF09 — b\n");
+  const r = cli(["report", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /seção '## Log' ausente/);
+  assert.match(r.stdout, /Citados no PLAN:\s+1\/2 \(faltam: RF09\)/);
+});
+
+test("kamelon report: flag desconhecida falha e --help existe (K-19/E29)", () => {
+  const dest = tmpDir();
+  const bad = cli(["report", "--nada", "--motor", motorDir(dest)]);
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /flag desconhecida/);
+  const help = cli(["report", "--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /Uso: kamelon report/);
+});
