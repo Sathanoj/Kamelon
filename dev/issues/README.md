@@ -25,7 +25,8 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-18 | Fonte única de integrações, perfis, i18n | futuro | aberta |
+| K-18 | Fonte única de integrações, perfis, i18n | futuro | em andamento (E27) |
+| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida |
 
 **Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0).
 
