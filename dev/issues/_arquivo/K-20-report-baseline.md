@@ -1,6 +1,6 @@
 # K-20 — `kamelon report` v0: a fotografia antes de qualquer mudança
 
-- **Status:** em execução — entrega pronta (aguardando aceite)
+- **Status:** corrigida — aprovada em 2026-12-20
 - **Severidade:** médio
 - **Arquivos:** `bin/kamelon.js` (novo `case "report"`), `test/kamelon.test.js`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E29`
