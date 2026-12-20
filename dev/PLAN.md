@@ -114,7 +114,7 @@ $ npm run check → test 60/0 (1 skip de rede) · validate 45/0 · release-check
 ### [ ] E30 — K-19/E2: Camada Documental (extração)
 **Dependências:** E29
 **Descrição:** Criar `lib/core/documents/` — section scanner orientado ao formato atual (cabeçalhos, blocos `### `, campos `- **Campo:** valor`, `## Log`, posições de linha) + leitores (`readSession`, `readPlan`, `findStep`, `findRequirement`). `check-docs`, `status`, `log rotate` e `cycle archive` passam a usá-la. Sem AST, sem dependência.
-**Critério:** 50 testes existentes verdes sem mudança de comportamento · `bin/kamelon.js` encolhe · `lib/core/documents/` não importa nada de `bin/`
+**Critério:** 60 testes existentes verdes sem mudança de comportamento · `bin/kamelon.js` encolhe · `lib/core/documents/` não importa nada de `bin/`
 **Prova:** (a registrar)
 
 ### [ ] E31 — K-19/E3: `kamelon audit`
