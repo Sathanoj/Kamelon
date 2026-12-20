@@ -18,6 +18,7 @@ Uso:
   kamelon upgrade [dir] [--to <ver>] [--motor <path>]  Atualiza motor (default: latest)
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
   kamelon status [dir] [--motor <path>]         Resumo da sessão atual (auto-detecta Kamelon/)
+  kamelon report [dir] [--json]                 Contagens dos docs (baseline de leitura, sem escrever)
   kamelon check-docs [dir] [--motor <path>]     Valida conformidade dos docs/ do projeto
   kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
@@ -1058,6 +1059,230 @@ async function main() {
           `  → ${summary.added} novo(s) · ${summary.updated} atualizado(s) · ${summary.skipped} idêntico(s) · ${summary.conflicts} conflito(s)`
         );
       }
+      break;
+    }
+
+    case "report": {
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--motor", "--json"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(
+          [
+            "Uso: kamelon report [dir] [--motor <path>] [--json]",
+            "",
+            "  Contagem só de leitura dos documentos do projeto (K-19/E29 — baseline).",
+            "  Linhas e caracteres são ESTIMATIVA, nunca contagem de tokens.",
+            "",
+            "  dir      projeto a medir (default: pasta atual)",
+            "  --motor  caminho para o motor (ex.: Kamelon)",
+            "  --json   imprime o mesmo relatório em JSON",
+          ].join("\n"),
+        );
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado — rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
+      if (!fs.existsSync(docsDir)) {
+        console.error(`❌ docs/ não encontrado em ${wsRoot}`);
+        process.exitCode = 1;
+        break;
+      }
+
+      // Só leitura: nada aqui escreve em disco.
+      const vazio = (v) =>
+        v === "" || v.startsWith("<!--") || /^pendente\.?$/i.test(v) || /^[—–-]+$|^\.{2,}$|^\?{2,}$/.test(v);
+      const docLines = (text) => (text === null ? null : text.replace(/\r?\n+$/, "").split(/\r?\n/).length);
+
+      const docNames = ["BRD.md", "TRD.md", "PLAN.md", "SESSION.md", "CONTEXT.md"];
+      const docs = {};
+      for (const name of docNames) {
+        const p = path.join(docsDir, name);
+        if (!fs.existsSync(p)) {
+          docs[name] = { present: false, lines: null, chars: null };
+          continue;
+        }
+        const content = fs.readFileSync(p, "utf8");
+        docs[name] = { present: true, lines: docLines(content), chars: content.length };
+      }
+      const readDoc = (name) => {
+        const p = path.join(docsDir, name);
+        return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
+      };
+      const plan = readDoc("PLAN.md");
+      const session = readDoc("SESSION.md");
+      const brd = readDoc("BRD.md");
+
+      // Plano: etapas, provas, aprovações
+      const stages = [];
+      if (plan !== null) {
+        for (const block of plan.split(/^### /m).slice(1)) {
+          const [titleLine, ...rest] = block.split("\n");
+          const body = rest.join("\n");
+          stages.push({
+            title: titleLine.trim(),
+            status: body.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] ?? null,
+            proof: (body.match(/\*\*Prova[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+            human: (body.match(/\*\*Validação Humana[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
+            body,
+          });
+        }
+      }
+      const provas = stages.filter((s) => ["x", "~"].includes(s.status) && !vazio(s.proof)).length;
+      const aprovadas = stages.filter((s) => /^\**validada/i.test(s.human)).length;
+      const statusCount = {
+        done: stages.filter((s) => s.status === "x").length,
+        ready: stages.filter((s) => s.status === "~").length,
+        pending: stages.filter((s) => s.status === " ").length,
+      };
+
+      // Placeholders (CQ-4): comentários HTML órfãos em SESSION e PLAN
+      const placeholders =
+        [session, plan].filter((c) => c !== null).reduce((n, c) => n + (c.match(/<!--\s*[^>]*-->/g) ?? []).length, 0);
+
+      // Requisitos do BRD e vínculo com etapas do PLAN
+      const rfNum = (s) => Number(String(s).replace(/\D/g, ""));
+      const reqIds = brd === null ? [] : [...new Set(brd.match(/RF\d+/g) ?? [])];
+      const pairs = new Set();
+      if (plan !== null) {
+        for (const s of stages) {
+          const ids = new Set((s.body.match(/RF\d+/g) ?? []).map(rfNum));
+          for (const m of s.body.matchAll(/RF(\d+)\s*[–—-]\s*(?:RF)?(\d+)/g)) {
+            const [a, b] = [Number(m[1]), Number(m[2])];
+            if (b > a && b - a < 100) for (let i = a; i <= b; i++) ids.add(i);
+          }
+          for (const id of ids) pairs.add(`${s.title}#${id}`);
+        }
+      }
+      const citados = new Set([...pairs].map((p) => rfNum(p.split("#")[1])));
+      const faltando = reqIds.filter((id) => !citados.has(rfNum(id))).sort((a, b) => rfNum(a) - rfNum(b));
+
+      // Log do SESSION: entradas, período e intervalo entre aprovações
+      const sessionLines = session === null ? [] : session.split(/\r?\n/);
+      const logStart = sessionLines.findIndex((l) => /^##\s+Log\s*$/.test(l));
+      const logLines = [];
+      if (logStart >= 0) {
+        for (let i = logStart + 1; i < sessionLines.length; i++) {
+          if (/^#{1,6}\s/.test(sessionLines[i])) break;
+          if (sessionLines[i].trim()) logLines.push(sessionLines[i].trim());
+        }
+      }
+      const dayOf = (line) => {
+        const m = line.match(/^- (\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return null;
+        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000;
+      };
+      const dated = logLines.map(dayOf);
+      const validDays = dated.filter((d) => d !== null);
+      const logDates = [...new Set(validDays)].sort((a, b) => a - b);
+      const iso = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
+      const approvalDays = logLines
+        .filter((l) => /\[x\]|validada/i.test(l))
+        .map(dayOf)
+        .filter((d) => d !== null)
+        .sort((a, b) => a - b);
+      const gaps = [];
+      for (let i = 1; i < approvalDays.length; i++) gaps.push(approvalDays[i] - approvalDays[i - 1]);
+      const logInfo = {
+        present: logStart >= 0,
+        entries: logLines.length,
+        datedEntries: validDays.length,
+        malformed: logLines.length - validDays.length,
+        firstDate: logDates.length ? iso(logDates[0]) : null,
+        lastDate: logDates.length ? iso(logDates[logDates.length - 1]) : null,
+        spanDays: logDates.length >= 2 ? logDates[logDates.length - 1] - logDates[0] : null,
+        approvalEvents: approvalDays.length,
+        daysBetweenApprovals: gaps.length
+          ? {
+              avg: Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 10) / 10,
+              max: Math.max(...gaps),
+            }
+          : null,
+      };
+
+      const totals = Object.values(docs).reduce(
+        (acc, d) => ({ lines: acc.lines + (d.lines ?? 0), chars: acc.chars + (d.chars ?? 0) }),
+        { lines: 0, chars: 0 },
+      );
+
+      if (flags.has("--json")) {
+        console.log(
+          JSON.stringify(
+            {
+              workspace: wsRoot,
+              docs,
+              plan: { stages: stages.length, status: statusCount, proofs: provas, approved: aprovadas },
+              placeholders,
+              requirements: { inBrd: reqIds.length, citedInPlan: reqIds.length - faltando.length, missing: faltando },
+              references: pairs.size,
+              log: logInfo,
+              totals: { lines: totals.lines, chars: totals.chars, unit: "estimate" },
+            },
+            null,
+            2,
+          ),
+        );
+        break;
+      }
+
+      console.log(`🦎 Kamelon report — ${docsDir}`);
+      console.log("");
+      console.log("  Documentos");
+      for (const name of docNames) {
+        const d = docs[name];
+        if (d.present) console.log(`    ${name.padEnd(12)} ${String(d.lines).padStart(4)} linhas (estimativa)`);
+        else console.log(`    ${name.padEnd(12)}    — (ausente)`);
+      }
+      console.log("");
+      console.log("  Plano");
+      console.log(`    Etapas:              ${stages.length}`);
+      console.log(`      ${statusCount.done} [x] · ${statusCount.ready} [~] · ${statusCount.pending} [ ]`);
+      console.log(`    Provas registradas:  ${provas}`);
+      console.log(`    Aprovadas:           ${aprovadas}`);
+      console.log(`    Placeholders:        ${placeholders}`);
+      console.log("");
+      console.log("  Rastreabilidade");
+      console.log(`    Requisitos no BRD:   ${reqIds.length}`);
+      console.log(
+        `    Citados no PLAN:     ${reqIds.length - faltando.length}/${reqIds.length}${faltando.length ? ` (faltam: ${faltando.join(", ")})` : ""}`,
+      );
+      console.log(`    Vínculos etapa→RF:   ${pairs.size}`);
+      console.log("");
+      console.log("  Log do SESSION");
+      if (!logInfo.present) {
+        console.log("    seção '## Log' ausente — intervalo entre aprovações indisponível");
+      } else {
+        console.log(`    Entradas:            ${logInfo.entries}`);
+        console.log(
+          `    Período:             ${logInfo.firstDate ?? "—"} → ${logInfo.lastDate ?? "—"}${
+            logInfo.spanDays !== null ? ` (${logInfo.spanDays} dia(s))` : ""
+          }`,
+        );
+        console.log(
+          `    Entre aprovações:    ${
+            logInfo.daysBetweenApprovals
+              ? `média ${logInfo.daysBetweenApprovals.avg} dia(s) · máx ${logInfo.daysBetweenApprovals.max} dia(s) (${logInfo.approvalEvents} evento(s))`
+              : "indisponível (menos de 2 aprovações datadas)"
+          }`,
+        );
+      }
+      console.log("");
+      console.log(`  Tamanho total: ${totals.lines} linhas · ${totals.chars} caracteres (estimativa — não é contagem de tokens)`);
+      console.log("  Nenhum arquivo foi alterado.");
       break;
     }
 
