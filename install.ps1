@@ -16,6 +16,8 @@ $ErrorActionPreference = 'Stop'
 $RepoUrl = 'https://github.com/Sathanoj/Kamelon'
 $Ref = 'main'
 $Core = @('AGENTS.md', '.agents')
+# Integracoes: geradas por 'kamelon render' a partir de integrations/kamelon.json.
+# $OwnIntegrations e so o fallback estatico (quando Node nao esta disponivel).
 $OwnIntegrations = @('.claude-plugin', '.opencode')
 
 $Dest = $null
@@ -253,21 +255,41 @@ try {
     Write-Host '  Nucleo (obrigatorio):'
     foreach ($item in $Core) { Invoke-CopyItem $item }
 
-    Write-Host '  Integracoes (OpenCode + Claude Code):'
-    foreach ($item in $OwnIntegrations) { Invoke-CopyItem $item }
+    # --- Integracoes: fonte unica em integrations/kamelon.json ----------------
+    # Com Node disponivel, delega ao gerador (mesmo codigo do 'kamelon init');
+    # sem Node, cai para a copia estatica dos artefatos versionados.
+    function Invoke-RenderIntegrations {
+        $cli = Join-Path $motorDir 'bin/kamelon.js'
+        $cfg = Join-Path $motorDir 'integrations/kamelon.json'
+        $node = Get-Command node -ErrorAction SilentlyContinue
+        if ($node -and (Test-Path $cli) -and (Test-Path $cfg)) {
+            $renderArgs = @($cli, 'render', '--target', 'opencode,claude,vscode', '--out', $Dest)
+            if ($Force) { $renderArgs += '--force' }
+            if ($Dry) { $renderArgs += '--dry-run' }
+            Write-Host '  Integracoes (OpenCode + Claude Code + Copilot) - via kamelon render:'
+            & $node.Source @renderArgs | ForEach-Object { Write-Host "  $_" }
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host '  X falha ao gerar integracoes com kamelon render.'
+                $script:Missing = $true
+            }
+            return
+        }
 
-    Write-Host '  Integracao GitHub Copilot (.vscode):'
-    $vscodeDir = Join-Path $Dest '.vscode'
-    if (Test-Path $vscodeDir -PathType Container) {
-        Write-Host '    - pulada: o projeto ja tem .vscode/ (respeitamos sua config).'
-        Write-Host "      Para mesclar manualmente, veja 'Integracao GitHub Copilot' no README."
+        Write-Host '  Integracoes (OpenCode + Claude Code) - copia estatica (sem Node ou pacote sem CLI):'
+        foreach ($item in $OwnIntegrations) { Invoke-CopyItem $item }
+
+        Write-Host '  Integracao GitHub Copilot (.vscode):'
+        $vscodeDir = Join-Path $Dest '.vscode'
+        if (Test-Path $vscodeDir) {
+            Write-Host '    - pulada: o projeto ja tem .vscode/ (respeitamos sua config).'
+            Write-Host "      Para mesclar manualmente, veja 'Integracao GitHub Copilot' no README."
+        }
+        else {
+            Invoke-CopyItem '.vscode/settings.json'
+        }
     }
-    elseif (Test-Path $vscodeDir) {
-        Write-Host '    - pulada: existe um arquivo .vscode no caminho (config do dono).'
-    }
-    else {
-        Invoke-CopyItem '.vscode/settings.json'
-    }
+
+    Invoke-RenderIntegrations
 
     Write-Host ''
     if ($Missing) {

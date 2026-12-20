@@ -18,8 +18,10 @@ set -euo pipefail
 REPO_URL="https://github.com/Sathanoj/Kamelon"
 REPO_REF="main"
 
-# Motor — núcleo obrigatório + integrações próprias do Kamelon
+# Motor — núcleo obrigatório
 CORE=("AGENTS.md" ".agents")
+# Integrações: geradas por 'kamelon render' a partir de integrations/kamelon.json.
+# OWN_INTEGRATIONS é só o fallback estático (quando Node não está disponível).
 OWN_INTEGRATIONS=(".claude-plugin" ".opencode")
 # .vscode/settings.json é tratado separadamente (integração sensível):
 # só é criado se o projeto NÃO tem .vscode/ — a config do dono é inviolável.
@@ -265,19 +267,34 @@ fi
 echo "  Núcleo (obrigatório):"
 for item in "${CORE[@]}"; do copy_item "$item"; done
 
-echo "  Integrações (OpenCode + Claude Code):"
-for item in "${OWN_INTEGRATIONS[@]}"; do copy_item "$item"; done
+# --- Integrações: fonte única em integrations/kamelon.json -------------------
+# Com Node disponível, delega ao gerador (mesmo código do 'kamelon init');
+# sem Node, cai para a cópia estática dos artefatos versionados.
+render_integrations() {
+  local cli="$SRC/bin/kamelon.js" cfg="$SRC/integrations/kamelon.json"
+  if command -v node >/dev/null 2>&1 && [ -f "$cli" ] && [ -f "$cfg" ]; then
+    local args=(render --target opencode,claude,vscode --out "$DEST")
+    if [ "$FORCE" = "1" ]; then args+=(--force); fi
+    if [ "$DRY" = "1" ]; then args+=(--dry-run); fi
+    echo "  Integrações (OpenCode + Claude Code + Copilot) — via 'kamelon render':"
+    if ! node "$cli" "${args[@]}" | sed 's/^/  /'; then
+      echo "  ✗ falha ao gerar integrações com 'kamelon render'." >&2
+      MISSING=1
+    fi
+    return 0
+  fi
 
-echo "  Integração GitHub Copilot (.vscode):"
-if [ -d "$DEST/.vscode" ]; then
-  echo "    - pulada: o projeto já tem .vscode/ (respeitamos sua config)."
-  echo "      Para mesclar manualmente, veja 'Integração GitHub Copilot' no README."
-elif [ -e "$DEST/.vscode" ]; then
-  echo "    - pulada: existe um arquivo .vscode no caminho (config do dono)."
-  echo "      Para mesclar manualmente, veja 'Integração GitHub Copilot' no README."
-else
-  copy_item ".vscode/settings.json"
-fi
+  echo "  Integrações (OpenCode + Claude Code) — cópia estática (sem Node ou pacote sem CLI):"
+  for item in "${OWN_INTEGRATIONS[@]}"; do copy_item "$item"; done
+  echo "  Integração GitHub Copilot (.vscode):"
+  if [ -e "$DEST/.vscode" ]; then
+    echo "    - pulada: o projeto já tem .vscode/ (respeitamos sua config)."
+    echo "      Para mesclar manualmente, veja 'Integração GitHub Copilot' no README."
+  else
+    copy_item ".vscode/settings.json"
+  fi
+}
+render_integrations
 
 echo ""
 if [ "$MISSING" = "1" ]; then

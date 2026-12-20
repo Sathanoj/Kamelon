@@ -164,6 +164,47 @@ test("install.sh --dry-run não escreve", { skip: !hasBash }, () => {
   const dest = tmpDir();
   const r = sh(["--dry-run", "--from", PKG], dest);
   assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\[dry-run\] \.opencode\/opencode\.json/);
+  assert.deepEqual(fs.readdirSync(dest), []);
+});
+
+test("install.sh gera integrações via 'kamelon render' e respeita conflito (E27b)", { skip: !hasBash }, () => {
+  const dest = tmpDir();
+  const r = sh([dest, "--from", PKG], dest);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /kamelon render/);
+  assert.ok(fs.existsSync(path.join(dest, ".opencode", "opencode.json")));
+  assert.ok(fs.existsSync(path.join(dest, ".claude-plugin", "marketplace.json")));
+  assert.ok(fs.existsSync(path.join(dest, ".vscode", "settings.json")));
+
+  // Segunda execução: idêntico, não reescreve
+  const r2 = sh([dest, "--from", PKG], dest);
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.match(r2.stdout, /idêntico/);
+
+  // Divergente sem --force: conflito, arquivo intacto
+  const alvo = path.join(dest, ".opencode", "opencode.json");
+  fs.writeFileSync(alvo, '{"meu": true}\n');
+  const r3 = sh([dest, "--from", PKG], dest);
+  assert.equal(r3.status, 0, r3.stderr);
+  assert.match(r3.stdout, /conflito/);
+  assert.equal(read(alvo), '{"meu": true}\n', "install.sh sobrescreveu sem --force");
+
+  // --force atualiza
+  const r4 = sh([dest, "--from", PKG, "--force"], dest);
+  assert.equal(r4.status, 0, r4.stderr);
+  assert.deepEqual(JSON.parse(read(alvo)), {
+    $schema: "https://opencode.ai/config.json",
+    skills: [".agents/protocols"],
+  });
+});
+
+test("install.sh --dry-run anuncia o render e não escreve (E27b)", { skip: !hasBash }, () => {
+  const dest = tmpDir();
+  const r = sh(["--dry-run", "--from", PKG], dest);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /kamelon render/);
+  assert.match(r.stdout, /\[dry-run\] \.claude-plugin\/marketplace\.json/);
   assert.deepEqual(fs.readdirSync(dest), []);
 });
 
