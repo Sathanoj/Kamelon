@@ -15,35 +15,117 @@
 **Critério:** `kamelon render --target all` produz os 4 targets idênticos aos atuais · `--target` aceita lista separada por vírgula · `--out` redireciona saída · `lib/install.js` usa o gerador em vez de copiar estático · README substitui JSON por comando · install.sh/ps1 usam render
 **Prova:**
 ```bash
-$ node bin/kamelon.js render --dry-run --target all
+$ node bin/kamelon.js render --target all --dry-run --out .
   [dry-run] .opencode/opencode.json
   [dry-run] .claude-plugin/marketplace.json
   [dry-run] .claude-plugin/plugins/kamelon/.claude-plugin/plugin.json
   [dry-run] .vscode/settings.json
-  ✓ .github/instructions/01-01-setup.instructions.md
-  ...
-$ node bin/kamelon.js init /tmp/test --dry-run
-  Integrações:
+  [dry-run] .github/instructions/01-01-setup.instructions.md
+  [dry-run] .github/instructions/04-04-execution.instructions.md
+  → 8 arquivo(s) planejado(s) — dry-run, nada foi escrito
+$ node bin/kamelon.js init . --dry-run
+  Integrações (OpenCode + Claude Code):
     + opencode (1 novo(s))
     + claude (2 novo(s))
     + vscode (1 novo(s))
     + github (4 novo(s))
 ```
+✅ Entrega pronta — aguardando aceite humano (`E27a`, `E27b`, `E27c` entregues em 2026-12-20).
 
 #### [~] E27a — testes de `kamelon render`
 **Dependências:** E27
 **Descrição:** Testes automatizados para: `--target` único, lista, `all`; `--out` para diretório; `--dry-run` não escreve; target inválido falha; integração com install (dry-run e real).
 **Critério:** `npm test` passa com novos testes
+**Prova:** `npm test` 56/0 (5 testes do render + 4 de conflito/idempotência/.vscode sensível)
 
 #### [~] E27b — install.sh/ps1 usam `kamelon render`
 **Dependências:** E27
 **Descrição:** Os instaladores shell/PowerShell devem chamar `node bin/kamelon.js render` em vez de copiar arquivos estáticos, para manter single source of truth.
 **Critério:** `install.sh --dry-run` mostra integrações geradas; instalação real cria arquivos idênticos ao npm pack
+**Prova:**
+```bash
+$ bash install.sh . --from <repo>
+  Integrações (OpenCode + Claude Code + Copilot) — via 'kamelon render':
+    + .opencode/opencode.json
+    + .claude-plugin/marketplace.json
+    + .vscode/settings.json
+    → 4 novo(s) · 0 atualizado(s) · 0 idêntico(s) · 0 conflito(s)
+```
+Fallback estático permanece quando não há Node. `install.ps1` com a mesma lógica (sem `pwsh` nesta máquina: validado só por inspeção de paridade).
 
 #### [~] E27c — ADR-009: fonte única de integrações
 **Dependências:** E27
 **Descrição:** Registrar a decisão: esquema declarativo em `integrations/kamelon.json`, gerador `kamelon render`, 4 targets suportados, extensível.
 **Critério:** ADR-009 em `dev/CONTEXT.md` e `dev/issues/K-18-visao-futuro.md` atualizada
+**Prova:** ADR-009 registrado em `dev/CONTEXT.md` · decisão de 2026-12-12 na K-18 → atualizada com a entrega
+
+---
+
+## v0.9.0 — K-19: Camada Documental e Core
+
+> **Marco do ciclo:** o Kamelon interpreta seus próprios documentos, conduz o trabalho e verifica o que realmente aconteceu sem depender de o agente lembrar das regras. **MCP não é o marco.**
+> **Fonte das decisões:** `dev/evolucao-MCP/DECISOES.md` (D1–D10) e `dev/issues/K-19-arquitetura-core.md`.
+
+### [~] E28 — K-19/E0: decisões arquiteturais e revisão dos documentos
+**Dependências:** —
+**Descrição:** Consolidar as decisões da análise arquitetural (D1–D10), revisar `Kamelon_Arquitetura_Mestre_Proposta.md` e `DOCUMENT_LAYER_SPEC.md` para não contradizerem as decisões, abrir a K-19 e registrar o roadmap. Sem código de produto.
+**Critério:** `dev/evolucao-MCP/DECISOES.md` existe com D1–D10 e roadmap · os dois documentos apontam para ele · nenhuma afirmação de TypeScript/YAML/ordem antiga contradiz o `DECISOES.md` · `dev/issues/K-19-arquitetura-core.md` decidida
+**Prova:**
+```bash
+$ rg -n "TypeScript" dev/evolucao-MCP/DOCUMENT_LAYER_SPEC.md
+10:> - **Linguagem:** a implementação é **JavaScript + JSDoc** (D2). Os exemplos em TypeScript...
+21:Esta especificação define como o Kamelon deve ler... (JavaScript + JSDoc, conforme D2...)
+# duas menções, ambas explicativas — nenhuma afirma TS como linguagem de implementação
+
+$ rg -n "Superado em 2026-12-20" dev/evolucao-MCP/
+DOCUMENT_LAYER_SPEC.md:807: ... roadmap vigente está na §2 do DECISOES.md ...
+Kamelon_Arquitetura_Mestre_Proposta.md:944: ... roadmap vigente está na §2 do DECISOES.md ...
+
+$ ls dev/evolucao-MCP/
+DECISOES.md  DOCUMENT_LAYER_SPEC.md  Kamelon_Arquitetura_Mestre_Proposta.md
+```
+
+### [ ] E29 — K-19/E1: baseline (`kamelon report` v0)
+**Dependências:** E28
+**Descrição:** Relatório simples de contagens sobre os documentos existentes: etapas, provas registradas, placeholders, requisitos identificados, referências entre requisitos e etapas, linhas por documento, dias entre aprovações (a partir do `## Log`). Linhas/caracteres rotulados como estimativa, nunca como tokens.
+**Critério:** `kamelon report` roda em `pingpong` e `kamelon-page` · saída só de leitura, nenhum arquivo alterado · números registrados antes da E2
+**Prova:** (a registrar)
+
+### [ ] E30 — K-19/E2: Camada Documental (extração)
+**Dependências:** E29
+**Descrição:** Criar `lib/core/documents/` — section scanner orientado ao formato atual (cabeçalhos, blocos `### `, campos `- **Campo:** valor`, `## Log`, posições de linha) + leitores (`readSession`, `readPlan`, `findStep`, `findRequirement`). `check-docs`, `status`, `log rotate` e `cycle archive` passam a usá-la. Sem AST, sem dependência.
+**Critério:** 50 testes existentes verdes sem mudança de comportamento · `bin/kamelon.js` encolhe · `lib/core/documents/` não importa nada de `bin/`
+**Prova:** (a registrar)
+
+### [ ] E31 — K-19/E3: `kamelon audit`
+**Dependências:** E30
+**Descrição:** Registra fotografia Git no início da etapa e compara com o fim: staged, unstaged, não rastreados, deletados, renomeações. Separa alterações pré-existentes. Compara com `Arquivos permitidos`. Sem escopo declarado, retorna `PARTIAL` / `scope_validation: NOT_AVAILABLE`.
+**Critério:** alteração fora do escopo aparece com nome e caminho · etapa sem `Arquivos permitidos` sai `PARTIAL` · alteração pré-existente não é atribuída à etapa
+**Prova:** (a registrar)
+
+### [ ] E32 — K-19/E4: `kamelon context --for <etapa>`
+**Dependências:** E30
+**Descrição:** Pacote de contexto fatiado: etapa ativa, critérios, requisitos citados, ADRs referenciados, estado. Comando puro, sem MCP.
+**Critério:** o pacote contém a etapa pedida, seus requisitos e ADRs citados · exclui seções não relacionadas · tamanho medido e comparado ao baseline
+**Prova:** (a registrar)
+
+### [ ] E33 — K-19/E5: operações documentais e aprovação
+**Dependências:** E31
+**Descrição:** `kamelon step submit|approve|reject`. Escrita atômica, hash otimista, detecção de conflito (`DOCUMENT_WRITE_CONFLICT`), registro no `## Log`. Aprovação só pela CLI com confirmação interativa; nunca exposta como Tool.
+**Critério:** `[x]` só com aprovação registrada na CLI · edição externa no meio da operação gera conflito, não sobrescrita · aprovação grava hash da prova + git HEAD + origem
+**Prova:** (a registrar)
+
+### [ ] E34 — K-19/E6: MCP de leitura (pacote separado)
+**Dependências:** E32, E33
+**Descrição:** `@kamelon/mcp` com o SDK oficial, expondo `status`, `step` e `context` sobre os mesmos casos de uso. `kamelon render` ganha target `mcp`.
+**Critério:** agente consulta estado/etapa/contexto sem ler quatro arquivos · pacote principal continua zero-dependência · `npm test` do motor não exige o adaptador
+**Prova:** (a registrar)
+
+### [ ] E35 — K-19/E7: MCP de escrita
+**Dependências:** E34
+**Descrição:** Expor `submit` pelo MCP somente após medir uso real das ferramentas de leitura. Aprovação continua fora do MCP.
+**Critério:** métrica de uso da E6 mostra chamadas reais · escrita pelo MCP gera o mesmo registro que a CLI (mesmo caso de uso) e nunca aprova
+**Prova:** (a registrar)
 
 ---
 

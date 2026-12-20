@@ -1,6 +1,6 @@
 # K-18 — Fonte única de integrações, perfis e i18n (visão de futuro)
 
-- **Status:** em andamento (E27)
+- **Status:** em execução — entrega pronta (aguardando aceite)
 - **Severidade:** futuro
 - **Arquivos:** `.opencode/opencode.json`, `.claude-plugin/marketplace.json`, `.vscode/settings.json`, `README.md`, `AGENTS.md`, `.agents/protocols/*`
 - **Origem:** análise do projeto (2026-12-07)
@@ -35,3 +35,5 @@ Cada subitem vira uma issue própria quando for priorizado; esta issue serve com
 
 ## Decisão
 2026-12-12: Iniciada E27 (K-18.1) — esquema declarativo em `integrations/kamelon.json` + `kamelon render --target opencode|claude|vscode|github|all`. `lib/install.js` refatorado para usar o gerador. 4 targets implementados. Próximos: E27a (testes), E27b (install.sh/ps1), E27c (ADR-009).
+
+2026-12-20: **K-18.1 entregue** (aguardando aceite) — `E27a` testes de conflito/force/idempotência/.vscode sensível; `E27b` `install.sh` e `install.ps1` delegam a `kamelon render` com fallback estático sem Node; `E27c` ADR-009 em `dev/CONTEXT.md`. Aproveitou-se a E27 para corrigir o npm `files[]`: `integrations/` não embarcava, e `render` falharia no pacote publicado (agora coberto pelo `release-check`). Gate: `test` 56/0 · `validate` 45/0 · `release-check` 125/0.
