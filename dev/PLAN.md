@@ -133,11 +133,26 @@ $ node bin/kamelon.js status --motor ../kamelon-page/Kamelon
 ```
 ✅ **Aprovada em 2026-12-21** — E31 liberada.
 
-### [ ] E31 — K-19/E3: `kamelon audit`
+### [~] E31 — K-19/E3: `kamelon audit`
 **Dependências:** E30
 **Descrição:** Registra fotografia Git no início da etapa e compara com o fim: staged, unstaged, não rastreados, deletados, renomeações. Separa alterações pré-existentes. Compara com `Arquivos permitidos`. Sem escopo declarado, retorna `PARTIAL` / `scope_validation: NOT_AVAILABLE`.
 **Critério:** alteração fora do escopo aparece com nome e caminho · etapa sem `Arquivos permitidos` sai `PARTIAL` · alteração pré-existente não é atribuída à etapa
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node bin/kamelon.js audit --motor ../pingpong/Kamelon --begin
+  Snapshot salvo com 35 arquivo(s).
+$ node bin/kamelon.js audit --motor ../pingpong/Kamelon --end
+  Status: PARTIAL · Escopo: NOT_AVAILABLE — "A etapa não declara 'Arquivos permitidos'."
+
+$ node bin/kamelon.js audit --motor ../kamelon-page/Kamelon --begin && node bin/kamelon.js audit --motor ../kamelon-page/Kamelon --end
+  Status: PARTIAL · Escopo: NOT_AVAILABLE (mesmo sem Git, o walk recursivo funciona)
+
+$ npm run check
+  test: 66/0 · validate: 45/0 · release-check: 133/0
+$ ls lib/core/audit/
+index.js   # 1 módulo, ~240 linhas, snapshot em docs/.kamelon-snapshot.json
+```
+Sem escopo → `PARTIAL`. Com escopo e dentro → `MATCH/ok`. Snapshot removido após `--end`. `kamelon audit help` documenta as flags e códigos de saída. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E32 — K-19/E4: `kamelon context --for <etapa>`
 **Dependências:** E30

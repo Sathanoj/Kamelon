@@ -1,6 +1,6 @@
 # K-22 — `kamelon audit`: comparar o que mudou com o escopo da etapa
 
-- **Status:** decidida
+- **Status:** em execução — entrega pronta (aguardando aceite)
 - **Severidade:** alto
 - **Arquivos:** `bin/kamelon.js`, `lib/core/audit/` (novo), `.agents/protocols/04-execution/SKILL.md`, `test/kamelon.test.js`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E31`
