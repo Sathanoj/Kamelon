@@ -8,6 +8,7 @@ const { validate } = require("../lib/validate");
 const { PKG_VERSION } = require("../lib/version");
 const { read: readManifest, verify, detectUserSkills, write: writeManifest } = require("../lib/manifest");
 const docs = require("../lib/core/documents");
+const auditLib = require("../lib/core/audit");
 
 const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
@@ -20,6 +21,7 @@ Uso:
   kamelon uninstall [dir] [--purge] [--motor <path>]   Remove motor (--purge remove docs/)
   kamelon status [dir] [--motor <path>]         Resumo da sessão atual (auto-detecta Kamelon/)
   kamelon report [dir] [--json]                 Contagens dos docs (baseline de leitura, sem escrever)
+  kamelon audit [dir] [--begin|--end] [--stage <s>]  Auditoria Git: snapshot do escopo vs alterações
   kamelon check-docs [dir] [--motor <path>]     Valida conformidade dos docs/ do projeto
   kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
@@ -1185,6 +1187,83 @@ async function main() {
       console.log("");
       console.log(`  Tamanho total: ${totals.lines} linhas · ${totals.chars} caracteres (estimativa — não é contagem de tokens)`);
       console.log("  Nenhum arquivo foi alterado.");
+      break;
+    }
+
+    case "audit": {
+      const { flags, positional, unknown } = parseArgs(globalArgs, ["--help", "--begin", "--end", "--motor", "--stage"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(
+          [
+            "Uso: kamelon audit [dir] [--begin] [--end] [--stage <s>] [--motor <path>]",
+            "",
+            "  Auditoria Git: compara as alterações reais com o escopo da etapa.",
+            "",
+            "  --begin    tira a fotografia do estado atual (início da etapa)",
+            "  --end      compara o estado atual com a fotografia (fim da etapa)",
+            "  --stage    nome ou número da etapa (default: lê Etapa Ativa do SESSION)",
+            "  dir        projeto a auditar (default: pasta atual)",
+            "  --motor    caminho para o motor (ex.: Kamelon)",
+            "",
+            "Sem --begin nem --end: consulta o snapshot existente se houver.",
+            "",
+            "Código de saída:",
+            "  0 — dentro do escopo (ou PARTIAL por falta de dados)",
+            "  1 — arquivo(s) fora do escopo ou erro fatal",
+          ].join("\n"),
+        );
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado — rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
+      if (!fs.existsSync(docsDir)) {
+        console.error(`❌ docs/ não encontrado em ${wsRoot}`);
+        process.exitCode = 1;
+        break;
+      }
+
+      const stage = flags.has("--stage") ? positional.slice(1).join(" ") : undefined;
+      const result = auditLib.audit(wsRoot, docsDir, {
+        begin: flags.has("--begin"),
+        end: flags.has("--end"),
+        stage,
+      });
+
+      const snap = result.snap && "files" in result.snap ? result.snap : null;
+      console.log(`🦎 Kamelon audit — ${docsDir}`);
+      console.log(`   Status:    ${result.status}`);
+      console.log(`   Escopo:    ${result.scope_validation}`);
+      if (result.reason) console.log(`   Razão:     ${result.reason}`);
+      console.log(`   Antes:     ${result.before} arquivo(s) no snapshot`);
+      console.log(`   Depois:    ${result.after} arquivo(s) agora`);
+      if (result.changes.created.length) console.log(`   Criados:   ${result.changes.created.length} — ${result.changes.created.slice(0, 5).join(", ")}${result.changes.created.length > 5 ? "…" : ""}`);
+      if (result.changes.modified.length) console.log(`   Modificados: ${result.changes.modified.length} — ${result.changes.modified.slice(0, 5).join(", ")}${result.changes.modified.length > 5 ? "…" : ""}`);
+      if (result.changes.deleted.length) console.log(`   Deletados: ${result.changes.deleted.length} — ${result.changes.deleted.slice(0, 5).join(", ")}${result.changes.deleted.length > 5 ? "…" : ""}`);
+      if (result.changes.outOfScope.length) {
+        console.log(`   🚫 Fora do escopo: ${result.changes.outOfScope.length} arquivo(s)`);
+        for (const o of result.changes.outOfScope.slice(0, 10)) {
+          console.log(`      ${o.action}: ${o.file}`);
+        }
+        if (result.changes.outOfScope.length > 10) console.log(`      … e mais ${result.changes.outOfScope.length - 10}`);
+      }
+
+      if (result.scope_validation === "OUT_OF_SCOPE") process.exitCode = 1;
       break;
     }
 
