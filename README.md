@@ -106,6 +106,7 @@ Ou edite manualmente seu `.vscode/settings.json` incluindo:
 | `kamelon status [dir]` | resume a sessão: versão, estado atual, etapa ativa |
 | `kamelon check-docs [dir]` | valida os `docs/` do projeto contra os contratos CQ-1 a CQ-6 |
 | `kamelon report [dir] [--json]` | contagens só de leitura dos docs — baseline (etapas, provas, placeholders, RF, tempo entre aprovações); linhas são estimativa |
+| `kamelon audit [dir] [--begin\|--end]` | auditoria Git: fotografia vs escopo da etapa (K-19); `--begin` salva, `--end` compara |
 | `kamelon cycle archive <nome>` | arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<data>-<nome>/` |
 | `kamelon log rotate [n]` | move o diário antigo do `SESSION.md` para `docs/archive/log-<ano>.md` (mantém as últimas 40) |
 | `kamelon render [--target t]` | gera integrações (OpenCode, Claude, VS Code, GitHub) a partir de `integrations/kamelon.json` |
