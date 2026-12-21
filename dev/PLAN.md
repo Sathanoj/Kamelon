@@ -154,11 +154,24 @@ index.js   # 1 módulo, ~240 linhas, snapshot em docs/.kamelon-snapshot.json
 ```
 Sem escopo → `PARTIAL`. Com escopo e dentro → `MATCH/ok`. Snapshot removido após `--end`. `kamelon audit help` documenta as flags e códigos de saída. ✅ **Aprovada em 2026-12-21** — E32 liberada.
 
-### [ ] E32 — K-19/E4: `kamelon context --for <etapa>`
+### [~] E32 — K-19/E4: `kamelon context --for <etapa>`
 **Dependências:** E30
 **Descrição:** Pacote de contexto fatiado: etapa ativa, critérios, requisitos citados, ADRs referenciados, estado. Comando puro, sem MCP.
 **Critério:** o pacote contém a etapa pedida, seus requisitos e ADRs citados · exclui seções não relacionadas · tamanho medido e comparado ao baseline
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node bin/kamelon.js context --motor ../kamelon-page/Kamelon --for 3
+  → Etapa 3 selecionada, 26 linhas · 1436 caracteres · 0 RFs · 0 ADRs
+$ node bin/kamelon.js context --motor ../kamelon-page/Kamelon --for 1 --json
+  → JSON com markdown completo e stats (26 linhas · 2222 chars · 0 RFs)
+$ node bin/kamelon.js context --motor ../kamelon-page/Kamelon --for Inexistente
+  → ❌ Etapa não encontrada, lista as disponíveis
+
+$ npm run check → test 71/0 · validate 45/0 · release-check 136/0
+$ ls lib/core/context/
+index.js   # 1 módulo, ~150 linhas, markdown puro + JSON opcional
+```
+Suporte a número (`--for 3` → "Etapa 3:") e substring (`--for Login` → "Login SSO"). Seção de Requisitos só aparece se a etapa cita RFs. ADRs só aparecem se referenciados no corpo ou no CONTEXT. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E33 — K-19/E5: operações documentais e aprovação
 **Dependências:** E31
