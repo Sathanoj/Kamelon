@@ -9,6 +9,7 @@ const { PKG_VERSION } = require("../lib/version");
 const { read: readManifest, verify, detectUserSkills, write: writeManifest } = require("../lib/manifest");
 const docs = require("../lib/core/documents");
 const auditLib = require("../lib/core/audit");
+const contextLib = require("../lib/core/context");
 
 const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
@@ -22,6 +23,7 @@ Uso:
   kamelon status [dir] [--motor <path>]         Resumo da sessão atual (auto-detecta Kamelon/)
   kamelon report [dir] [--json]                 Contagens dos docs (baseline de leitura, sem escrever)
   kamelon audit [dir] [--begin|--end] [--stage <s>]  Auditoria Git: snapshot do escopo vs alterações
+  kamelon context [dir] --for <etapa> [--json]   Pacote de contexto fatiado (etapa + RFs + ADRs)
   kamelon check-docs [dir] [--motor <path>]     Valida conformidade dos docs/ do projeto
   kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
@@ -1264,6 +1266,78 @@ async function main() {
       }
 
       if (result.scope_validation === "OUT_OF_SCOPE") process.exitCode = 1;
+      break;
+    }
+
+    case "context": {
+      // Extrair --for MANUALMENTE antes do parseArgs (porque --for leva valor)
+      const ctxArgs = [...globalArgs];
+      const forIdx = ctxArgs.indexOf("--for");
+      const stageQuery = forIdx >= 0 && forIdx + 1 < ctxArgs.length ? ctxArgs[forIdx + 1] : "";
+      if (forIdx >= 0) ctxArgs.splice(forIdx, 2);
+      // --json e --motor e --help ficam
+      const { flags, positional, unknown } = parseArgs(ctxArgs, ["--help", "--motor", "--json"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+      if (flags.has("--help")) {
+        console.log(
+          [
+            "Uso: kamelon context [dir] --for <etapa> [--json] [--motor <path>]",
+            "",
+            "  Monta pacote de contexto fatiado para a etapa especificada.",
+            "  Inclui: corpo da etapa, requisitos relacionados (BRD), ADRs referenciados e estado da sessão.",
+            "  Exclui etapas não relacionadas.",
+            "",
+            "  --for <etapa>  número (\"3\") ou substring do título da etapa",
+            "  --json         imprime o pacote em JSON",
+            "  dir            projeto (default: pasta atual)",
+            "  --motor        caminho para o motor (ex.: Kamelon)",
+          ].join("\n"),
+        );
+        break;
+      }
+      if (!stageQuery) {
+        fail("informe a etapa com --for <etapa> (número ou parte do nome)");
+        break;
+      }
+      if (positional.length > 1) {
+        fail(`esperado no máximo 1 diretório, recebi ${positional.length}`);
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, positional, process.cwd());
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado — rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
+      if (!fs.existsSync(docsDir)) {
+        console.error(`❌ docs/ não encontrado em ${wsRoot}`);
+        process.exitCode = 1;
+        break;
+      }
+
+      const result = contextLib.buildContext(docsDir, stageQuery);
+      if (!result.ok) {
+        console.log(result.markdown);
+        process.exitCode = 1;
+        break;
+      }
+
+      if (flags.has("--json")) {
+        console.log(JSON.stringify({ ok: true, markdown: result.markdown, stats: result.stats }, null, 2));
+        break;
+      }
+
+      console.log(result.markdown);
+      console.log(`---`);
+      console.log(`📦 ${result.stats.lines} linhas · ${result.stats.chars} caracteres`);
+      console.log(`   ${result.stats.includesRequirements} requisito(s) · ${result.stats.includesAdrs} ADR(s)`);
       break;
     }
 
