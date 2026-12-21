@@ -1030,3 +1030,76 @@ test("kamelon audit: sem 'Arquivos permitidos' retorna PARTIAL/NOT_AVAILABLE (K-
   assert.match(e.stdout, /NOT_AVAILABLE/);
   assert.match(e.stdout, /A etapa não declara/);
 });
+
+test("kamelon context --for com número encontra etapa (K-19/E32)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** 1\n## Log\n- 2026-12-21 · Etapa 1 [x]\n");
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n- RF01\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Setup\n- **Status:** `[ ] Pendente`\n- **Requisitos:** RF01\n- **Resultado Visível:** algo\n\n### Etapa 2: Auth\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** login\n");
+  const r = cli(["context", "--motor", motorDir(dest), "--for", "1"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Contexto — Etapa 1: Setup/);
+  assert.match(r.stdout, /Requisitos relacionados/);  // RF01 citado
+  assert.match(r.stdout, /RF01/);
+  assert.match(r.stdout, /📦/); // métricas ao final
+});
+
+test("kamelon context --for com substring encontra etapa (K-19/E32)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** 1\n## Log\n");
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Login SSO\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** login\n");
+  const r = cli(["context", "--motor", motorDir(dest), "--for", "Login"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Login SSO/);
+});
+
+test("kamelon context --for com etapa inexistente retorna erro (K-19/E32)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n- **Estado Atual:** ANALYSIS\n## Log\n");
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Ctx\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Algo\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** algo\n");
+  const r = cli(["context", "--motor", motorDir(dest), "--for", "999"]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stdout, /não encontrada/);
+});
+
+test("kamelon context --for --json devolve as mesmas informações (K-19/E32)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n- **Estado Atual:** PLANNING\n- **Etapa Ativa:** —\n## Log\n");
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Ctx\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n- RF01 — a\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Init\n- **Status:** `[x] Concluída`\n- **Requisitos:** RF01\n- **Resultado Visível:** iniciar\n");
+  const r = cli(["context", "--motor", motorDir(dest), "--for", "1", "--json"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const j = JSON.parse(r.stdout);
+  assert.equal(j.ok, true);
+  assert.ok(j.markdown.includes("Init"));
+  assert.equal(j.stats.includesRequirements, 1);
+  assert.ok(j.stats.lines > 5);
+});
+
+test("kamelon context sem --for falha (K-19/E32)", () => {
+  const r = cli(["context"]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /informe a etapa/);
+});
