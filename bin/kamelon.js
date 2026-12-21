@@ -7,6 +7,7 @@ const { init } = require("../lib/install");
 const { validate } = require("../lib/validate");
 const { PKG_VERSION } = require("../lib/version");
 const { read: readManifest, verify, detectUserSkills, write: writeManifest } = require("../lib/manifest");
+const docs = require("../lib/core/documents");
 
 const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
@@ -828,26 +829,19 @@ async function main() {
 
       const dir = detectMotorDir(motorPath, [], process.cwd());
       const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
-      const sessionFile = path.join(wsRoot, "docs/SESSION.md");
+      const docsDir = path.join(wsRoot, "docs");
+      const sessionFile = path.join(docsDir, "SESSION.md");
       if (!fs.existsSync(sessionFile)) {
         fail("docs/SESSION.md não encontrado");
         break;
       }
 
-      const linhas = fs.readFileSync(sessionFile, "utf8").split("\n");
-      const inicio = linhas.findIndex((l) => /^##\s+Log\s*$/.test(l));
-      if (inicio < 0) {
+      const sessionInfo = docs.readers.readSession(docsDir);
+      if (!sessionInfo.log.present) {
         fail("SESSION.md sem seção '## Log'");
         break;
       }
-      let fim = linhas.length;
-      for (let i = inicio + 1; i < linhas.length; i++) {
-        if (/^#{1,6}\s/.test(linhas[i])) {
-          fim = i;
-          break;
-        }
-      }
-      const entradas = linhas.slice(inicio + 1, fim).filter((l) => l.trim());
+      const entradas = sessionInfo.log.entries;
       if (entradas.length <= keep) {
         console.log(`🦎 Kamelon log — nada a rotacionar (${entradas.length}/${keep} entradas)`);
         break;
@@ -875,8 +869,15 @@ async function main() {
         if (!fs.existsSync(arquivo)) fs.writeFileSync(arquivo, `# Log arquivado — ${ano}\n\n`);
         fs.appendFileSync(arquivo, `${ls.join("\n")}\n`);
       }
-      linhas.splice(inicio + 1, entradas.length, ...mantidas);
-      fs.writeFileSync(sessionFile, linhas.join("\n"));
+
+      // Reconstituir o SESSION.md completo (scanner devolve o Log sem edição)
+      const full = sessionInfo.fullContent ?? fs.readFileSync(sessionFile, "utf8");
+      const linhas = full.split("\n");
+      // Usar startLine/endLine do scanner
+      const novoLog = mantidas.join("\n");
+      const antes = linhas.slice(0, sessionInfo.log.startLine + 1);
+      const depois = linhas.slice(sessionInfo.log.endLine);
+      fs.writeFileSync(sessionFile, [...antes, "", novoLog, "", ...depois].join("\n"));
       console.log(`🦎 Kamelon log — ${movidas.length} entrada(s) arquivada(s), ${keep} mantida(s) no SESSION`);
       for (const [ano, ls] of porAno) console.log(`   → docs/archive/log-${ano}.md (+${ls.length})`);
       break;
@@ -1104,132 +1105,32 @@ async function main() {
       }
 
       // Só leitura: nada aqui escreve em disco.
-      const vazio = (v) =>
-        v === "" || v.startsWith("<!--") || /^pendente\.?$/i.test(v) || /^[—–-]+$|^\.{2,}$|^\?{2,}$/.test(v);
-      const docLines = (text) => (text === null ? null : text.replace(/\r?\n+$/, "").split(/\r?\n/).length);
+      const docsMeta = docs.readers.readDocsMeta(docsDir);
+      const plan = docs.readers.readPlan(docsDir);
+      const session = docs.readers.readSession(docsDir);
+      const brdInfo = docs.readers.readBrd(docsDir, plan.stages);
 
-      const docNames = ["BRD.md", "TRD.md", "PLAN.md", "SESSION.md", "CONTEXT.md"];
-      const docs = {};
-      for (const name of docNames) {
-        const p = path.join(docsDir, name);
-        if (!fs.existsSync(p)) {
-          docs[name] = { present: false, lines: null, chars: null };
-          continue;
-        }
-        const content = fs.readFileSync(p, "utf8");
-        docs[name] = { present: true, lines: docLines(content), chars: content.length };
-      }
-      const readDoc = (name) => {
-        const p = path.join(docsDir, name);
-        return fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
-      };
-      const plan = readDoc("PLAN.md");
-      const session = readDoc("SESSION.md");
-      const brd = readDoc("BRD.md");
-
-      // Plano: etapas, provas, aprovações
-      const stages = [];
-      if (plan !== null) {
-        for (const block of plan.split(/^### /m).slice(1)) {
-          const [titleLine, ...rest] = block.split("\n");
-          const body = rest.join("\n");
-          stages.push({
-            title: titleLine.trim(),
-            status: body.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] ?? null,
-            proof: (body.match(/\*\*Prova[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
-            human: (body.match(/\*\*Validação Humana[^*]*\*\*:?\s*(.*)/)?.[1] ?? "").trim(),
-            body,
-          });
-        }
-      }
-      const provas = stages.filter((s) => ["x", "~"].includes(s.status) && !vazio(s.proof)).length;
-      const aprovadas = stages.filter((s) => /^\**validada/i.test(s.human)).length;
-      const statusCount = {
-        done: stages.filter((s) => s.status === "x").length,
-        ready: stages.filter((s) => s.status === "~").length,
-        pending: stages.filter((s) => s.status === " ").length,
-      };
-
-      // Placeholders (CQ-4): comentários HTML órfãos em SESSION e PLAN
       const placeholders =
-        [session, plan].filter((c) => c !== null).reduce((n, c) => n + (c.match(/<!--\s*[^>]*-->/g) ?? []).length, 0);
+        [session.fullContent, plan.fullContent].filter((c) => c !== null)
+          .reduce((n, c) => n + docs.scanner.countPlaceholders(c ?? ""), 0);
 
-      // Requisitos do BRD e vínculo com etapas do PLAN
-      const rfNum = (s) => Number(String(s).replace(/\D/g, ""));
-      const reqIds = brd === null ? [] : [...new Set(brd.match(/RF\d+/g) ?? [])];
-      const pairs = new Set();
-      if (plan !== null) {
-        for (const s of stages) {
-          const ids = new Set((s.body.match(/RF\d+/g) ?? []).map(rfNum));
-          for (const m of s.body.matchAll(/RF(\d+)\s*[–—-]\s*(?:RF)?(\d+)/g)) {
-            const [a, b] = [Number(m[1]), Number(m[2])];
-            if (b > a && b - a < 100) for (let i = a; i <= b; i++) ids.add(i);
-          }
-          for (const id of ids) pairs.add(`${s.title}#${id}`);
-        }
-      }
-      const citados = new Set([...pairs].map((p) => rfNum(p.split("#")[1])));
-      const faltando = reqIds.filter((id) => !citados.has(rfNum(id))).sort((a, b) => rfNum(a) - rfNum(b));
-
-      // Log do SESSION: entradas, período e intervalo entre aprovações
-      const sessionLines = session === null ? [] : session.split(/\r?\n/);
-      const logStart = sessionLines.findIndex((l) => /^##\s+Log\s*$/.test(l));
-      const logLines = [];
-      if (logStart >= 0) {
-        for (let i = logStart + 1; i < sessionLines.length; i++) {
-          if (/^#{1,6}\s/.test(sessionLines[i])) break;
-          if (sessionLines[i].trim()) logLines.push(sessionLines[i].trim());
-        }
-      }
-      const dayOf = (line) => {
-        const m = line.match(/^- (\d{4})-(\d{2})-(\d{2})/);
-        if (!m) return null;
-        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000;
-      };
-      const dated = logLines.map(dayOf);
-      const validDays = dated.filter((d) => d !== null);
-      const logDates = [...new Set(validDays)].sort((a, b) => a - b);
-      const iso = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
-      const approvalDays = logLines
-        .filter((l) => /\[x\]|validada/i.test(l))
-        .map(dayOf)
-        .filter((d) => d !== null)
-        .sort((a, b) => a - b);
-      const gaps = [];
-      for (let i = 1; i < approvalDays.length; i++) gaps.push(approvalDays[i] - approvalDays[i - 1]);
-      const logInfo = {
-        present: logStart >= 0,
-        entries: logLines.length,
-        datedEntries: validDays.length,
-        malformed: logLines.length - validDays.length,
-        firstDate: logDates.length ? iso(logDates[0]) : null,
-        lastDate: logDates.length ? iso(logDates[logDates.length - 1]) : null,
-        spanDays: logDates.length >= 2 ? logDates[logDates.length - 1] - logDates[0] : null,
-        approvalEvents: approvalDays.length,
-        daysBetweenApprovals: gaps.length
-          ? {
-              avg: Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 10) / 10,
-              max: Math.max(...gaps),
-            }
-          : null,
-      };
-
-      const totals = Object.values(docs).reduce(
+      const totals = Object.values(docsMeta).reduce(
         (acc, d) => ({ lines: acc.lines + (d.lines ?? 0), chars: acc.chars + (d.chars ?? 0) }),
         { lines: 0, chars: 0 },
       );
+      const logMetrics = docs.scanner.logMetrics(session.log);
 
       if (flags.has("--json")) {
         console.log(
           JSON.stringify(
             {
               workspace: wsRoot,
-              docs,
-              plan: { stages: stages.length, status: statusCount, proofs: provas, approved: aprovadas },
+              docs: docsMeta,
+              plan: { stages: plan.stages.length, status: plan.counts, proofs: plan.counts.withProof, approved: plan.counts.approved },
               placeholders,
-              requirements: { inBrd: reqIds.length, citedInPlan: reqIds.length - faltando.length, missing: faltando },
-              references: pairs.size,
-              log: logInfo,
+              requirements: { inBrd: brdInfo.rfs.count, citedInPlan: brdInfo.cross.cited, missing: brdInfo.cross.missing },
+              references: brdInfo.cross.pairs,
+              log: logMetrics,
               totals: { lines: totals.lines, chars: totals.chars, unit: "estimate" },
             },
             null,
@@ -1239,43 +1140,44 @@ async function main() {
         break;
       }
 
+      const docNames = ["BRD.md", "TRD.md", "PLAN.md", "SESSION.md", "CONTEXT.md"];
       console.log(`🦎 Kamelon report — ${docsDir}`);
       console.log("");
       console.log("  Documentos");
       for (const name of docNames) {
-        const d = docs[name];
+        const d = docsMeta[name];
         if (d.present) console.log(`    ${name.padEnd(12)} ${String(d.lines).padStart(4)} linhas (estimativa)`);
         else console.log(`    ${name.padEnd(12)}    — (ausente)`);
       }
       console.log("");
       console.log("  Plano");
-      console.log(`    Etapas:              ${stages.length}`);
-      console.log(`      ${statusCount.done} [x] · ${statusCount.ready} [~] · ${statusCount.pending} [ ]`);
-      console.log(`    Provas registradas:  ${provas}`);
-      console.log(`    Aprovadas:           ${aprovadas}`);
+      console.log(`    Etapas:              ${plan.stages.length}`);
+      console.log(`      ${plan.counts.done} [x] · ${plan.counts.ready} [~] · ${plan.counts.pending} [ ]`);
+      console.log(`    Provas registradas:  ${plan.counts.withProof}`);
+      console.log(`    Aprovadas:           ${plan.counts.approved}`);
       console.log(`    Placeholders:        ${placeholders}`);
       console.log("");
       console.log("  Rastreabilidade");
-      console.log(`    Requisitos no BRD:   ${reqIds.length}`);
+      console.log(`    Requisitos no BRD:   ${brdInfo.rfs.count}`);
       console.log(
-        `    Citados no PLAN:     ${reqIds.length - faltando.length}/${reqIds.length}${faltando.length ? ` (faltam: ${faltando.join(", ")})` : ""}`,
+        `    Citados no PLAN:     ${brdInfo.cross.cited}/${brdInfo.rfs.count}${brdInfo.cross.missing.length ? ` (faltam: ${brdInfo.cross.missing.join(", ")})` : ""}`,
       );
-      console.log(`    Vínculos etapa→RF:   ${pairs.size}`);
+      console.log(`    Vínculos etapa→RF:   ${brdInfo.cross.pairs}`);
       console.log("");
       console.log("  Log do SESSION");
-      if (!logInfo.present) {
+      if (!session.log.present) {
         console.log("    seção '## Log' ausente — intervalo entre aprovações indisponível");
       } else {
-        console.log(`    Entradas:            ${logInfo.entries}`);
+        console.log(`    Entradas:            ${logMetrics.entries}`);
         console.log(
-          `    Período:             ${logInfo.firstDate ?? "—"} → ${logInfo.lastDate ?? "—"}${
-            logInfo.spanDays !== null ? ` (${logInfo.spanDays} dia(s))` : ""
+          `    Período:             ${logMetrics.firstDate ?? "—"} → ${logMetrics.lastDate ?? "—"}${
+            logMetrics.spanDays !== null ? ` (${logMetrics.spanDays} dia(s))` : ""
           }`,
         );
         console.log(
           `    Entre aprovações:    ${
-            logInfo.daysBetweenApprovals
-              ? `média ${logInfo.daysBetweenApprovals.avg} dia(s) · máx ${logInfo.daysBetweenApprovals.max} dia(s) (${logInfo.approvalEvents} evento(s))`
+            logMetrics.daysBetweenApprovals
+              ? `média ${logMetrics.daysBetweenApprovals.avg} dia(s) · máx ${logMetrics.daysBetweenApprovals.max} dia(s) (${logMetrics.approvalEvents} evento(s))`
               : "indisponível (menos de 2 aprovações datadas)"
           }`,
         );
@@ -1311,51 +1213,37 @@ async function main() {
 
       // Detectar workspace root: se motor termina em /Kamelon, pai é workspace
       const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
 
       console.log(`🦎 Kamelon status — ${dir}`);
       console.log(`   Versão:  ${manifest.version}`);
       console.log(`   Motor:   ${manifest.installedAt ? "instalado" : "desconhecido"}`);
 
       // docs/SESSION.md (no workspace root)
-      const sessionFile = path.join(wsRoot, "docs/SESSION.md");
+      const sessionFile = path.join(docsDir, "SESSION.md");
       if (fs.existsSync(sessionFile)) {
-        const sessionContent = fs.readFileSync(sessionFile, "utf8");
-        const campo = (nome) => {
-          const m = sessionContent.match(new RegExp(`\\*\\*${nome}:\\*\\*\\s*(.*)`));
-          return m ? m[1].trim().replace(/`/g, "") : "";
-        };
-        const corta = (v, n = 72) => (v.length > n ? `${v.slice(0, n - 1)}…` : v);
-        const fase = campo("Estado Atual") || "desconhecida";
-        const etapa = campo("Etapa Ativa");
-        const ultima = campo("Última Ação");
-        const prova = campo("Prova da Etapa");
+        const ses = docs.readers.readSession(docsDir);
+        const corta = (v, n = 72) => (v && v.length > n ? `${v.slice(0, n - 1)}…` : v ?? "");
+        const fase = ses.meta.phase || "desconhecida";
+        const etapa = ses.meta.activeStep;
         console.log(`   Sessão:  ${fase}${etapa && etapa !== "—" ? ` · etapa ${etapa}` : ""}`);
-        if (ultima && ultima !== "—") console.log(`   Última:  ${corta(ultima)}`);
-        if (prova && prova !== "—") console.log(`   Prova:   ${corta(prova)}`);
+        if (ses.meta.lastAction && ses.meta.lastAction !== "—") console.log(`   Última:  ${corta(ses.meta.lastAction)}`);
+        if (ses.meta.lastProof && ses.meta.lastProof !== "—") console.log(`   Prova:   ${corta(ses.meta.lastProof)}`);
       } else {
         console.log("   Sessão:  nenhuma sessão ativa (docs/SESSION.md não encontrado)");
       }
 
-      // docs/CONTEXT.md (no workspace root)
-      const contextFile = path.join(wsRoot, "docs/CONTEXT.md");
-      if (fs.existsSync(contextFile)) {
-        const linhas = fs.readFileSync(contextFile, "utf8").split("\n").length;
-        const adrsDir = path.join(wsRoot, "docs/adr");
-        const adrs = fs.existsSync(adrsDir)
-          ? fs.readdirSync(adrsDir).filter((f) => f.endsWith(".md")).length
-          : 0;
-        console.log(`   Contexto: ${linhas} linha(s)${adrs ? ` · ${adrs} ADR(s) em docs/adr/` : ""}`);
+      // docs/CONTEXT.md
+      const ctx = docs.readers.readContext(docsDir);
+      if (ctx.lines !== null) {
+        console.log(`   Contexto: ${ctx.lines} linha(s)${ctx.adrCount ? ` · ${ctx.adrCount} ADR(s) em docs/adr/` : ""}`);
       }
 
-      // docs/PLAN.md (no workspace root)
-      const planFile = path.join(wsRoot, "docs/PLAN.md");
-      if (fs.existsSync(planFile)) {
-        const blocos = fs.readFileSync(planFile, "utf8").split(/^### /m).slice(1);
-        const contar = (s) => blocos.filter((b) => b.match(/\*\*Status:\*\*\s*`?\[(.)\]/)?.[1] === s).length;
-        const feitas = contar("x");
-        const prontas = contar("~");
-        const pendentes = contar(" ");
-        console.log(`   Plano:   ${blocos.length} etapa(s) — ${feitas} [x] · ${prontas} [~] · ${pendentes} [ ]`);
+      // docs/PLAN.md
+      const docPlan = docs.readers.readPlan(docsDir);
+      const planFile = path.join(docsDir, "PLAN.md");
+      if (docPlan.fullContent !== null) {
+        console.log(`   Plano:   ${docPlan.stages.length} etapa(s) — ${docPlan.counts.done} [x] · ${docPlan.counts.ready} [~] · ${docPlan.counts.pending} [ ]`);
       } else {
         console.log("   Plano:   nenhum plano (docs/PLAN.md não encontrado)");
       }
