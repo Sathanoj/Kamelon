@@ -111,11 +111,27 @@ $ npm run check → test 60/0 (1 skip de rede) · validate 45/0 · release-check
 ```
 `--json` devolve o mesmo relatório em formato estável (`totals.unit: "estimate"`). Fora do gate (`check`): comando sob demanda. Sem `## Log`, o relatório declara "seção '## Log' ausente" em vez de inventar intervalo. ✅ **Aprovada em 2026-12-20** — baseline registrado; E30 liberada.
 
-### [ ] E30 — K-19/E2: Camada Documental (extração)
+### [~] E30 — K-19/E2: Camada Documental (extração)
 **Dependências:** E29
 **Descrição:** Criar `lib/core/documents/` — section scanner orientado ao formato atual (cabeçalhos, blocos `### `, campos `- **Campo:** valor`, `## Log`, posições de linha) + leitores (`readSession`, `readPlan`, `findStep`, `findRequirement`). `check-docs`, `status`, `log rotate` e `cycle archive` passam a usá-la. Sem AST, sem dependência.
 **Critério:** 60 testes existentes verdes sem mudança de comportamento · `bin/kamelon.js` encolhe · `lib/core/documents/` não importa nada de `bin/`
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ ls lib/core/documents/
+index.js  readers.js  scanner.js   # 3 módulos, 490 linhas totais
+
+$ node -e "const d=require('./lib/core/documents'); console.log('scanner:', Object.keys(d.scanner).length, '| readers:', Object.keys(d.readers).length)"
+scanner: 15 | readers: 7   # 22 exports, sem fs nem path no scanner
+
+$ npm run check
+  test: 60/0 (1 skip de rede) · validate: 45/0 · release-check: 130/0
+
+$ node bin/kamelon.js report --motor ../pingpong/Kamelon | diff - /tmp/opencode/report-pingpong.txt
+  # saída idêntica — nenhuma divergência
+$ node bin/kamelon.js status --motor ../kamelon-page/Kamelon
+  # Sessão, Plano, Contexto — tudo lê via módulo, mesma saída
+```
+⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E31 — K-19/E3: `kamelon audit`
 **Dependências:** E30
