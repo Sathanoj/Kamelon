@@ -931,3 +931,102 @@ test("kamelon report: flag desconhecida falha e --help existe (K-19/E29)", () =>
   assert.equal(help.status, 0);
   assert.match(help.stdout, /Uso: kamelon report/);
 });
+
+function setupAuditProject(dest) {
+  cli(["init", dest]);
+  // Cria uma etapa com Arquivos permitidos
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão Kamelon\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n\n## Log\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# Negócio\n\n- RF01\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# Técnico\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    [
+      "# Plano",
+      "",
+      "### Etapa 1: Teste",
+      '- **Status:** `[ ] Pendente`',
+      "- **Arquivos permitidos:**",
+      "  - src/main.js",
+      "  - README.md",
+      "- **Resultado Visível:** algo",
+      "",
+      "### Etapa 2: Outra",
+      '- **Status:** `[ ] Pendente`',
+      "- **Resultado Visível:** outra",
+    ].join("\n"),
+  );
+  return dest;
+}
+
+test("kamelon audit --begin cria snapshot (K-19/E31)", () => {
+  const dest = setupAuditProject(tmpDir());
+  const r = cli(["audit", "--motor", motorDir(dest), "--begin"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Snapshot salvo/);
+  const snap = path.join(dest, "docs", ".kamelon-snapshot.json");
+  assert.ok(fs.existsSync(snap), "snapshot.json deve existir");
+  const data = JSON.parse(read(snap));
+  assert.equal(data.stage, "Etapa 1: Teste");
+  assert.ok(data.files);
+  assert.ok(Object.keys(data.files).length > 0);
+});
+
+test("kamelon audit --begin + --end com escopo declarado retorna MATCH (K-19/E31)", () => {
+  const dest = setupAuditProject(tmpDir());
+  const begin = cli(["audit", "--motor", motorDir(dest), "--begin"]);
+  assert.equal(begin.status, 0);
+  const end = cli(["audit", "--motor", motorDir(dest), "--end"]);
+  assert.equal(end.status, 0, end.stdout + end.stderr);
+  assert.match(end.stdout, /MATCH/);
+  assert.match(end.stdout, /Status:\s+ok/);
+  const snap = path.join(dest, "docs", ".kamelon-snapshot.json");
+  assert.ok(!fs.existsSync(snap), "snapshot deve ser removido após --end");
+});
+
+test("kamelon audit: sem snapshot retorna PARTIAL (K-19/E31)", () => {
+  const dest = setupAuditProject(tmpDir());
+  // Sem --begin, só --end
+  const r = cli(["audit", "--motor", motorDir(dest), "--end"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /PARTIAL/);
+  assert.match(r.stdout, /Nenhum snapshot encontrado/);
+});
+
+test("kamelon audit --help mostra ajuda (K-19/E31)", () => {
+  const r = cli(["audit", "--help"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Uso: kamelon audit/);
+});
+
+test("kamelon audit: flag desconhecida falha (K-19/E31)", () => {
+  const r = cli(["audit", "--nada"]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /flag desconhecida/);
+});
+
+test("kamelon audit: sem 'Arquivos permitidos' retorna PARTIAL/NOT_AVAILABLE (K-19/E31)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  fs.writeFileSync(
+    path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n\n## Log\n"
+  );
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Ctx\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Sem escopo\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** algo\n"
+  );
+  const b = cli(["audit", "--motor", motorDir(dest), "--begin"]);
+  assert.equal(b.status, 0);
+  const e = cli(["audit", "--motor", motorDir(dest), "--end"]);
+  assert.equal(e.status, 0, e.stdout + e.stderr);
+  assert.match(e.stdout, /PARTIAL/);
+  assert.match(e.stdout, /NOT_AVAILABLE/);
+  assert.match(e.stdout, /A etapa não declara/);
+});
