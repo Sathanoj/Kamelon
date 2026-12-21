@@ -1,6 +1,6 @@
 # K-23 — `kamelon context --for <etapa>`: pacote fatiado em vez de leitura integral
 
-- **Status:** em execução — entrega pronta (aguardando aceite)
+- **Status:** corrigida — aprovada em 2026-12-21
 - **Severidade:** médio
 - **Arquivos:** `bin/kamelon.js`, `lib/core/context/` (novo), `test/kamelon.test.js`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E32`

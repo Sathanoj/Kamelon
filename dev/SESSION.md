@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E32** entregue — `kamelon context --for <etapa>` com suporte a número/substring, inclusão de RFs do BRD e ADRs referenciados, medição de tamanho.
+**Última Ação:** **E32** aprovada pelo humano; K-23 corrigida e arquivada. Liberada E33 (`step submit|approve|reject`).
 **Prova:** `test` 71/0 · `validate` 45/0 · `release-check` 136/0
 
 ---
@@ -17,7 +17,7 @@
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
-| K-23 | `kamelon context --for` (E32) | médio | entrega pronta — aguardando aceite |
+| K-23 | `kamelon context --for` (E32) | médio | corrigida e arquivada |
 | K-24 | `step submit/approve/reject` (E33) | alto | decidida |
 | K-25 | `@kamelon/mcp` leitura (E34) | médio | decidida |
 | K-26 | MCP escrita `submit` (E35) | baixo | decidida |
@@ -35,3 +35,4 @@
 - 2026-12-20 · Etapa 30 (K-21) [~] · entregue — lib/core/documents/ com scanner + readers, 5 comandos refatorados, saída idêntica
 - 2026-12-21 · Etapa 30 (K-21) [x] · validada — E31 liberada
 - 2026-12-21 · Etapa 32 (K-23) [~] · entregue — kamelon context --for com RFs e ADRs
+- 2026-12-21 · Etapa 32 (K-23) [x] · validada — E33 liberada
