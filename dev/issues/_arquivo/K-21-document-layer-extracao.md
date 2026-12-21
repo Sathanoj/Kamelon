@@ -1,6 +1,6 @@
 # K-21 — Document Layer: extrair os parsers que já existem
 
-- **Status:** em execução — entrega pronta (aguardando aceite)
+- **Status:** corrigida — aprovada em 2026-12-21
 - **Severidade:** alto
 - **Arquivos:** `lib/core/documents/` (novo), `bin/kamelon.js`, `test/kamelon.test.js`, `test/fixtures/`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E30`

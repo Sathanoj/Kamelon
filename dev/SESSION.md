@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E30** entregue — `lib/core/documents/` com scanner puro (15 funções, zero `fs`) + readers (7 funções, com I/O). Todos os 5 comandos (`check-docs`, `status`, `log rotate`, `cycle archive`, `report`) refatorados para usar o módulo. Saída idêntica validada via diff nos projetos reais.
-**Prova:** `test` 60/0 (1 skip de rede) · `validate` 45/0 · `release-check` 130/0 · `report` pingpong diffs idênticos · `lib/core/documents/` 490 linhas, zero deps
+**Última Ação:** **E30** aprovada pelo humano (`[x]`); K-21 corrigida e arquivada.
+**Prova:** `test` 60/0 · `validate` 45/0 · `release-check` 130/0 · saída idêntica nos projetos reais
 
 ---
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
-| K-21 | Document Layer — extrair parsers (E30) | alto | entrega pronta — aguardando aceite |
+| K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | decidida |
 | K-23 | `kamelon context --for` (E32) | médio | decidida |
 | K-24 | `step submit/approve/reject` (E33) | alto | decidida |
@@ -33,3 +33,4 @@
 - 2026-12-20 · Etapa 29 (K-20) [~] · entregue — `kamelon report` v0, baseline registrado (pingpong 853 linhas · kamelon-page 295 linhas)
 - 2026-12-20 · Etapa 29 (K-20) [x] · validada
 - 2026-12-20 · Etapa 30 (K-21) [~] · entregue — lib/core/documents/ com scanner + readers, 5 comandos refatorados, saída idêntica
+- 2026-12-21 · Etapa 30 (K-21) [x] · validada — E31 liberada
