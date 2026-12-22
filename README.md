@@ -108,6 +108,9 @@ Ou edite manualmente seu `.vscode/settings.json` incluindo:
 | `kamelon report [dir] [--json]` | contagens só de leitura dos docs — baseline (etapas, provas, placeholders, RF, tempo entre aprovações); linhas são estimativa |
 | `kamelon audit [dir] [--begin\|--end]` | auditoria Git: fotografia vs escopo da etapa (K-19); `--begin` salva, `--end` compara |
 | `kamelon context [dir] --for <etapa>` | pacote de contexto fatiado: etapa + RFs + ADRs + estado (K-19) |
+| `kamelon step submit <etapa>` | registra a prova e marca etapa como `[~]` (K-19) |
+| `kamelon step approve <etapa>` | aprova como `[x]` com confirmação interativa (K-19) |
+| `kamelon step reject <etapa>` | reprova com `--reason` e volta para `[ ]` (K-19) |
 | `kamelon cycle archive <nome>` | arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<data>-<nome>/` |
 | `kamelon log rotate [n]` | move o diário antigo do `SESSION.md` para `docs/archive/log-<ano>.md` (mantém as últimas 40) |
 | `kamelon render [--target t]` | gera integrações (OpenCode, Claude, VS Code, GitHub) a partir de `integrations/kamelon.json` |
