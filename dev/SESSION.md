@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E33** entregue — `kamelon step submit|approve|reject` com escrita atômica, hash otimista, conflito detection e confirmação interativa.
+**Última Ação:** **E33** aprovada pelo humano; K-24 corrigida e arquivada. Liberada E34 (`@kamelon/mcp` leitura).
 **Prova:** `test` 80/0 · `validate` 45/0 · `release-check` 139/0
 
 ---
@@ -18,7 +18,7 @@
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
 | K-23 | `kamelon context --for` (E32) | médio | corrigida e arquivada |
-| K-24 | `step submit/approve/reject` (E33) | alto | entrega pronta — aguardando aceite |
+| K-24 | `step submit/approve/reject` (E33) | alto | corrigida e arquivada |
 | K-25 | `@kamelon/mcp` leitura (E34) | médio | decidida |
 | K-26 | MCP escrita `submit` (E35) | baixo | decidida |
 
@@ -37,3 +37,4 @@
 - 2026-12-21 · Etapa 32 (K-23) [~] · entregue — kamelon context --for com RFs e ADRs
 - 2026-12-21 · Etapa 32 (K-23) [x] · validada — E33 liberada
 - 2026-12-22 · Etapa 33 (K-24) [~] · entregue — step submit/approve/reject com hash e conflito
+- 2026-12-22 · Etapa 33 (K-24) [x] · validada — E34 liberada
