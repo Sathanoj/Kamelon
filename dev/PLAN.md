@@ -193,7 +193,7 @@ $ npm run check → test 80/0 · validate 45/0 · release-check 139/0
 ```
 `step approve` com `--yes` ignora confirmação interativa. Sem `--yes` em terminal não-TTY, exige `--yes`. `step reject` exige `--reason`. ✅ **Aprovada em 2026-12-22** — E34 liberada.
 
-### [~] E34 — K-19/E6: MCP de leitura (pacote separado)
+### [x] E34 — K-19/E6: MCP de leitura (pacote separado)
 **Dependências:** E32, E33
 **Descrição:** `@kamelon/mcp` com o SDK oficial, expondo `status`, `step` e `context` sobre os mesmos casos de uso. `kamelon render` ganha target `mcp`.
 **Critério:** agente consulta estado/etapa/contexto sem ler quatro arquivos · pacote principal continua zero-dependência · `npm test` do motor não exige o adaptador
@@ -216,7 +216,7 @@ $ npm run check → test 80/0 · validate 45/0 · release-check 139/0
 $ ls packages/mcp/
   package.json  server.js  node_modules/  # pacote separado, não entra no tarball do motor
 ```
-`--motor` e `--docs` configuram o servidor. 3 ferramentas: `kamelon_status`, `kamelon_context`, `kamelon_report`. Saída markdown (ou JSON com `format: "json"`). ⏳ Entrega pronta — aguardando aceite humano.
+`--motor` e `--docs` configuram o servidor. 3 ferramentas: `kamelon_status`, `kamelon_context`, `kamelon_report`. Saída markdown (ou JSON com `format: "json"`). ✅ **Aprovada em 2026-12-22** — E35 liberada.
 
 ### [ ] E35 — K-19/E7: MCP de escrita
 **Dependências:** E34

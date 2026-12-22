@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E34** entregue — `@kamelon/mcp` (pacote separado, SDK oficial) com 3 ferramentas de leitura; `render --target mcp`; `kamelon.json` atualizado.
+**Última Ação:** **E34** aprovada pelo humano; K-25 corrigida e arquivada. Liberada E35 (MCP escrita `submit`).
 **Prova:** `test` 80/0 · `validate` 45/0 · `release-check` 139/0
 
 ---
@@ -19,7 +19,7 @@
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
 | K-23 | `kamelon context --for` (E32) | médio | corrigida e arquivada |
 | K-24 | `step submit/approve/reject` (E33) | alto | corrigida e arquivada |
-| K-25 | `@kamelon/mcp` leitura (E34) | médio | entrega pronta — aguardando aceite |
+| K-25 | `@kamelon/mcp` leitura (E34) | médio | corrigida e arquivada |
 | K-26 | MCP escrita `submit` (E35) | baixo | decidida |
 
 **Corrigidas aguardando confirmação remota:** K-22 (CI × tag antiga), K-23 (ecossistema motor-dev).
@@ -39,3 +39,4 @@
 - 2026-12-22 · Etapa 33 (K-24) [~] · entregue — step submit/approve/reject com hash e conflito
 - 2026-12-22 · Etapa 33 (K-24) [x] · validada — E34 liberada
 - 2026-12-22 · Etapa 34 (K-25) [~] · entregue — @kamelon/mcp com 3 ferramentas, render target mcp
+- 2026-12-22 · Etapa 34 (K-25) [x] · validada — E35 liberada

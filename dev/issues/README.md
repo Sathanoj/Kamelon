@@ -25,19 +25,18 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
+| K-26 | MCP escrita (`submit`) | baixo | decidida (E35) |
 
-### Ciclo K-19 — uma issue por etapa do roadmap
+### Ciclo K-19 — histórico do roadmap (E29–E34 concluídas e arquivadas)
 
 | ID | Título | Etapa | Depende de | Status |
 |----|--------|-------|-----------|--------|
-| K-20 | `kamelon report` v0: baseline antes de mudar | E29 | — | decidida |
-| K-21 | Document Layer: extrair os parsers existentes | E30 | K-20 | decidida |
-| K-22 | `kamelon audit`: o que mudou × escopo da etapa | E31 | K-21 | decidida |
-| K-23 | `kamelon context --for <etapa>`: pacote fatiado | E32 | K-21 | decidida |
-| K-24 | `step submit\|approve\|reject`: escrita e aprovação | E33 | K-22 | decidida |
-| K-25 | `@kamelon/mcp` leitura: estado sem ler 4 arquivos | E34 | K-23, K-24 | decidida |
-| K-26 | MCP escrita (`submit`): só após medir uso | E35 | K-25 | decidida |
+| K-20 | `kamelon report` v0: baseline antes de mudar | E29 | — | arquivada |
+| K-21 | Document Layer: extrair os parsers existentes | E30 | K-20 | arquivada |
+| K-22 | `kamelon audit`: o que mudou × escopo da etapa | E31 | K-21 | arquivada |
+| K-23 | `kamelon context --for <etapa>`: pacote fatiado | E32 | K-21 | arquivada |
+| K-24 | `step submit\|approve\|reject`: escrita e aprovação | E33 | K-22 | arquivada |
+| K-25 | `@kamelon/mcp` leitura: estado sem ler 4 arquivos | E34 | K-23, K-24 | arquivada |
 
 > Decisões que governam a bateria: `dev/evolucao-MCP/DECISOES.md` (D1–D10). Ordem inegociável: baseline → refatoração → auditoria → contexto → escrita → MCP.
 

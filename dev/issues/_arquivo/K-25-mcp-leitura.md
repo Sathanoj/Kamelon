@@ -1,6 +1,6 @@
 # K-25 — `@kamelon/mcp` leitura: estado e contexto sem ler quatro arquivos
 
-- **Status:** em execução — entrega pronta (aguardando aceite)
+- **Status:** corrigida — aprovada em 2026-12-22
 - **Severidade:** médio
 - **Arquivos:** `packages/mcp/` (novo pacote), `integrations/kamelon.json`, `lib/install.js`, `test/kamelon.test.js`, `scripts/release-check.js`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E34`
