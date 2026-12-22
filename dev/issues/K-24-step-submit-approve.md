@@ -1,6 +1,6 @@
 # K-24 — `kamelon step submit|approve|reject`: escrita segura e aprovação rastreável
 
-- **Status:** decidida
+- **Status:** em execução — entrega pronta (aguardando aceite)
 - **Severidade:** alto
 - **Arquivos:** `bin/kamelon.js`, `lib/core/documents/` (writer), `.agents/protocols/04-execution/SKILL.md`, `test/kamelon.test.js`
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E33`

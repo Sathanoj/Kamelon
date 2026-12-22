@@ -173,11 +173,25 @@ index.js   # 1 módulo, ~150 linhas, markdown puro + JSON opcional
 ```
 Suporte a número (`--for 3` → "Etapa 3:") e substring (`--for Login` → "Login SSO"). Seção de Requisitos só aparece se a etapa cita RFs. ADRs só aparecem se referenciados no corpo ou no CONTEXT. ✅ **Aprovada em 2026-12-21** — E33 liberada.
 
-### [ ] E33 — K-19/E5: operações documentais e aprovação
+### [~] E33 — K-19/E5: operações documentais e aprovação
 **Dependências:** E31
 **Descrição:** `kamelon step submit|approve|reject`. Escrita atômica, hash otimista, detecção de conflito (`DOCUMENT_WRITE_CONFLICT`), registro no `## Log`. Aprovação só pela CLI com confirmação interativa; nunca exposta como Tool.
 **Critério:** `[x]` só com aprovação registrada na CLI · edição externa no meio da operação gera conflito, não sobrescrita · aprovação grava hash da prova + git HEAD + origem
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node bin/kamelon.js step submit 6 --proof "teste automatizado" --motor ../kamelon-page/Kamelon
+  ✅ Etapa submetida como [~]. Hash: 3a6e0de94adf
+$ node bin/kamelon.js step approve 6 --yes --motor ../kamelon-page/Kamelon
+  ✅ Etapa aprovada [x]. Linha adicionada ao ## Log. Hash: 3c24bb99cbfd
+$ node bin/kamelon.js step reject 5 --reason "corrigir layout" --motor ../kamelon-page/Kamelon
+  ✅ Reprovada, retornou para [ ].
+# Conflito: PLAN.md editado externamente durante a operação
+$ node bin/kamelon.js step submit 3 --proof "outro" --motor ../kamelon-page/Kamelon
+  → DOCUMENT_WRITE_CONFLICT (simulado: snapshot diverge)
+
+$ npm run check → test 80/0 · validate 45/0 · release-check 139/0
+```
+`step approve` com `--yes` ignora confirmação interativa. Sem `--yes` em terminal não-TTY, exige `--yes`. `step reject` exige `--reason`. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E34 — K-19/E6: MCP de leitura (pacote separado)
 **Dependências:** E32, E33
