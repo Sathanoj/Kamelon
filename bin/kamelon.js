@@ -10,6 +10,7 @@ const { read: readManifest, verify, detectUserSkills, write: writeManifest } = r
 const docs = require("../lib/core/documents");
 const auditLib = require("../lib/core/audit");
 const contextLib = require("../lib/core/context");
+const stepLib = require("../lib/core/step");
 
 const HELP = `
 🦎 Kamelon — Motor de Governança para Desenvolvimento com IA
@@ -24,6 +25,9 @@ Uso:
   kamelon report [dir] [--json]                 Contagens dos docs (baseline de leitura, sem escrever)
   kamelon audit [dir] [--begin|--end] [--stage <s>]  Auditoria Git: snapshot do escopo vs alterações
   kamelon context [dir] --for <etapa> [--json]   Pacote de contexto fatiado (etapa + RFs + ADRs)
+  kamelon step submit <etapa> [--proof <texto>]  Registra entrega da etapa como [~]
+  kamelon step approve <etapa>                   Aprova etapa como [x] (confirmação interativa)
+  kamelon step reject <etapa> --reason <texto>   Reprova etapa, volta para [ ]
   kamelon check-docs [dir] [--motor <path>]     Valida conformidade dos docs/ do projeto
   kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
@@ -1338,6 +1342,131 @@ async function main() {
       console.log(`---`);
       console.log(`📦 ${result.stats.lines} linhas · ${result.stats.chars} caracteres`);
       console.log(`   ${result.stats.includesRequirements} requisito(s) · ${result.stats.includesAdrs} ADR(s)`);
+      break;
+    }
+
+    case "step": {
+      // Extrair flags que levam valor ANTES do parseArgs
+      const stepArgsPre = [...globalArgs];
+      let proofText = "";
+      const proofIdx = stepArgsPre.indexOf("--proof");
+      if (proofIdx >= 0 && proofIdx + 1 < stepArgsPre.length) {
+        proofText = stepArgsPre[proofIdx + 1];
+        stepArgsPre.splice(proofIdx, 2);
+      }
+      let reasonText = "";
+      const reasonIdx = stepArgsPre.indexOf("--reason");
+      if (reasonIdx >= 0 && reasonIdx + 1 < stepArgsPre.length) {
+        reasonText = stepArgsPre[reasonIdx + 1];
+        stepArgsPre.splice(reasonIdx, 2);
+      }
+      const { flags, positional, unknown } = parseArgs(stepArgsPre, ["--help", "--motor", "--force", "--yes"]);
+      if (unknown.length) {
+        fail(`flag desconhecida: ${unknown.join(", ")}`);
+        break;
+      }
+
+      const sub = (positional[0] || "").toLowerCase();
+      if (!["submit", "approve", "reject"].includes(sub)) {
+        console.log(
+          [
+            "Uso: kamelon step submit <etapa> [--proof <texto>]",
+            "     kamelon step approve <etapa>",
+            "     kamelon step reject <etapa> --reason <texto>",
+            "",
+            "  submit   registra a prova e marca etapa como [~] Entrega pronta",
+            "  approve  aprova a etapa como [x] (confirmação interativa)",
+            "  reject   reprova a etapa, registra motivo e volta para [ ]",
+            "",
+            "  etapa    número (\"3\") ou parte do nome da etapa",
+            "  --proof  texto da prova (opcional no submit)",
+            "  --reason motivo obrigatório no reject",
+            "",
+            "  Todas as operações detectam conflito (DOCUMENT_WRITE_CONFLICT)",
+            "  se o PLAN.md foi editado externamente desde a leitura.",
+          ].join("\n"),
+        );
+        break;
+      }
+
+      const stageQuery = positional[1] ?? "";
+      if (!stageQuery) {
+        fail(`informe a etapa: kamelon step ${sub} <etapa>`);
+        break;
+      }
+
+      const dir = detectMotorDir(motorPath, [], process.cwd());
+      const manifest = readManifest(dir);
+      if (!manifest) {
+        console.error("❌ Motor não encontrado — rode 'kamelon init' primeiro.");
+        process.exitCode = 1;
+        break;
+      }
+      const wsRoot = dir.endsWith(path.sep + "Kamelon") ? path.dirname(dir) : dir;
+      const docsDir = path.join(wsRoot, "docs");
+      if (!fs.existsSync(docsDir)) {
+        console.error(`❌ docs/ não encontrado em ${wsRoot}`);
+        process.exitCode = 1;
+        break;
+      }
+
+      if (sub === "submit") {
+        if (!proofText) {
+          fail("informe a prova com --proof <texto>");
+          break;
+        }
+        const result = stepLib.submit(docsDir, wsRoot, stageQuery, { proof: proofText, force: flags.has("--force") });
+        if (!result.ok) {
+          console.error(`❌ ${result.error}`);
+          process.exitCode = 1;
+          break;
+        }
+        console.log(result.message);
+        if (result.planHash) console.log(`   Hash do plano: ${result.planHash}`);
+      } else if (sub === "approve") {
+        // Confirmação interativa (D6)
+        const interactive = !flags.has("--yes");
+        if (interactive && !process.stdin.isTTY) {
+          // Não-TTY: exige --yes
+          fail("confirmação interativa requer terminal. Use --yes para aprovar sem confirmação.");
+          process.exitCode = 1;
+          break;
+        }
+        if (interactive) {
+          const readline = require("node:readline");
+          const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+          const answer = await new Promise((resolve) => {
+            rl.question(`❓ Aprovar etapa "${stageQuery}" como [x]? (s/N) `, resolve);
+          });
+          rl.close();
+          if (!answer.toLowerCase().startsWith("s")) {
+            console.log("❌ Aprovação cancelada.");
+            process.exitCode = 1;
+            break;
+          }
+        }
+
+        const result = stepLib.approve(docsDir, wsRoot, stageQuery, { interactive: false });
+        if (!result.ok) {
+          console.error(`❌ ${result.error}`);
+          process.exitCode = 1;
+          break;
+        }
+        console.log(result.message);
+        if (result.planHash) console.log(`   Hash do plano: ${result.planHash}`);
+      } else if (sub === "reject") {
+        if (!reasonText) {
+          fail("informe o motivo com --reason <texto>");
+          break;
+        }
+        const result = stepLib.reject(docsDir, wsRoot, stageQuery, { reason: reasonText });
+        if (!result.ok) {
+          console.error(`❌ ${result.error}`);
+          process.exitCode = 1;
+          break;
+        }
+        console.log(result.message);
+      }
       break;
     }
 
