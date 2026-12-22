@@ -1,0 +1,15 @@
+{
+  "name": "@kamelon/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP adaptador do Motor Kamelon — consulta estado e contexto sem ler arquivos (K-19/E34)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  }
+}
