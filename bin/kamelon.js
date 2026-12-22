@@ -913,7 +913,7 @@ async function main() {
         break;
       }
       if (flags.has("--help")) {
-        console.log(`Uso: kamelon render [--target <t>] [--out <dir>] [--dry-run] [--force]\n\n  --target  alvo(s) separado(s) por vírgula: opencode,claude,vscode,github,all (default: all)\n  --out     diretório de saída (default: diretório atual)\n  --dry-run mostra o plano, sem escrever\n  --force   sobrescreve arquivo divergente (sem ele, divergência vira conflito)`);
+        console.log(`Uso: kamelon render [--target <t>] [--out <dir>] [--dry-run] [--force]\n\n  --target  alvo(s) separado(s) por vírgula: opencode,claude,vscode,github,mcp,all (default: all)\n  --out     diretório de saída (default: diretório atual)\n  --dry-run mostra o plano, sem escrever\n  --force   sobrescreve arquivo divergente (sem ele, divergência vira conflito)`);
         break;
       }
 
@@ -937,7 +937,7 @@ async function main() {
       // Determina workspace root
       const wsRoot = outDir ? path.resolve(outDir) : process.cwd();
 
-      const validTargets = ["opencode", "claude", "vscode", "github", "all"];
+      const validTargets = ["opencode", "claude", "vscode", "github", "mcp", "all"];
       for (const t of targets) {
         if (!validTargets.includes(t)) {
           fail(`target inválido: ${t} (válidos: ${validTargets.join(", ")})`);
@@ -945,7 +945,7 @@ async function main() {
         }
       }
 
-      const toRender = targets.includes("all") ? ["opencode", "claude", "vscode", "github"] : targets;
+      const toRender = targets.includes("all") ? ["opencode", "claude", "vscode", "github", "mcp"] : targets;
       const summary = { added: 0, updated: 0, skipped: 0, conflicts: 0 };
       let planned = 0;
 
@@ -1056,6 +1056,19 @@ async function main() {
               const fileName = `${p.id}-${p.name}.instructions.md`;
               writeTarget(path.join(wsRoot, tc.outputDir, fileName), content);
             }
+            break;
+          }
+          case "mcp": {
+            // Gera ou atualiza o plugin.json do Claude Code com o servidor MCP
+            const mcpPlugin = {
+              name: tc.pluginName,
+              description: "MCP adaptador do Motor Kamelon — consulta estado e contexto sem ler arquivos",
+              server: {
+                command: "node",
+                args: [tc.serverScript, "--motor", path.join(wsRoot, "Kamelon"), "--docs", path.join(wsRoot, "docs")],
+              },
+            };
+            writeTarget(path.join(wsRoot, tc.pluginOutput), JSON.stringify(mcpPlugin, null, 2));
             break;
           }
         }

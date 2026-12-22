@@ -51,6 +51,12 @@
     "github": {
       "enabled": true,
       "outputDir": ".github/instructions"
+    },
+    "mcp": {
+      "enabled": true,
+      "pluginOutput": ".claude-plugin/plugins/kamelon/.claude-plugin/plugin.json",
+      "serverScript": "Kamelon/packages/mcp/server.js",
+      "pluginName": "kamelon-mcp"
     }
   }
 }
