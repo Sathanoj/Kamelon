@@ -1103,3 +1103,108 @@ test("kamelon context sem --for falha (K-19/E32)", () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /informe a etapa/);
 });
+
+function setupStepProject(dest) {
+  cli(["init", dest]);
+  fs.writeFileSync(path.join(dest, "docs", "SESSION.md"),
+    "# Sessão\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** 1\n## Log\n- 2026-12-22 · Etapa anterior [x]\n");
+  fs.writeFileSync(path.join(dest, "docs", "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(dest, "docs", "BRD.md"), "# BRD\n");
+  fs.writeFileSync(path.join(dest, "docs", "TRD.md"), "# TRD\n");
+  fs.writeFileSync(
+    path.join(dest, "docs", "PLAN.md"),
+    "# Plano\n\n### Etapa 1: Setup inicial\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** build\n- **Prova:** —\n\n### Etapa 2: Login\n- **Status:** `[ ] Pendente`\n- **Resultado Visível:** login\n"
+  );
+  return path.join(dest, "docs");
+}
+
+test("step submit: marca [~] e registra prova (K-19/E33)", () => {
+  const dest = tmpDir();
+  const docsDir = setupStepProject(dest);
+  const r = cli(["step", "submit", "1", "--proof", "npm build ok", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /submetida/);
+  const plan = read(path.join(docsDir, "PLAN.md"));
+  assert.match(plan, /Status.*\[~\].*Entrega pronta/);
+  assert.match(plan, /Prova.*npm build ok/);
+});
+
+test("step approve: marca [x] e adiciona no Log (K-19/E33)", () => {
+  const dest = tmpDir();
+  const docsDir = setupStepProject(dest);
+  // Primeiro submit
+  cli(["step", "submit", "1", "--proof", "ok", "--motor", motorDir(dest)]);
+  // Depois approve
+  const r = cli(["step", "approve", "1", "--yes", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /aprovada/);
+  const plan = read(path.join(docsDir, "PLAN.md"));
+  assert.match(plan, /Status.*\[x\]/);
+  assert.match(plan, /Validação Humana.*validada/);
+  const session = read(path.join(docsDir, "SESSION.md"));
+  assert.match(session, /Etapa 1: Setup inicial \[x\]/);
+});
+
+test("step approve sem submit prévio ainda funciona (K-19/E33)", () => {
+  const dest = tmpDir();
+  const docsDir = setupStepProject(dest);
+  // Aprova direto sem submit (etapa [ ] → [x])
+  const r = cli(["step", "approve", "2", "--yes", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const plan = read(path.join(docsDir, "PLAN.md"));
+  assert.match(plan, /Status.*\[x\]/);
+  assert.match(plan, /Validação Humana.*validada/);
+});
+
+test("step reject: volta para [ ] e registra motivo (K-19/E33)", () => {
+  const dest = tmpDir();
+  const docsDir = setupStepProject(dest);
+  // Primeiro submit
+  cli(["step", "submit", "1", "--proof", "ok", "--motor", motorDir(dest)]);
+  // Depois reject
+  const r = cli(["step", "reject", "1", "--reason", "precisa de mais testes", "--motor", motorDir(dest)]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const plan = read(path.join(docsDir, "PLAN.md"));
+  assert.match(plan, /Status.*\[ \]/);
+  assert.match(plan, /Motivo de Reprovação.*mais testes/);
+});
+
+test("step reject sem --reason falha (K-19/E33)", () => {
+  const dest = tmpDir();
+  setupStepProject(dest);
+  const r = cli(["step", "reject", "1", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /informe o motivo/);
+});
+
+test("step submit sem --proof falha (K-19/E33)", () => {
+  const dest = tmpDir();
+  setupStepProject(dest);
+  const r = cli(["step", "submit", "1", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /informe a prova/);
+});
+
+test("step submit em etapa já [x] sem --force falha (K-19/E33)", () => {
+  const dest = tmpDir();
+  setupStepProject(dest);
+  cli(["step", "submit", "1", "--proof", "ok", "--motor", motorDir(dest)]);
+  cli(["step", "approve", "1", "--yes", "--motor", motorDir(dest)]);
+  const r = cli(["step", "submit", "1", "--proof", "novo", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /já está \[x\]/);
+});
+
+test("step em etapa inexistente falha (K-19/E33)", () => {
+  const dest = tmpDir();
+  setupStepProject(dest);
+  const r = cli(["step", "submit", "99", "--proof", "x", "--motor", motorDir(dest)]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /não encontrada/);
+});
+
+test("step help funciona (K-19/E33)", () => {
+  const r = cli(["step", "--help"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /Uso: kamelon step/);
+});
