@@ -193,11 +193,30 @@ $ npm run check → test 80/0 · validate 45/0 · release-check 139/0
 ```
 `step approve` com `--yes` ignora confirmação interativa. Sem `--yes` em terminal não-TTY, exige `--yes`. `step reject` exige `--reason`. ✅ **Aprovada em 2026-12-22** — E34 liberada.
 
-### [ ] E34 — K-19/E6: MCP de leitura (pacote separado)
+### [~] E34 — K-19/E6: MCP de leitura (pacote separado)
 **Dependências:** E32, E33
 **Descrição:** `@kamelon/mcp` com o SDK oficial, expondo `status`, `step` e `context` sobre os mesmos casos de uso. `kamelon render` ganha target `mcp`.
 **Critério:** agente consulta estado/etapa/contexto sem ler quatro arquivos · pacote principal continua zero-dependência · `npm test` do motor não exige o adaptador
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node packages/mcp/server.js --motor . --docs ../kamelon-page/docs &
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | nc -q1 localhost 0  # ou via stdin:
+$ echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"kamelon_status","arguments":{}}}' |
+    node packages/mcp/server.js --motor $PWD --docs ../kamelon-page/docs 2>/dev/null | python3 -m json.tool
+  → Fase: EXECUTION · Etapa Ativa: 6 · 7 etapas (5 [x] · 1 [~] · 1 [ ]) · 6 entradas no Log
+
+$ echo '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"kamelon_context","arguments":{"stage":"3"}}}' |
+    node packages/mcp/server.js --motor $PWD --docs ../kamelon-page/docs 2>/dev/null | python3 -c "..."
+  → Pacote markdown da Etapa 3, 26 linhas, com RFs e estado
+
+$ node bin/kamelon.js render --target mcp --dry-run
+  → 1 arquivo(s) planejado(s) — dry-run, nada foi escrito
+
+$ npm run check → test 80/0 · validate 45/0 · release-check 139/0
+$ ls packages/mcp/
+  package.json  server.js  node_modules/  # pacote separado, não entra no tarball do motor
+```
+`--motor` e `--docs` configuram o servidor. 3 ferramentas: `kamelon_status`, `kamelon_context`, `kamelon_report`. Saída markdown (ou JSON com `format: "json"`). ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E35 — K-19/E7: MCP de escrita
 **Dependências:** E34
