@@ -224,7 +224,7 @@ $ ls packages/mcp/
 **Critério:** métrica de uso da E6 mostra chamadas reais · escrita pelo MCP gera o mesmo registro que a CLI (mesmo caso de uso) e nunca aprova
 **Prova:** (a registrar)
 
-### [~] E36 — K-27: `dev:health` executável e índice de issues verificado
+### [x] E36 — K-27: `dev:health` executável e índice de issues verificado
 **Dependências:** E34
 **Descrição:** `scripts/dev-health.js` (somente leitura) espelha a skill `dev:health`: manifesto × disco (vivas/mortas/órfãs), gate (`--gate`), issues abertas com idade, última ação do SESSION; `--root` e `--json`. `scripts/release-check.js` valida o índice de issues contra `dev/issues/` e `_arquivo/`. Skill, `MOTOR_DEV.md` e `dev/skills/README.md` apontam para o comando.
 **Critério:** `node scripts/dev-health.js` reporta skills vivas/mortas/órfãs, gate e issues · `--json` estável · exit 0 mesmo com oportunidades · gate acusa índice divergente · `npm test` cobre os cenários
@@ -260,7 +260,7 @@ $ node scripts/release-check.js
 
 $ npm run check → test 84/0 (1 skip de rede) · validate 45/0 · release-check 148/0
 ```
-Novos testes: varredura na árvore real, `--json` estável, skill morta+órfã (fixture, sem escrita), issue >30 dias. ⏳ Entrega pronta — aguardando aceite humano.
+Novos testes: varredura na árvore real, `--json` estável, skill morta+órfã (fixture, sem escrita), issue >30 dias. ✅ **Aprovada em 2026-12-23** — E35 liberada.
 
 ---
 

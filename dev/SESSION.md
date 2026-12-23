@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E36** entregue — `scripts/dev-health.js` (varredura executável da oficina) e índice de issues validado pelo gate.
+**Última Ação:** **E36** aprovada pelo humano; K-27 corrigida e arquivada. Liberada E35 (avaliar MCP escrita).
 **Prova:** `test` 84/0 · `validate` 45/0 · `release-check` 148/0
 
 ---
@@ -21,7 +21,7 @@
 | K-24 | `step submit/approve/reject` (E33) | alto | corrigida e arquivada |
 | K-25 | `@kamelon/mcp` leitura (E34) | médio | corrigida e arquivada |
 | K-26 | MCP escrita `submit` (E35) | baixo | decidida |
-| K-27 | `dev:health` executável e índice verificado (E36) | médio | entrega pronta — aguardando aceite |
+| K-27 | `dev:health` executável e índice verificado (E36) | médio | corrigida e arquivada |
 
 **Corrigidas aguardando confirmação remota:** K-22 (CI × tag antiga), K-23 (ecossistema motor-dev).
 **Arquivadas:** K-20, K-11, K-21 (v0.5.1) · K-18 (v0.8.0, E27).
@@ -42,3 +42,4 @@
 - 2026-12-22 · Etapa 34 (K-25) [~] · entregue — @kamelon/mcp com 3 ferramentas, render target mcp
 - 2026-12-22 · Etapa 34 (K-25) [x] · validada — E35 liberada
 - 2026-12-23 · Etapa 36 (K-27) [~] · entregue — dev-health executável + índice de issues no gate
+- 2026-12-23 · Etapa 36 (K-27) [x] · validada — E35 liberada

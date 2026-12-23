@@ -1,6 +1,6 @@
 # K-27 — `dev:health` só no papel: a varredura da oficina nunca rodou
 
-- **Status:** em execução — entrega pronta (aguardando aceite)
+- **Status:** corrigida — aprovada em 2026-12-23
 - **Severidade:** médio
 - **Arquivos:** `scripts/dev-health.js` (novo), `scripts/release-check.js`, `dev/skills/dev/health/SKILL.md`, `dev/MOTOR_DEV.md`, `dev/skills/README.md`, `test/kamelon.test.js`
 - **Origem:** análise da oficina (2026-12-23) · etapa `E36`
