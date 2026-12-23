@@ -103,6 +103,44 @@ if (exists("dev/manifest.json")) {
   }
 }
 
+// ------------------------- I. índice de issues da oficina (K-27/E36)
+if (exists("dev/issues/README.md")) {
+  const issueIds = (dir) => {
+    const full = path.join(ROOT, dir);
+    if (!fs.existsSync(full)) return [];
+    return fs
+      .readdirSync(full)
+      .filter((f) => /^K-\d+-.*\.md$/.test(f))
+      .map((f) => f.match(/^(K-\d+)/)[1]);
+  };
+  const openIds = [...new Set(issueIds("dev/issues"))];
+  const archivedIds = [...new Set(issueIds("dev/issues/_arquivo"))];
+  const idx = read("dev/issues/README.md");
+  const rows = [...idx.matchAll(/^\|\s*(K-\d+)\s*\|(.*)$/gm)]
+    .map((m) => ({
+      id: m[1],
+      status: (m[2].split("|").map((c) => c.trim()).filter(Boolean).pop() || "").trim(),
+    }))
+    .filter((r) => r.status.length > 0);
+  const closedLike = /arquivada|corrigida|descartada/i;
+
+  for (const r of rows) {
+    if (closedLike.test(r.status)) {
+      check(archivedIds.includes(r.id), `dev/issues/README: ${r.id} marcada '${r.status}' mas não está em _arquivo/`);
+    } else if (!openIds.includes(r.id)) {
+      check(false, `dev/issues/README: ${r.id} ativa no índice mas sem arquivo em dev/issues/`);
+    }
+  }
+  for (const id of openIds) {
+    const row = rows.find((r) => r.id === id);
+    check(
+      row && !closedLike.test(row.status),
+      `dev/issues/README: issue aberta ${id} com status aberto no índice`,
+      row ? `status '${row.status}'` : "ausente do índice"
+    );
+  }
+}
+
 // ------------------------------------------- B. descrições de skill no plugin
 const frontmatter = (text) => {
   const m = text.match(/^---\s*\n(.*?)\n---/s);

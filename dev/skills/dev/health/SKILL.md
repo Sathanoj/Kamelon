@@ -7,6 +7,8 @@ description: Varredura automática do ecossistema motor-dev na abertura da sess�
 
 Roda na abertura de toda sessão do motor-dev, antes de qualquer ação.
 
+**Execução:** `node scripts/dev-health.js` (ou `--gate` para incluir o release-check, `--json` para saída estável). Somente leitura, exit 0 mesmo com oportunidades.
+
 ## O que varre
 
 1. **Manifesto vs disco:** lê `dev/manifest.json`, lista cada skill, confere se o arquivo `path` existe. Se uma skill está no manifesto mas o arquivo sumiu → status `morta`. Se existe skill em disco mas não no manifesto → órfã (adicionar ou mover para `_arquivo/`).

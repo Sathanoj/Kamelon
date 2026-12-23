@@ -14,7 +14,7 @@ Aqui o motor vira o **produto** e o protocolo Kamelon adapta-se a este repositó
 
 ## Como usar
 
-1. **Diagnóstico automático:** antes de qualquer ação, leia `dev/skills/dev/health/SKILL.md` e execute a varredura. O resultado mostra skills vivas, gate, issues pendentes e a última ação. Se houver oportunidades, apresente-as antes de prosseguir.
+1. **Diagnóstico automático:** antes de qualquer ação, execute `node scripts/dev-health.js` (leia `dev/skills/dev/health/SKILL.md` para o formato). O resultado mostra skills vivas, gate, issues pendentes e a última ação. Se houver oportunidades, apresente-as antes de prosseguir.
 2. Leia `dev/SESSION.md` e `dev/PLAN.md` para entender o estado atual.
 3. Verifique `dev/CONTEXT.md` para ADRs antes de reabrir decisões.
 4. Skills da oficina estão em `dev/skills/`. Use `read` para carregar uma skill específica (ex.: `dev/skills/find-issues/SKILL.md`).

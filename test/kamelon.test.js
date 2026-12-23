@@ -1208,3 +1208,79 @@ test("step help funciona (K-19/E33)", () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /Uso: kamelon step/);
 });
+
+// ------------------------------------------- dev:health executável (K-27/E36)
+
+const DEV_HEALTH = path.join(PKG, "scripts", "dev-health.js");
+
+function devHealth(args, cwd) {
+  return spawnSync(process.execPath, [DEV_HEALTH, ...args], { cwd, encoding: "utf8" });
+}
+
+test("dev-health: varredura da oficina roda na árvore real (K-27/E36)", () => {
+  const r = devHealth([], PKG);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Motor-Dev Health Check/);
+  assert.match(r.stdout, /=== Skills \(/);
+  assert.match(r.stdout, /=== Gate ===/);
+  assert.match(r.stdout, /=== Issues abertas \(/);
+  assert.match(r.stdout, /=== Última ação ===/);
+  assert.match(r.stdout, /oportunidade\(s\) encontrada\(s\)/);
+});
+
+test("dev-health: --json é estável e traz a última ação do SESSION (K-27/E36)", () => {
+  const r = devHealth(["--json"], PKG);
+  assert.equal(r.status, 0, r.stderr);
+  const data = JSON.parse(r.stdout);
+  for (const key of ["skills", "gate", "issues", "lastAction", "opportunities"]) {
+    assert.ok(key in data, `falta chave ${key}`);
+  }
+  assert.ok(data.skills.live >= 3, `esperava >=3 skills vivas, veio ${data.skills.live}`);
+  assert.notEqual(data.lastAction, "—");
+  assert.equal(data.gate.ran, false);
+});
+
+test("dev-health: acusa skill morta e órfã e não escreve nada (K-27/E36)", () => {
+  const root = tmpDir();
+  fs.mkdirSync(path.join(root, "dev", "skills", "orfa"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "dev", "skills", "orfa", "SKILL.md"),
+    "---\nname: orfa\ndescription: skill de teste\n---\n"
+  );
+  fs.writeFileSync(
+    path.join(root, "dev", "manifest.json"),
+    JSON.stringify({ skills: [{ name: "sumida", path: "skills/sumida/SKILL.md", status: "viva" }] })
+  );
+
+  const r = devHealth(["--root", root, "--json"], root);
+  assert.equal(r.status, 0, r.stderr);
+  const data = JSON.parse(r.stdout);
+  assert.ok(data.skills.list.some((s) => s.name === "sumida" && s.status === "morta"));
+  assert.ok(data.skills.list.some((s) => s.name === "orfa" && s.status === "órfã"));
+  assert.ok(data.opportunities.some((o) => /skill morta/.test(o)));
+  assert.ok(data.opportunities.some((o) => /skill órfã/.test(o)));
+  // somente leitura: manifesto intacto
+  assert.match(read(path.join(root, "dev", "manifest.json")), /sumida/);
+  assert.ok(!fs.existsSync(path.join(root, "dev", "SESSION.md")));
+});
+
+test("dev-health: issue aberta há mais de 30 dias vira oportunidade (K-27/E36)", () => {
+  const root = tmpDir();
+  const issues = path.join(root, "dev", "issues");
+  fs.mkdirSync(issues, { recursive: true });
+  const file = path.join(issues, "K-99-antiga.md");
+  fs.writeFileSync(
+    file,
+    "# K-99 — Issue antiga\n\n- **Status:** decidida\n- **Severidade:** médio\n"
+  );
+  const old = new Date(Date.now() - 45 * 86400000);
+  fs.utimesSync(file, old, old);
+
+  const r = devHealth(["--root", root, "--json"], root);
+  assert.equal(r.status, 0, r.stderr);
+  const data = JSON.parse(r.stdout);
+  const issue = data.issues.find((i) => i.id === "K-99");
+  assert.ok(issue, "K-99 deveria aparecer em issues");
+  assert.equal(issue.stale, true);
+  assert.ok(data.opportunities.some((o) => /K-99 aberta há \d+ dias sem movimento/.test(o)));
+});

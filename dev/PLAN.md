@@ -224,6 +224,44 @@ $ ls packages/mcp/
 **Critério:** métrica de uso da E6 mostra chamadas reais · escrita pelo MCP gera o mesmo registro que a CLI (mesmo caso de uso) e nunca aprova
 **Prova:** (a registrar)
 
+### [~] E36 — K-27: `dev:health` executável e índice de issues verificado
+**Dependências:** E34
+**Descrição:** `scripts/dev-health.js` (somente leitura) espelha a skill `dev:health`: manifesto × disco (vivas/mortas/órfãs), gate (`--gate`), issues abertas com idade, última ação do SESSION; `--root` e `--json`. `scripts/release-check.js` valida o índice de issues contra `dev/issues/` e `_arquivo/`. Skill, `MOTOR_DEV.md` e `dev/skills/README.md` apontam para o comando.
+**Critério:** `node scripts/dev-health.js` reporta skills vivas/mortas/órfãs, gate e issues · `--json` estável · exit 0 mesmo com oportunidades · gate acusa índice divergente · `npm test` cobre os cenários
+**Prova:**
+```bash
+$ node scripts/dev-health.js
+  🦎 Motor-Dev Health Check
+  === Skills (3 vivas / 3 total) ===
+  ✅ find-issues     viva   (criada 2026-12-09)
+  ✅ release-verify  viva   (criada 2026-12-10)
+  ✅ dev:health      viva   (criada 2026-12-10)
+  === Gate ===
+  ⏭  não verificado (use --gate)
+  === Issues abertas (3) ===
+  ℹ K-19 — Camada Documental e Core … (alto, 2 dias)
+  ℹ K-26 — MCP escrita (`submit`) … (baixo, 2 dias)
+  ℹ K-27 — `dev:health` só no papel … (médio, 0 dias)
+  === Última ação ===
+  **E34** aprovada pelo humano; K-25 corrigida e arquivada. Liberada E35 (MCP escrita `submit`).
+  ℹ 0 oportunidade(s) encontrada(s)
+
+$ node scripts/dev-health.js --gate | grep Gate -A1
+  === Gate ===
+  ✅ Último release-check: 0 falha(s)
+
+$ node scripts/dev-health.js --json | python3 -c "import sys,json; print(list(json.load(sys.stdin)))"
+  ['root', 'skills', 'gate', 'issues', 'lastAction', 'opportunities']
+
+# negativo: índice divergente (K-26 marcada arquivada na cópia)
+$ node scripts/release-check.js
+  149 verificações, 1 falha(s).
+  ❌ dev/issues/README: issue aberta K-26 com status aberto no índice — status 'arquivada'
+
+$ npm run check → test 84/0 (1 skip de rede) · validate 45/0 · release-check 148/0
+```
+Novos testes: varredura na árvore real, `--json` estável, skill morta+órfã (fixture, sem escrita), issue >30 dias. ⏳ Entrega pronta — aguardando aceite humano.
+
 ---
 
 ## v0.7.0 — K-17: histórico resistente, contexto com teto

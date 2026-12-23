@@ -9,4 +9,4 @@ Fazem parte do ecossistema `dev/`: manifesto `dev/manifest.json` + varredura aut
 |---|---|---|
 | `find-issues` | Auditoria crítica do motor com evidência reproduzível | `read dev/skills/find-issues/SKILL.md` |
 | `release-verify` | Auditoria pré-release executável: `node scripts/release-check.js` | `read dev/skills/release-verify/SKILL.md` |
-| `dev:health` | Varredura automática do ecossistema — manifesto, skills, gate, issues | (roda na abertura da sessão, ver MOTOR_DEV.md) |
+| `dev:health` | Varredura automática do ecossistema — manifesto, skills, gate, issues | `node scripts/dev-health.js` (ver MOTOR_DEV.md) |

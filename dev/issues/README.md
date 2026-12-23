@@ -25,7 +25,9 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
+| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
 | K-26 | MCP escrita (`submit`) | baixo | decidida (E35) |
+| K-27 | `dev:health` executável e índice de issues verificado | médio | em execução (E36) |
 
 ### Ciclo K-19 — histórico do roadmap (E29–E34 concluídas e arquivadas)
 
