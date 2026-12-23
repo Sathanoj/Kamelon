@@ -1,6 +1,6 @@
 # K-26 — MCP escrita (`submit`): só depois de medir o uso real da leitura
 
-- **Status:** decidida
+- **Status:** descartada — avaliada em 2026-12-23 (opção C)
 - **Severidade:** baixo
 - **Arquivos:** `packages/mcp/` (novo pacote), `lib/core/documents/` (writer), `dev/PLAN.md` (contrato da etapa)
 - **Origem:** análise da arquitetura Core (2026-12-20) · etapa `E35`
@@ -42,3 +42,7 @@ A ordem natural de quem projeta MCP é "expor tudo". Expor escrita antes de sabe
 
 ## Decisão
 **D3** + **D6** + **D7** + **D8** — escrita por MCP é a última entrega e não inclui aprovação. Etapa `E35`; depende da `E34`. Se a medição não justificar, a etapa se encerra com a decisão registrada (opção C).
+
+## Resultado (E35 — 2026-12-23)
+Medição: `node packages/mcp/metrics.js` → **0 chamada(s)** reais (arquivo `packages/mcp/.usage.jsonl` ausente desde a E34; só houve chamadas sintéticas de teste via stdin). A instrumentação passa a registrar cada chamada (`KAMELON_MCP_USAGE` / `.usage.jsonl`, gitignored) para futura reavaliação.
+**Opção C aplicada:** `kamelon_submit` **não** é exposta como Tool MCP. O agente chama `kamelon step submit` pelo terminal — mesmo caso de uso, zero superfície nova. Aprovação continua exclusiva da CLI com confirmação interativa (D6). Etapa `E35` encerrada como "avaliada e não implementada".

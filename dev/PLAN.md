@@ -218,11 +218,26 @@ $ ls packages/mcp/
 ```
 `--motor` e `--docs` configuram o servidor. 3 ferramentas: `kamelon_status`, `kamelon_context`, `kamelon_report`. Saída markdown (ou JSON com `format: "json"`). ✅ **Aprovada em 2026-12-22** — E35 liberada.
 
-### [ ] E35 — K-19/E7: MCP de escrita
+### [~] E35 — K-19/E7: MCP de escrita (avaliada — não implementada)
 **Dependências:** E34
 **Descrição:** Expor `submit` pelo MCP somente após medir uso real das ferramentas de leitura. Aprovação continua fora do MCP.
 **Critério:** métrica de uso da E6 mostra chamadas reais · escrita pelo MCP gera o mesmo registro que a CLI (mesmo caso de uso) e nunca aprova
-**Prova:** (a registrar)
+**Prova:**
+```bash
+$ node packages/mcp/metrics.js
+  Uso do MCP — 0 chamada(s) · packages/mcp/.usage.jsonl
+
+$ ls packages/mcp/.usage.jsonl
+  # ausente: nenhum cliente MCP chamou as ferramentas de leitura desde a E34
+
+$ node --test --test-name-pattern="mcp:"
+  ✔ mcp: registra chamadas e resume por ferramenta (K-26/E35)
+  ✔ mcp: sem chamadas, métrica informa zero (K-26/E35)
+  # instrumentação: KAMELON_MCP_USAGE aponta o arquivo local; 2 chamadas sintéticas (stdin) gravadas com ok true/false
+
+$ npm run check → test 86/0 (1 skip de rede) · validate 45/0 · release-check 148/0
+```
+**Resultado da medição:** 0 chamadas reais de clientes MCP. Pela decisão da K-26 (D3+D6+D7), sem evidência de uso não se expõe escrita: **opção C** escolhida — `kamelon_submit` **não** vira Tool; o agente continua chamando `kamelon step submit` no terminal (mesmo caso de uso, zero superfície nova; aprovação segue exclusiva da CLI, D6). A instrumentação (`packages/mcp/metrics.js`, `KAMELON_MCP_USAGE`, `.usage.jsonl` gitignored) fica ativa para reavaliar quando houver uso real. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [x] E36 — K-27: `dev:health` executável e índice de issues verificado
 **Dependências:** E34
