@@ -1264,6 +1264,57 @@ test("dev-health: acusa skill morta e órfã e não escreve nada (K-27/E36)", ()
   assert.ok(!fs.existsSync(path.join(root, "dev", "SESSION.md")));
 });
 
+// ------------------------------------------- MCP: métricas de uso (K-26/E35)
+
+const MCP_SERVER = path.join(PKG, "packages", "mcp", "server.js");
+const MCP_METRICS = path.join(PKG, "packages", "mcp", "metrics.js");
+const hasMcpSdk = fs.existsSync(path.join(PKG, "packages", "mcp", "node_modules", "@modelcontextprotocol", "sdk"));
+
+test("mcp: registra chamadas e resume por ferramenta (K-26/E35)", { skip: !hasMcpSdk }, () => {
+  const usage = path.join(tmpDir(), ".usage.jsonl");
+  const docs = tmpDir();
+  const input =
+    [
+      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "kamelon_status", arguments: {} } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "kamelon_context", arguments: { stage: "99" } } },
+    ]
+      .map((m) => JSON.stringify(m))
+      .join("\n") + "\n";
+
+  const r = spawnSync(process.execPath, [MCP_SERVER, "--motor", PKG, "--docs", docs], {
+    input,
+    cwd: PKG,
+    encoding: "utf8",
+    timeout: 15000,
+    env: { ...process.env, KAMELON_MCP_USAGE: usage },
+  });
+  assert.match(r.stdout, /"id":1/, r.stderr);
+
+  const lines = read(usage).trim().split("\n").map((l) => JSON.parse(l));
+  assert.equal(lines.length, 2);
+  assert.deepEqual(lines.map((l) => l.tool), ["kamelon_status", "kamelon_context"]);
+  assert.equal(lines[0].ok, true);
+  assert.equal(lines[1].ok, false);
+
+  const s = spawnSync(process.execPath, [MCP_METRICS], {
+    encoding: "utf8",
+    env: { ...process.env, KAMELON_MCP_USAGE: usage },
+  });
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /2 chamada\(s\)/);
+  assert.match(s.stdout, /kamelon_status: 1/);
+});
+
+test("mcp: sem chamadas, métrica informa zero (K-26/E35)", { skip: !hasMcpSdk }, () => {
+  const usage = path.join(tmpDir(), ".usage.jsonl");
+  const s = spawnSync(process.execPath, [MCP_METRICS], {
+    encoding: "utf8",
+    env: { ...process.env, KAMELON_MCP_USAGE: usage },
+  });
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /0 chamada\(s\)/);
+});
+
 test("dev-health: issue aberta há mais de 30 dias vira oportunidade (K-27/E36)", () => {
   const root = tmpDir();
   const issues = path.join(root, "dev", "issues");

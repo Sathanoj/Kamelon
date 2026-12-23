@@ -18,4 +18,7 @@ node_modules/
 dist/
 build/
 
+# Métricas locais do adaptador MCP (K-26/E35) — nunca versionadas
+packages/mcp/.usage.jsonl
+
 # (obsoleto) issues/ migrado para dev/issues/ (versionado com o repo)

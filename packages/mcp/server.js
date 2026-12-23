@@ -18,6 +18,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { record } from "./metrics.js";
 
 // --------------------------------------------------------------- Helpers
 
@@ -128,7 +129,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   };
 });
 
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
+async function handleTool(request) {
   const { name, arguments: args } = request.params;
 
   if (!motor) {
@@ -246,6 +247,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       isError: true,
     };
   }
+}
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const result = await handleTool(request);
+  record(request.params?.name || "(desconhecida)", !result?.isError);
+  return result;
 });
 
 // --------------------------------------------------------------- Transport
