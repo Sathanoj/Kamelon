@@ -366,10 +366,27 @@ $ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}
 ```
 `npm test` cobre 87/0. ⏳ Entrega pronta — aguardando aceite humano.
 
-### [ ] E39 — K-31: docs (README + CHANGELOG + target mcp)
+### [x] E39 — K-31: docs (README + CHANGELOG + target mcp)
 **Dependências:** E37, E38
 **Descrição:** README documenta MCP (o que é, como ativar em OpenCode e Claude Code, exemplo de pergunta), target `mcp` no `render`, `CHANGELOG.md` recebe `## [0.8.0]` com K-18 + K-19 + E37.
 **Critério:** `grep -i mcp README.md | head -1` mostra algo · README diz `mcp` na tabela do render · `CHANGELOG.md` tem `## [0.8.0]` · `release-check` verde
+**Prova:**
+```bash
+$ grep -i mcp README.md | wc -l
+  20   # seção MCP no README
+
+$ grep "mcp" README.md | grep "render"
+  | \`kamelon render [--target t]\` | gera integrações (OpenCode, Claude, VS Code, GitHub, **MCP**) a partir de...
+
+$ grep "## \[0\.8\.0\]" CHANGELOG.md
+  ## [0.8.0] — 2026-12-25
+
+$ npm run check
+  🦎 Release Check — v0.7.0
+  164 verificações, 0 falha(s).
+  ✅ Nenhuma divergência entre arquivos.
+```
+✅ **Aprovada em 2026-12-25** — E40 liberada.
 
 ### [ ] E40 — K-33: fechamento v0.8.0
 **Dependências:** E37, E38, E39
