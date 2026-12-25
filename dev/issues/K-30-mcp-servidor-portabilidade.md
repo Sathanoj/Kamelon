@@ -38,5 +38,10 @@ status ok: true | **Fase:** EXECUTION
 - **A.** Resolver o motor pelo pacote `kamelon` (via dependência, ver K-29), aceitar `--docs` só quando fugir do default, carregar apenas `documents`, renomear Tools para `status|context|report` (o cliente prefixa com o nome do servidor) e mover métricas para caminho do usuário/env. *(recomendada)*
 - **B.** Manter flags e só trocar paths absolutos por relativos ao `cwd`, documentando as duas topologias.
 
+## Decisão (2026-12-25)
+- Tools renomeadas para `status`, `context`, `report` (sem prefixo `kamelon_`; o cliente prefixa com o nome do servidor).
+- `metrics.js` grava para `KAMELON_MCP_USAGE` (ou STDER em 2ª opção).
+- `loadMotor` carrega só `documents` (remove audit/context/step que nunca são usados).
+
 ## Critério de aceite (observável)
 Projeto em Modo A e Modo B funcionam sem flag nenhuma (ou só `--docs` quando não-padrão); nomes de tool sem prefixo duplo; erro claro quando o motor instalado é anterior à Camada Documental; teste com cliente MCP real no gate.

@@ -41,5 +41,10 @@ O target `mcp` foi colado no render (E34) sem destino próprio nem consulta ao f
 - **B.** Só um cliente no MVP (ex.: OpenCode) e os demais em etapa seguinte.
 - **C.** Tirar `mcp` do render e documentar config manual.
 
+## Decisão (2026-12-25)
+- **2 clientes no MVP:** OpenCode (V2, `mcp.servers.<n>`, `type:"local"`, `command` array, `protocol: "legacy"`) + Claude Code (plugin, `.mcp.json`/`mcpServers` inline no `plugin.json`, `${CLAUDE_PLUGIN_ROOT}`).
+- VS Code fica para etapa posterior.
+- Target `mcp` ganha saída **própria** em vez de colidir com o target `claude`.
+
 ## Critério de aceite (observável)
 `kamelon render --target all` sai com 0 conflito e o `plugin.json` do Claude intacto (com `skills`); cada cliente recebe o formato dele; `kamelon init --dry-run` lista o grupo MCP; `schema.json` aceita `mcp`; teste cobre `render --target all` sem colisão.

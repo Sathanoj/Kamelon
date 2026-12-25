@@ -37,5 +37,10 @@ D3 decidiu "MCP em pacote separado com SDK oficial" mas nunca definiu **como o u
 - **B.** Embutir o servidor no tarball do motor (`files` + `packages/mcp/`) — user teria SDK em `npx kamelon`? (dependência no pacote principal, fere D3)
 - **C.** Servidor zero-dependência reimplementando o MCP (fere D3)
 
+## Decisão (2026-12-25)
+- `@kamelon/mcp` publicado no npm (pacote separado, mantém D3): tirar `private`, adicionar `bin`, `files`, dependência declarada de `kamelon` (resolver o motor via dependência, não por caminho absoluto).
+- A config gerada aponta `npx -y @kamelon/mcp` em vez de arquivo local.
+- O servidor resolve o motor instalado pelo pacote (require do motor, não mais `--motor`).
+
 ## Critério de aceite (observável)
-Num projeto instalado (`kamelon init`), sem copiar nada à mão, o cliente (Claude Code / OpenCode / VS Code) inicia o servidor e as 3 ferramentas respondem com os documentos do projeto.
+Num projeto instalado (`kamelon init`), sem copiar nada à mão, o cliente (OpenCode ou Claude Code) inicia o servidor e as 3 ferramentas respondem com os documentos do projeto.

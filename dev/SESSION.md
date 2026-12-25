@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** Varredura do MCP MVP — issues **K-28..K-33** abertas; release **v0.8.0** (K-18 + K-19) só fecha com MCP funcional (ADR-011).
-**Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 148/0
+**Última Ação:** K-28, K-29, K-30 decididas. Ciclo MCP MVP aberto: E37 (publicar+config 2 clientes), E38 (gate+teste real), E39 (docs), E40 (release v0.8.0).
+**Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 154/0
 
 ---
 
@@ -51,3 +51,4 @@
 - 2026-12-23 · Etapa 35 (K-26) [~] · entregue — métricas do MCP; escrita não implementada (opção C)
 - 2026-12-25 · Etapa 35 (K-26) [x] · validada — ciclo K-19 concluído
 - 2026-12-25 · Varredura do MCP MVP — issues K-28 a K-33 abertas · status `aberta` · ADR-011 (v0.8.0)
+- 2026-12-25 · K-28, K-29, K-30 decididas — ciclo MCP MVP iniciado (E37..E40)
