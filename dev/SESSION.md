@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E35** aprovada pelo humano — ciclo **K-19 (E28–E36) concluído**. Próximo: arquivar o ciclo / bump de versão.
+**Última Ação:** Varredura do MCP MVP — issues **K-28..K-33** abertas; release **v0.8.0** (K-18 + K-19) só fecha com MCP funcional (ADR-011).
 **Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 148/0
 
 ---
@@ -13,7 +13,12 @@
 
 | ID | Título | Severidade | Status |
 |---|---|---|---|
-| — | (nenhuma issue aberta) | — | — |
+| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | aberta |
+| K-29 | MCP: adaptador não é instalável pelo usuário | alto | aberta |
+| K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | aberta |
+| K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | aberta |
+| K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | aberta |
+| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | aberta |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
@@ -45,3 +50,4 @@
 - 2026-12-23 · Etapa 36 (K-27) [x] · validada — E35 liberada
 - 2026-12-23 · Etapa 35 (K-26) [~] · entregue — métricas do MCP; escrita não implementada (opção C)
 - 2026-12-25 · Etapa 35 (K-26) [x] · validada — ciclo K-19 concluído
+- 2026-12-25 · Varredura do MCP MVP — issues K-28 a K-33 abertas · status `aberta` · ADR-011 (v0.8.0)

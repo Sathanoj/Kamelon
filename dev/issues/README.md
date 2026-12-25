@@ -25,7 +25,12 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| — | (nenhuma issue aberta) | — | — |
+| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | aberta |
+| K-29 | MCP: adaptador não é instalável pelo usuário | alto | aberta |
+| K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | aberta |
+| K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | aberta |
+| K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | aberta |
+| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | aberta |
 
 ### Ciclo K-19 — histórico do roadmap (E28–E36 concluídas e arquivadas)
 

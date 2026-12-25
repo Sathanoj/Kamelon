@@ -61,7 +61,7 @@ Fallback estático permanece quando não há Node. `install.ps1` com a mesma ló
 
 ---
 
-## v0.9.0 — K-19: Camada Documental e Core
+## v0.8.0 — K-19: Camada Documental e Core
 
 > **Marco do ciclo:** o Kamelon interpreta seus próprios documentos, conduz o trabalho e verifica o que realmente aconteceu sem depender de o agente lembrar das regras. **MCP não é o marco.**
 > **Fonte das decisões:** `dev/evolucao-MCP/DECISOES.md` (D1–D10) e `dev/issues/K-19-arquitetura-core.md`.
