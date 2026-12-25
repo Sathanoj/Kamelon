@@ -11,6 +11,7 @@ Aqui o motor vira o **produto** e o protocolo Kamelon adapta-se a este repositó
 - `AGENTS.md` e `.agents/` **são** o produto — podem ser alterados **exclusivamente** sob etapa aprovada do `dev/PLAN.md`.
 - Nada é implementado sem evidência ("você verá X" + comando + saída esperada).
 - Nenhuma issue avança sem decisão registrada (breve, em `dev/CONTEXT.md` ou no próprio arquivo da issue).
+- **Toda entrega traz um roteiro "Como validar"** — passos concretos do que o humano deve testar, ver ou mexer para validar (comando para rodar + o que esperar). Sem roteiro, a entrega está incompleta.
 
 ## Como usar
 

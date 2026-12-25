@@ -25,12 +25,13 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 | ID | Título | Severidade | Status |
 |----|--------|-----------|--------|
-| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
+| — | (nenhuma issue aberta) | — | — |
 
-### Ciclo K-19 — histórico do roadmap (E29–E36 concluídas e arquivadas)
+### Ciclo K-19 — histórico do roadmap (E28–E36 concluídas e arquivadas)
 
 | ID | Título | Etapa | Depende de | Status |
 |----|--------|-------|-----------|--------|
+| K-19 | Camada Documental e Core: centralizar o que já existe | E28 | — | arquivada |
 | K-20 | `kamelon report` v0: baseline antes de mudar | E29 | — | arquivada |
 | K-21 | Document Layer: extrair os parsers existentes | E30 | K-20 | arquivada |
 | K-22 | `kamelon audit`: o que mudou × escopo da etapa | E31 | K-21 | arquivada |
@@ -42,7 +43,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 > Decisões que governam a bateria: `dev/evolucao-MCP/DECISOES.md` (D1–D10). Ordem inegociável: baseline → refatoração → auditoria → contexto → escrita → MCP.
 
-**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0), K-18 (v0.8.0 — E27 aprovada em 2026-12-20), K-27 (E36 — dev-health executável, 2026-12-23), K-26 (E35 — avaliada e não implementada, 2026-12-23).
+**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0), K-18 (v0.8.0 — E27 aprovada em 2026-12-20), K-27 (E36 — dev-health executável, 2026-12-23), K-26 (E35 — avaliada e não implementada, 2026-12-23), K-19 (E28–E36 — ciclo concluído, 2026-12-25).
 
 ---
 

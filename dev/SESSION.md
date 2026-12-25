@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E35** entregue — medição de uso do MCP (0 chamadas reais) + instrumentação `metrics.js`; escrita via MCP não implementada (opção C).
+**Última Ação:** **E35** aprovada pelo humano — ciclo **K-19 (E28–E36) concluído**. Próximo: arquivar o ciclo / bump de versão.
 **Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 148/0
 
 ---
@@ -13,14 +13,14 @@
 
 | ID | Título | Severidade | Status |
 |---|---|---|---|
-| K-19 | Camada Documental e Core: centralizar o que já existe | alto | decidida (E28 aprovada) |
+| — | (nenhuma issue aberta) | — | — |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
 | K-23 | `kamelon context --for` (E32) | médio | corrigida e arquivada |
 | K-24 | `step submit/approve/reject` (E33) | alto | corrigida e arquivada |
 | K-25 | `@kamelon/mcp` leitura (E34) | médio | corrigida e arquivada |
-| K-26 | MCP escrita `submit` (E35) | baixo | avaliada — não implementada (opção C) |
+| K-26 | MCP escrita `submit` (E35) | baixo | descartada e arquivada |
 | K-27 | `dev:health` executável e índice verificado (E36) | médio | corrigida e arquivada |
 
 **Corrigidas aguardando confirmação remota:** K-22 (CI × tag antiga), K-23 (ecossistema motor-dev).
@@ -44,3 +44,4 @@
 - 2026-12-23 · Etapa 36 (K-27) [~] · entregue — dev-health executável + índice de issues no gate
 - 2026-12-23 · Etapa 36 (K-27) [x] · validada — E35 liberada
 - 2026-12-23 · Etapa 35 (K-26) [~] · entregue — métricas do MCP; escrita não implementada (opção C)
+- 2026-12-25 · Etapa 35 (K-26) [x] · validada — ciclo K-19 concluído

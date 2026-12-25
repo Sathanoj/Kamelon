@@ -1,6 +1,6 @@
 # K-19 — Camada Documental e Core: centralizar o que já existe, medir antes de evoluir
 
-- **Status:** decidida
+- **Status:** corrigida — ciclo encerrado em 2026-12-25
 - **Severidade:** alto
 - **Arquivos:** `lib/core/documents/`, `bin/kamelon.js`, `dev/evolucao-MCP/`, `test/`
 - **Origem:** análise da arquitetura proposta em `dev/evolucao-MCP/` (2026-12-20)
@@ -62,3 +62,6 @@ Um único módulo `lib/core/documents/` alimenta `check-docs`, `status`, `log ro
 **Marco do ciclo:** o Kamelon interpreta seus próprios documentos, conduz o trabalho e verifica o que realmente aconteceu sem depender de o agente lembrar das regras. **MCP não é o marco.**
 
 Etapas: `E0` decisões (esta issue) → `E1` baseline → `E2` camada → `E3` auditoria → `E4` contexto → `E5` escrita/aprovação → `E6` MCP leitura → `E7` MCP escrita.
+
+## Resultado (2026-12-25)
+Ciclo concluído — E28 (decisões) → E29 (`report`) → E30 (Camada Documental) → E31 (`audit`) → E32 (`context`) → E33 (`step`) → E34 (`@kamelon/mcp` leitura) → E35 (MCP escrita avaliada e não implementada, opção C) → E36 (`dev:health` executável). O motor lê seus próprios documentos por um único módulo (`lib/core/documents/`), mede, audita, fatia contexto e registra prova/aprovação pela CLI. `kamelon report` rodou em `pingpong` (853 linhas) e `kamelon-page` (295 linhas) antes e depois da extração, sem divergência.
