@@ -2,7 +2,7 @@
 
 **Estado Atual:** `DEV`
 **Modo:** MOTOR_DEV
-**Versão do Motor (package.json):** 0.7.0
+**Versão do Motor (package.json):** 0.8.0
 **Último Commit Auditado:** main (HEAD)
 **Última Ação:** **E39** concluída — README com seção MCP, target `mcp` na tabela, CHANGELOG 0.8.0. Liberada **E40** (release v0.8.0).
 **Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 164/0
