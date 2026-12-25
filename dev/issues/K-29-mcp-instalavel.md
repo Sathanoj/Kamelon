@@ -1,6 +1,6 @@
 # K-29 — MCP: adaptador não é instalável pelo usuário
 
-- **Status:** aberta
+- **Status:** em execução
 - **Severidade:** alto
 - **Arquivos:** `packages/mcp/package.json`, `packages/mcp/server.js`, `lib/install.js`, `integrations/kamelon.json`, `package.json`
 - **Origem:** varredura do MVP MCP (2026-12-25) · release `v0.8.0`

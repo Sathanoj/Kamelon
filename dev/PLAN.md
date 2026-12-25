@@ -279,6 +279,34 @@ Novos testes: varredura na árvore real, `--json` estável, skill morta+órfã (
 
 ---
 
+## v0.8.0 — MVP MCP: adaptador instalável e config por cliente
+
+> **Marco do release:** um cliente real (OpenCode V2 `mcp.servers.<n>` ou Claude Code plugin) inicia o servidor MCP pelas configurações geradas pelo `kamelon render`, as 3 ferramentas (`status`, `context`, `report`) respondem com os documentos reais do projeto, e o gate/teste cobre o protocolo.
+>
+> **Decisões:** K-28 (2 clientes: OpenCode + Claude), K-29 (publicar no npm), K-30 (tools sem prefixo).
+> **Dependência:** E34 (servidor MCP), E36 (dev-health + gate), E35 (métricas).
+
+### [ ] E37 — K-28 + K-29 + K-30: publicar e configurar para OpenCode e Claude
+**Descrição:** Tirar `private` de `@kamelon/mcp`, adicionar `bin.kamelon-mcp`, `files`. Servidor resolve o motor pela dependência (`kamelon`), sem `--motor`/`--docs` (default: `cwd` + `docs/`). Renomear tools para `status`, `context`, `report`. Target `mcp` com saída **própria** (não colide com `claude`): para OpenCode, `mcp.servers.kamelon` (`type:"local"`, `command` array, `protocol:"legacy"`); para Claude, `.mcp.json` no plugin (`mcpServers`, `${CLAUDE_PLUGIN_ROOT}`). `lib/install.js` e `integrations/schema.json` atualizados. `renderIntegrations` gera os dois.
+**Critério:** `render --target all` 0 conflitos · `render --target mcp` gera configs que um cliente real aceita · `npx -y @kamelon/mcp` inicia com bin global · git gate passa · publicado como pacote público
+
+### [ ] E38 — K-32: gate coberto e teste com cliente MCP real
+**Dependências:** E37
+**Descrição:** `release-check.js` valida: `kamelon.json` × `schema.json`, `render --target all` sem colisão em temp, `packages/` fora do tarball. Teste de protocolo MCP com `Client`+`StdioClientTransport` (skip claro sem SDK). Teste de `render --target all` sem conflito.
+**Critério:** `release-check` falha se `render --target all` colidir ou se `packages/` vazar; `npm test` executa `listTools` e uma chamada de `status` por um cliente MCP real; gate no release-check
+
+### [ ] E39 — K-31: docs (README + CHANGELOG + target mcp)
+**Dependências:** E37, E38
+**Descrição:** README documenta MCP (o que é, como ativar em OpenCode e Claude Code, exemplo de pergunta), target `mcp` no `render`, `CHANGELOG.md` recebe `## [0.8.0]` com K-18 + K-19 + E37.
+**Critério:** `grep -i mcp README.md | head -1` mostra algo · README diz `mcp` na tabela do render · `CHANGELOG.md` tem `## [0.8.0]` · `release-check` verde
+
+### [ ] E40 — K-33: fechamento v0.8.0
+**Dependências:** E37, E38, E39
+**Descrição:** Bump `package.json` para 0.8.0, sincronizar `plugin.json`, `dev/SESSION.md`, `dev/PLAN.md`, README, CHANGELOG. Tag anotada `v0.8.0` (sem push). ADR-011 cumprido.
+**Critério:** `npm run check` verde com versão 0.8.0 · MCP funcional em projeto instalado via `kamelon init` + `render`
+
+---
+
 ## v0.7.0 — K-17: histórico resistente, contexto com teto
 
 ### [x] E21 — K-17a: Setup não sobrescreve `docs/` existente

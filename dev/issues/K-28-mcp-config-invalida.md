@@ -1,6 +1,6 @@
 # K-28 — MCP: config gerada é inválida e colide com o plugin do Claude
 
-- **Status:** aberta
+- **Status:** em execução
 - **Severidade:** alto
 - **Arquivos:** `bin/kamelon.js`, `lib/install.js`, `integrations/kamelon.json`, `integrations/schema.json`, `test/kamelon.test.js`
 - **Origem:** varredura do MVP MCP (2026-12-25) · release `v0.8.0`

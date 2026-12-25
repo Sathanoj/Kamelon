@@ -1,6 +1,6 @@
 # K-30 — MCP: servidor não é portável entre topologias e tem arestas de MVP
 
-- **Status:** aberta
+- **Status:** em execução
 - **Severidade:** médio
 - **Arquivos:** `packages/mcp/server.js`, `packages/mcp/metrics.js`, `bin/kamelon.js`, `integrations/kamelon.json`
 - **Origem:** varredura do MVP MCP (2026-12-25) · release `v0.8.0`
