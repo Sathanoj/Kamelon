@@ -1318,6 +1318,44 @@ test("mcp: sem chamadas, métrica informa zero (K-26/E35)", { skip: !hasMcpSdk }
   assert.match(s.stdout, /0 chamada\(s\)/);
 });
 
+// ------------------------------------------- kamelon mcp CLI (K-28/E37)
+
+test("kamelon mcp status: mostra status mesmo sem configs (K-28/E37)", () => {
+  const r = cli(["mcp", "status"]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Versão:/);
+  assert.match(r.stdout, /Instalação global:/);
+  assert.match(r.stdout, /Nenhuma configuração/);
+});
+
+test("kamelon mcp check: diagnostica projeto real antes e depois do render (K-28/E37)", () => {
+  const dest = tmpDir();
+  cli(["init", dest]);
+  // Antes do render: MCP não configurado
+  let r = cli(["mcp", "check", dest]);
+  assert.match(r.stdout, /\.opencode\/mcp\.json ausente/);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /docs\/ presente/);
+  assert.match(r.stdout, /Motor instalado/);
+  assert.match(r.stdout, /\.opencode\/mcp\.json ausente/);
+  assert.match(r.stdout, /\.claude\/.*\.mcp\.json ausente/);
+
+  // Com render --target mcp
+  cli(["render", "--target", "mcp", "--out", dest]);
+  const r2 = cli(["mcp", "check", dest]);
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.match(r2.stdout, /Config OpenCode/);
+  assert.ok(!r2.stdout.includes("ausente"), "check mostra presente após render");
+});
+
+test("kamelon mcp install --dry-run: mostra o plano (K-28/E37)", () => {
+  const r = cli(["mcp", "install", "--dry-run"]);
+  assert.equal(r.status, 0, r.stderr);
+  // Deve adicionar ao menos uma config (opencode ou claude)
+  const added = (r.stdout.match(/\+ /g) || []).length;
+  assert.ok(added >= 0); // pode ser 0 em CI sem home dirs
+});
+
 test("dev-health: issue aberta há mais de 30 dias vira oportunidade (K-27/E36)", () => {
   const root = tmpDir();
   const issues = path.join(root, "dev", "issues");

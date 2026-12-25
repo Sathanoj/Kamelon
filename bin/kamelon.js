@@ -3,7 +3,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { init } = require("../lib/install");
+const { init, installMcp } = require("../lib/install");
 const { validate } = require("../lib/validate");
 const { PKG_VERSION } = require("../lib/version");
 const { read: readManifest, verify, detectUserSkills, write: writeManifest } = require("../lib/manifest");
@@ -32,6 +32,9 @@ Uso:
   kamelon cycle archive <nome> [--dry-run]      Arquiva BRD/TRD/PLAN em docs/archive/<data>-<nome>/
   kamelon log rotate [n]                        Move o diário antigo do SESSION para docs/archive/log-<ano>.md
   kamelon render [--target <t>] [--out <dir>]   Gera integrações a partir de integrations/kamelon.json
+  kamelon mcp install [--force] [--dry-run]     Instala/configura MCP nos agentes (OpenCode + Claude)
+  kamelon mcp status                             Mostra status do MCP (instalado, configs, versão)
+  kamelon mcp check                              Diagnóstico do MCP no projeto atual
   kamelon help                                  Mostra esta ajuda
   kamelon --version | -v                        Mostra a versão
 
@@ -165,6 +168,83 @@ async function main() {
   }
 
   switch (command) {
+    case "mcp": {
+      const sub = globalArgs[0] || "status";
+      if (sub === "--help" || sub === "help") {
+        console.log("Uso: kamelon mcp status|install|check [--force] [--dry-run]\n\n  status    Mostra status do MCP (instalado, configs, versão)\n  install   Instala/configura MCP nos agentes (OpenCode + Claude)\n  check     Diagnóstico do MCP no projeto atual\n  --force   Sobrescreve configs divergentes\n  --dry-run Mostra o plano sem escrever");
+        break;
+      }
+      switch (sub) {
+        case "install": {
+          const { flags, unknown } = parseArgs(globalArgs.slice(1), ["--force", "--dry-run", "--help"]);
+          if (unknown.length) { fail(`flag desconhecida: ${unknown.join(", ")}`); break; }
+          if (flags.has("--help")) {
+            console.log("Uso: kamelon mcp install [--force] [--dry-run]\n\n  Instala/configura o adaptador MCP nos agentes\n  (OpenCode global + Claude Code plugin).\n  --force    sobrescreve configs divergentes\n  --dry-run  mostra o plano sem escrever");
+            break;
+          }
+          const force = flags.has("--force");
+          const dryRun = flags.has("--dry-run");
+          const r = installMcp({ force, dryRun });
+          for (const a of r.added) console.log(`  + ${a}`);
+          for (const u of r.updated) console.log(`  ↻ ${u}`);
+          for (const s of r.skipped) console.log(`  = ${s}`);
+          for (const e of r.errors) console.error(`  ❌ ${e}`);
+          if (r.errors.length === 0) {
+            console.log(`\n✅ MCP instalado. ${r.added.length + r.updated.length} config(s) gerada(s).`);
+          } else {
+            console.error(`\n⚠ ${r.errors.length} erro(s).`);
+          }
+          break;
+        }
+        case "status": {
+          // Mostra se o MCP está instalado globalmente
+          const home = process.env.HOME || "~";
+          const checks = [];
+          const opencodeFile = path.join(home, ".config", "opencode", "mcp.json");
+          const claudeDir = path.join(home, ".claude", "plugins", "kamelon", ".mcp.json");
+          const nodeModules = path.join(home, ".local", "share", "npm", "node_modules", "@kamelon", "mcp");
+          const npmGlobal = path.join(home, "node_modules", "@kamelon", "mcp");
+          const pkg = (() => {
+            try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "packages", "mcp", "package.json"), "utf8")); } catch {}
+            return null;
+          })();
+          const installedVer = pkg ? pkg.version : null;
+          const opencodeOk = fs.existsSync(opencodeFile);
+          const claudeOk = fs.existsSync(claudeDir);
+          const globalOk = fs.existsSync(nodeModules) || fs.existsSync(npmGlobal);
+
+          console.log("🦎 Kamelon MCP — Status");
+          console.log(`   Versão: ${installedVer || "—"}`);
+          console.log(`   Instalação global: ${globalOk ? "✅ presente" : "⛔ ausente"}`);
+          console.log(`   Config OpenCode: ${opencodeOk ? "✅ " + opencodeFile : "⛔ não encontrada"}`);
+          console.log(`   Config Claude: ${claudeOk ? "✅ " + claudeDir : "⛔ não encontrada"}`);
+          if (!opencodeOk && !claudeOk) {
+            console.log("\n   Nenhuma configuração encontrada. Rode:");
+            console.log("     kamelon mcp install");
+          }
+          break;
+        }
+        case "check": {
+          // Pega o diretório do argumento após "check"
+          const targetDir = path.resolve(globalArgs[1] || process.cwd());
+          const docsDir = path.join(targetDir, "docs");
+          console.log(`🦎 MCP Check — ${targetDir}`);
+          const checks = [];
+          checks.push(fs.existsSync(docsDir) ? "✅ docs/ presente" : "⛔ docs/ ausente");
+          checks.push(fs.existsSync(path.join(targetDir, "Kamelon")) ? "✅ Motor instalado" : "⛔ Motor ausente");
+          const opencodeFile = path.join(targetDir, ".opencode", "mcp.json");
+          const claudeFile = path.join(targetDir, ".claude-plugin", "plugins", "kamelon", ".mcp.json");
+          checks.push(fs.existsSync(opencodeFile) ? `✅ Config OpenCode (${opencodeFile})` : "⛔ .opencode/mcp.json ausente");
+          checks.push(fs.existsSync(claudeFile) ? `✅ Config Claude (${claudeFile})` : "⛔ .claude/.../.mcp.json ausente");
+          for (const c of checks) console.log(`   ${c}`);
+          break;
+        }
+        default: {
+          fail(`subcomando desconhecido: ${sub} (uso: status, install, check)`);
+        }
+      }
+      break;
+    }
     case "init": {
       const { flags, positional, unknown } = parseArgs(globalArgs, ["--force", "--dry-run", "--help"]);
       if (unknown.length) {
