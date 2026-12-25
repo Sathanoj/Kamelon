@@ -26,74 +26,71 @@
 
 ## Instalação
 
-### npm (recomendado)
+Instala o Kamelon na sua máquina (uma vez só):
+
+```bash
+npm install -g kamelon
+```
+
+> Alternativas: `bash <(curl -fsSL ...)` (Linux/macOS) ou PowerShell (Windows) — veja [instalação alternativa](#instalação-alternativa).
+
+Depois de instalar, `kamelon` está disponível no terminal.
+
+---
+
+## Primeiro projeto
 
 ```bash
 cd meu-app
-npx kamelon init
+kamelon init
 ```
 
-O `init` cria dois diretórios no workspace:
+O `init` prepara o projeto para usar o Kamelon:
 
 ```
-meu-app/            ← workspace root (abra a ferramenta aqui)
-├── Kamelon/        ← motor (AGENTS.md + .agents/ + integrações)
-└── docs/           ← produto: documentação do seu software
+meu-app/
+├── Kamelon/        ← motor (regras, protocolos, skills)
+└── docs/           ← sua documentação de desenvolvimento
 ```
 
-Funciona em qualquer sistema (Windows, macOS, Linux), sem dependências.
+Abra o **OpenCode** ou **Claude Code** na pasta `meu-app` e diga:
 
-### 1-linha (Linux / macOS)
+> **"Inicie o Kamelon"**
+
+O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: escopo → planejamento → execução, com aprovação humana em cada etapa.
+
+---
+
+## MCP (Model Context Protocol)
+
+Com o MCP ativo, os agentes consultam o estado do projeto **sem ler arquivos** — mais rápido e confiável.
+
+### Ativar
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.sh)
+# 1. Gera as configurações para os agentes
+kamelon render --target mcp --out .
+
+# 2. (opcional) Instala globalmente para todos os projetos
+kamelon mcp install
 ```
 
-### 1-linha (Windows PowerShell)
+Isso configura o OpenCode (`.opencode/mcp.json`) e o Claude Code (`.mcp.json` no plugin). O servidor inicia automaticamente ao abrir o agente.
 
-```powershell
-irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
-```
+### Ferramentas disponíveis
 
-### A partir da release (offline / produção)
-
-Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
-
-```bash
-tar -xzf kamelon-0.8.0.tar.gz
-bash kamelon-0.8.0/install.sh meu-projeto --from kamelon-0.8.0
-```
-
-### Flags dos instaladores
-
-| Flag | O que faz |
+| Ferramenta | O que faz |
 |---|---|
-| `<destino>` | pasta onde instalar (default: atual) |
-| `--force` | atualiza arquivos do motor que você modificou; nunca apaga os seus |
-| `--dry-run` | mostra o plano, não escreve nada |
-| `--from <pasta>` | instala de um pacote/diretório local (offline) |
-| `--ref <tag>` | instala uma versão exata (`--ref v0.8.0`) em vez da `main` |
+| `status` | fase atual, etapa ativa, contagem do plano |
+| `context --stage <n>` | etapa + requisitos + ADRs |
+| `report` | métricas e contagens dos documentos |
 
-`--from` e `--ref` são exclusivos. Flag desconhecida falha antes de escrever qualquer coisa.
-
-### GitHub Copilot (se você já tem `.vscode/`)
-
-A instalação automática só cria `.vscode/settings.json` quando a pasta **não** existe. Se o seu projeto já tem `.vscode/`, gere a configuração com:
+### Gerenciamento
 
 ```bash
-kamelon render --target vscode --out .
-```
-
-Ou edite manualmente seu `.vscode/settings.json` incluindo:
-
-```json
-{
-  "chat.useAgentsMdFile": true,
-  "chat.agentSkillsLocations": {
-    ".agents/protocols": true,
-    ".agents/skills": true
-  }
-}
+kamelon mcp status        # mostra o que está configurado
+kamelon mcp check         # diagnostica o projeto atual
+kamelon mcp install       # (re)configura nos agentes
 ```
 
 ---
@@ -138,40 +135,6 @@ O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: 
 > **Regra universal:** o produto (código + `docs/`) nasce na pasta onde você abriu a ferramenta — **nunca** dentro da pasta do motor.
 
 Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos (placeholder, hedging, etapa sem resultado visível, status inválido) e sai com código 1 quando há falha.
-
----
-
-## MCP (Model Context Protocol)
-
-O Kamelon expõe um adaptador MCP (`@kamelon/mcp`) que permite agentes consultarem estado, contexto e métricas do projeto **sem ler arquivos**. As ferramentas disponíveis são:
-
-| Ferramenta | O que faz |
-|---|---|
-| `status` | fase atual, etapa ativa, contagem do plano |
-| `context --stage <n>` | pacote fatiado: requisitos, ADRs, estado |
-| `report` | métricas e contagens dos documentos |
-
-### Ativar no OpenCode
-
-O `kamelon render --target mcp` gera `.opencode/mcp.json` no workspace. O servidor inicia automaticamente ao abrir o OpenCode.
-
-### Ativar no Claude Code (plugin)
-
-O `render --target mcp` gera `.claude-plugin/plugins/kamelon/.mcp.json`. O servidor inicia junto com o plugin do Kamelon.
-
-### Instalação global
-
-```bash
-kamelon mcp install       # configura nos agentes encontrados
-kamelon mcp status        # mostra o que está configurado
-kamelon mcp check         # diagnostica o projeto atual
-```
-
-### Uso direto
-
-```bash
-npx @kamelon/mcp          # inicia o servidor MCP (stdio)
-```
 
 ---
 
@@ -226,6 +189,62 @@ AGENTS.md                 # Motor central: regras, preâmbulo do agente, máquin
 .claude-plugin/           # Integração Claude Code
 .vscode/settings.json     # Integração GitHub Copilot
 bin/kamelon.js            # CLI sem dependências
+```
+
+---
+
+## Instalação alternativa
+
+### 1-linha (Linux / macOS)
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.sh)
+```
+
+### 1-linha (Windows PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
+```
+
+### A partir da release (offline / produção)
+
+Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
+
+```bash
+tar -xzf kamelon-0.8.0.tar.gz
+bash kamelon-0.8.0/install.sh meu-projeto --from kamelon-0.8.0
+```
+
+### Flags dos instaladores
+
+| Flag | O que faz |
+|---|---|
+| `<destino>` | pasta onde instalar (default: atual) |
+| `--force` | atualiza arquivos do motor que você modificou; nunca apaga os seus |
+| `--dry-run` | mostra o plano, não escreve nada |
+| `--from <pasta>` | instala de um pacote/diretório local (offline) |
+| `--ref <tag>` | instala uma versão exata (`--ref v0.8.0`) em vez da `main` |
+
+### GitHub Copilot (se você já tem `.vscode/`)
+
+Se a instalação automática não criou `.vscode/settings.json`, gere manualmente:
+
+```bash
+kamelon render --target vscode --out .
+```
+
+Ou edite seu `.vscode/settings.json`:
+
+```json
+{
+  "chat.useAgentsMdFile": true,
+  "chat.agentSkillsLocations": {
+    ".agents/protocols": true,
+    ".agents/skills": true
+  }
+}
+```
 .github/                  # CI (validate, release), templates de issue e PR
 dev/                      # Oficina do motor — NÃO embarca no pacote (ver CONTRIBUTING)
 ```
