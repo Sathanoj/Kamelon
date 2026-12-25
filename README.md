@@ -113,7 +113,10 @@ Ou edite manualmente seu `.vscode/settings.json` incluindo:
 | `kamelon step reject <etapa>` | reprova com `--reason` e volta para `[ ]` (K-19) |
 | `kamelon cycle archive <nome>` | arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<data>-<nome>/` |
 | `kamelon log rotate [n]` | move o diário antigo do `SESSION.md` para `docs/archive/log-<ano>.md` (mantém as últimas 40) |
-| `kamelon render [--target t]` | gera integrações (OpenCode, Claude, VS Code, GitHub) a partir de `integrations/kamelon.json` |
+| `kamelon render [--target t]` | gera integrações (OpenCode, Claude, VS Code, GitHub, MCP) a partir de `integrations/kamelon.json` |
+| `kamelon mcp status` | mostra status do adaptador MCP (versão, instalação global, configs) |
+| `kamelon mcp install [--force]` | instala/configura MCP nos agentes (OpenCode + Claude) globalmente |
+| `kamelon mcp check [dir]` | diagnostica MCP no projeto (docs/, motor, configs) |
 | `kamelon validate [dir]` | health-check do motor contra o contrato atual |
 | `kamelon doctor [dir]` | diagnóstico: versão, integridade do manifesto, conflitos |
 | `kamelon upgrade [dir]` | atualiza o motor (`--to <versão>`) |
@@ -135,6 +138,40 @@ O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: 
 > **Regra universal:** o produto (código + `docs/`) nasce na pasta onde você abriu a ferramenta — **nunca** dentro da pasta do motor.
 
 Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos (placeholder, hedging, etapa sem resultado visível, status inválido) e sai com código 1 quando há falha.
+
+---
+
+## MCP (Model Context Protocol)
+
+O Kamelon expõe um adaptador MCP (`@kamelon/mcp`) que permite agentes consultarem estado, contexto e métricas do projeto **sem ler arquivos**. As ferramentas disponíveis são:
+
+| Ferramenta | O que faz |
+|---|---|
+| `status` | fase atual, etapa ativa, contagem do plano |
+| `context --stage <n>` | pacote fatiado: requisitos, ADRs, estado |
+| `report` | métricas e contagens dos documentos |
+
+### Ativar no OpenCode
+
+O `kamelon render --target mcp` gera `.opencode/mcp.json` no workspace. O servidor inicia automaticamente ao abrir o OpenCode.
+
+### Ativar no Claude Code (plugin)
+
+O `render --target mcp` gera `.claude-plugin/plugins/kamelon/.mcp.json`. O servidor inicia junto com o plugin do Kamelon.
+
+### Instalação global
+
+```bash
+kamelon mcp install       # configura nos agentes encontrados
+kamelon mcp status        # mostra o que está configurado
+kamelon mcp check         # diagnostica o projeto atual
+```
+
+### Uso direto
+
+```bash
+npx @kamelon/mcp          # inicia o servidor MCP (stdio)
+```
 
 ---
 
