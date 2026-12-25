@@ -122,19 +122,9 @@ kamelon mcp install       # (re)configura nos agentes
 
 Todos os comandos de manutenção aceitam `--motor <path>` e, rodados na raiz do projeto, **detectam automaticamente** `./Kamelon/`.
 
----
-
-## Uso
-
-Depois de instalado, abra o OpenCode / Claude Code / Copilot na pasta do projeto e diga:
-
-> **"Inicie o Kamelon"**
-
-O motor detecta se o projeto é novo ou em andamento e conduz o fluxo completo: análise de escopo → planejamento → execução, com aprovação humana em cada etapa.
-
 > **Regra universal:** o produto (código + `docs/`) nasce na pasta onde você abriu a ferramenta — **nunca** dentro da pasta do motor.
 
-Em qualquer momento, `kamelon check-docs` aponta onde a documentação do projeto viola os contratos (placeholder, hedging, etapa sem resultado visível, status inválido) e sai com código 1 quando há falha.
+Em qualquer momento, `kamelon check-docs` aponta violações dos contratos (placeholder, hedging, etapa sem resultado visível) e sai com código 1 quando há falha.
 
 ---
 
