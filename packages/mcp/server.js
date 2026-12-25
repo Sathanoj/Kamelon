@@ -6,12 +6,12 @@
  * delegando ao motor Kamelon instalado no workspace.
  *
  * Uso (instalado — recomendado):
- *   npx @kamelon/mcp
+ *   npx @kamelonorg/mcp
  *
  * Uso (desenvolvimento):
  *   node packages/mcp/server.js <caminho/docs>
  *
- * O servidor resolve o motor Kamelon pela dependência do pacote (@kamelon/mcp
+ * O servidor resolve o motor Kamelon pela dependência do pacote (@kamelonorg/mcp
  * depende de `kamelon`). O docsDir é process.cwd()/docs por padrão; o
  * argumento opcional (sem flag) sobrescreve o docsDir.
  */

@@ -59,7 +59,7 @@
       "opencodeMcpName": "kamelon",
       "opencodeMcpOutput": ".opencode/mcp.json",
       "claudeMcpOutput": ".claude-plugin/plugins/kamelon/.mcp.json",
-      "npmPackage": "@kamelon/mcp"
+      "npmPackage": "@kamelonorg/mcp"
     }
   }
 }

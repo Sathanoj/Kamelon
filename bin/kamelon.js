@@ -202,8 +202,8 @@ async function main() {
           const checks = [];
           const opencodeFile = path.join(home, ".config", "opencode", "mcp.json");
           const claudeDir = path.join(home, ".claude", "plugins", "kamelon", ".mcp.json");
-          const nodeModules = path.join(home, ".local", "share", "npm", "node_modules", "@kamelon", "mcp");
-          const npmGlobal = path.join(home, "node_modules", "@kamelon", "mcp");
+          const nodeModules = path.join(home, ".local", "share", "npm", "node_modules", "@kamelonorg", "mcp");
+          const npmGlobal = path.join(home, "node_modules", "@kamelonorg", "mcp");
           const pkg = (() => {
             try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "packages", "mcp", "package.json"), "utf8")); } catch {}
             return null;
