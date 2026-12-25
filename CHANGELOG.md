@@ -33,6 +33,8 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 - **Config MCP não colide mais com o plugin do Claude** — `render --target all` não sobrescreve `skills` do `plugin.json` (K-28/E37).
 - **Servidor resolve motor por pacote** — `loadMotor()` busca `kamelon/lib/core/documents` via dependência npm, sem `--motor` (K-29/E37).
 
+## [0.7.0] — 2026-12-12
+
 ### Adicionado
 - **`kamelon cycle archive <nome>`** — arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<AAAA-MM-DD>-<nome>/`; `SESSION.md` e `CONTEXT.md` atravessam ciclos (K-17/E22).
 - **`kamelon log rotate [n]`** — move o diário excedente do `SESSION.md` para `docs/archive/log-<ano>.md`; mantém as últimas `n` entradas (padrão 40) (K-17/E26).
