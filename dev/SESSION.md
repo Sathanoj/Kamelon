@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.8.1
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E40** concluída — **v0.8.0** publicada localmente. MCP MVP funcional: `@kamelon/mcp`, `kamelon mcp`, `render --target mcp`, gate 164 checks.
-**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 164/0 · tag `v0.8.0`
+**Última Ação:** **v0.8.1** alinhada (repo = npm): rename `@kamelonorg/mcp`, `release.yml` válido + publish idempotente, `@kamelonorg/mcp@0.1.1` com dependência `kamelon ^0.8.0`.
+**Prova:** `test` 91/0 (1 skip) · `validate` 45/0 · `release-check` 164/0 · tag `v0.8.1`
 
 ---
 
@@ -58,3 +58,4 @@
 - 2026-12-25 · E38 [x] · validada — E39 liberada
 - 2026-12-25 · E39 [~] · entregue — README com seção MCP, CHANGELOG 0.8.0
 - 2026-12-25 · E40 [~] · entregue — bump v0.8.0, tag, gate 164/0
+- 2026-12-25 · Correção pós-E40 [x] · validada — v0.8.1 alinhada, `release.yml` YAML válido, `@kamelonorg/mcp@0.1.1` (dep `kamelon ^0.8.0`, `loadMotor` via resolução do Node)

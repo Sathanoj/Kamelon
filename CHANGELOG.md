@@ -13,6 +13,9 @@ Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
 ### Corrigido
 - **Pacote MCP renomeado para `@kamelonorg/mcp`** — nome `kamelon` indisponível como organização no npm; configs e comandos atualizados.
+- **Workflow de release com YAML inválido** — o heredoc das notas do release ficou sem indentação dentro do bloco `run: |` desde a 0.7.1; o GitHub rejeitava `release.yml` com 0 jobs. Indentação corrigida e `npm publish` agora é idempotente (pula versão já publicada no npm).
+- **`@kamelonorg/mcp@0.1.1`** — dependência `kamelon` corrigida de `^0.7.0` para `^0.8.0` (em semver 0.x a faixa antiga resolvia 0.7.0, sem `lib/core/documents`, quebrando todas as tools num install limpo); `loadMotor()` resolve o motor pela resolução do Node (dependência hoisted) e `serverInfo.version` vem do `package.json` do pacote.
+- **Referências ao nome antigo** — comentário em `lib/install.js` e lockfile do pacote MCP atualizados para `@kamelonorg/mcp`.
 
 ## [0.8.0] — 2026-12-25
 
