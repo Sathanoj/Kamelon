@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  · <a href="https://www.npmjs.com/package/kamelon"><code>v0.8.1</code></a>
+  · <a href="https://www.npmjs.com/package/kamelon"><code>v0.8.2</code></a>
   · <a href="LICENSE">Apache-2.0</a>
   · <a href="https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml"><img src="https://github.com/Sathanoj/Kamelon/actions/workflows/validate.yml/badge.svg" alt="validate" style="vertical-align: middle;"></a>
   ·
@@ -202,8 +202,8 @@ irm https://raw.githubusercontent.com/Sathanoj/Kamelon/main/install.ps1 | iex
 Baixe `kamelon-<ver>.zip` ou `.tar.gz` em [releases/latest](https://github.com/Sathanoj/Kamelon/releases/latest), confira o `SHA256SUMS` e instale:
 
 ```bash
-tar -xzf kamelon-0.8.1.tar.gz
-bash kamelon-0.8.1/install.sh meu-projeto --from kamelon-0.8.1
+tar -xzf kamelon-0.8.2.tar.gz
+bash kamelon-0.8.2/install.sh meu-projeto --from kamelon-0.8.2
 ```
 
 ### Flags dos instaladores
@@ -214,7 +214,7 @@ bash kamelon-0.8.1/install.sh meu-projeto --from kamelon-0.8.1
 | `--force` | atualiza arquivos do motor que você modificou; nunca apaga os seus |
 | `--dry-run` | mostra o plano, não escreve nada |
 | `--from <pasta>` | instala de um pacote/diretório local (offline) |
-| `--ref <tag>` | instala uma versão exata (`--ref v0.8.1`) em vez da `main` |
+| `--ref <tag>` | instala uma versão exata (`--ref v0.8.2`) em vez da `main` |
 
 ### GitHub Copilot (se você já tem `.vscode/`)
 

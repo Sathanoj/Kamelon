@@ -9,6 +9,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
+## [0.8.2] — 2026-12-25
+
+### Corrigido
+- **Publicação congruente com a tag** — o tarball `kamelon@0.8.1` no npm havia sido publicado a partir de `b00185d`, antes das correções que entraram no tag `v0.8.1` (comentário antigo em `lib/install.js` e CHANGELOG sem os itens da 0.8.1). A 0.8.2 republica o conteúdo exato do tag `v0.8.2`; o `release.yml` pula `npm publish` quando a versão já existe.
+
 ## [0.8.1] — 2026-12-25
 
 ### Corrigido

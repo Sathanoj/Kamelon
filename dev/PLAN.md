@@ -418,6 +418,41 @@ $ npm run check
 
 ---
 
+## v0.8.2 — Publicação congruente (K-34)
+
+### [~] E41 — K-34: tarball npm idêntico ao tag
+**Dependências:** E40 + correções pós-E40 (v0.8.1)
+**Descrição:** O `kamelon@0.8.1` do npm saiu do commit `b00185d` (antes das correções do tag `v0.8.1`): comentário antigo em `lib/install.js` e CHANGELOG sem os itens da 0.8.1. Bump PATCH `0.8.2` sincronizando `package.json`, `plugin.json`, README, CHANGELOG, `dev/SESSION.md`; tag local `v0.8.2`; publish do npm para o tarball refletir o tag.
+**Critério:** `release-check` 165/0 (`--network` 173/0) · `validate` 45/0 · `npm test` 92 (91 pass, 1 skip) · tag `v0.8.2` aponta para o commit do bump · `kamelon@0.8.2` publicado com `gitHead` do tag e `lib/install.js` citando `@kamelonorg/mcp` · CHANGELOG publicado com `## [0.8.2]` e os itens da 0.8.1
+**Prova:**
+```bash
+$ node scripts/release-check.js
+  🦎 Release Check — v0.8.2
+  165 verificações, 0 falha(s).
+  ✅ Nenhuma divergência entre arquivos.
+
+$ node scripts/release-check.js --network
+  🦎 Release Check — v0.8.2 (com rede)
+  173 verificações, 0 falha(s).
+
+$ node bin/kamelon.js validate .
+  Health-check Kamelon: 45 verificações, 0 falha(s).
+
+$ npm test
+  ℹ tests 92  ℹ pass 91  ℹ fail 0  ℹ skipped 1
+
+$ grep -n "0\.8\.2" package.json CHANGELOG.md README.md | head -3
+  package.json:3:  "version": "0.8.2",
+  CHANGELOG.md:12:## [0.8.2] — 2026-12-25
+  README.md:15:  · <a href="..."><code>v0.8.2</code></a>
+
+$ git describe --tags --abbrev=0
+  v0.8.2
+```
+⏳ Entrega pronta — aguardando push/publish e aceite humano.
+
+---
+
 ## v0.7.0 — K-17: histórico resistente, contexto com teto
 
 ### [x] E21 — K-17a: Setup não sobrescreve `docs/` existente

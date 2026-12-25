@@ -2,10 +2,10 @@
 
 **Estado Atual:** `DEV`
 **Modo:** MOTOR_DEV
-**Versão do Motor (package.json):** 0.8.1
+**Versão do Motor (package.json):** 0.8.2
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **v0.8.1** alinhada (repo = npm): rename `@kamelonorg/mcp`, `release.yml` válido + publish idempotente, `@kamelonorg/mcp@0.1.1` com dependência `kamelon ^0.8.0`.
-**Prova:** `test` 91/0 (1 skip) · `validate` 45/0 · `release-check` 164/0 · tag `v0.8.1`
+**Última Ação:** **E41 (K-34)** entregue — **v0.8.2**: publicação congruente (tarball npm = tag `v0.8.2`).
+**Prova:** `test` 91/0 (1 skip) · `validate` 45/0 · `release-check` 165/0 (173/0 com rede) · tag `v0.8.2`
 
 ---
 
@@ -19,6 +19,7 @@
 | K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | corrigida (E39) |
 | K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | corrigida (E38) |
 | K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | corrigida (E40) |
+| K-34 | Publicação congruente: tarball npm × tag (0.8.1) | baixo | corrigida (E41) |
 | K-?? | (próximo ciclo) | — | — |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
@@ -59,3 +60,4 @@
 - 2026-12-25 · E39 [~] · entregue — README com seção MCP, CHANGELOG 0.8.0
 - 2026-12-25 · E40 [~] · entregue — bump v0.8.0, tag, gate 164/0
 - 2026-12-25 · Correção pós-E40 [x] · validada — v0.8.1 alinhada, `release.yml` YAML válido, `@kamelonorg/mcp@0.1.1` (dep `kamelon ^0.8.0`, `loadMotor` via resolução do Node)
+- 2026-12-25 · E41 (K-34) [~] · entregue — bump v0.8.2 (publicação congruente npm × tag), gate 165/0, tag local `v0.8.2`
