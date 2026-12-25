@@ -35,29 +35,39 @@ import { fileURLToPath } from "node:url";
  */
 function loadMotor() {
   try {
-    // Resolve o caminho do motor pela node_modules do pacote
-    const searchPath = path.join(HERE, "node_modules", "kamelon", "lib", "core", "documents");
-    const indexFile = fs.existsSync(path.join(searchPath, "index.js")) ? searchPath : null;
-    const altPath = path.join(HERE, "..", "..", "lib", "core", "documents");
-    const altFile = fs.existsSync(path.join(altPath, "index.js")) ? altPath : null;
-    const target = indexFile || altFile;
+    // 1. Desenvolvimento: pacote dentro do repositório do motor (<repo>/packages/mcp -> <repo>/lib)
+    const devPath = path.join(HERE, "..", "..", "lib", "core", "documents");
+    if (fs.existsSync(path.join(devPath, "index.js"))) {
+      const req = createRequire(devPath + "/index.js");
+      return { docs: req(devPath) };
+    }
 
-    if (!target) {
-      // Fallback: procura o motor instalado globalmente ou no cwd
-      const cwdPath = path.join(process.cwd(), "..", "Kamelon", "lib", "core", "documents");
+    // 2. Dependência npm declarada (`kamelon`), hoisted ou aninhada — resolução do Node
+    try {
+      const req = createRequire(path.join(HERE, "package.json"));
+      const entry = req.resolve("kamelon/lib/core/documents");
+      return { docs: req(entry) };
+    } catch {
+      // segue para o fallback do workspace
+    }
+
+    // 3. Motor instalado no workspace atual (cwd/Kamelon ou pai/Kamelon)
+    const cwdCandidates = [
+      path.join(process.cwd(), "Kamelon", "lib", "core", "documents"),
+      path.join(process.cwd(), "..", "Kamelon", "lib", "core", "documents"),
+    ];
+    for (const cwdPath of cwdCandidates) {
       if (fs.existsSync(path.join(cwdPath, "index.js"))) {
         const req = createRequire(cwdPath + "/index.js");
         return { docs: req(cwdPath) };
       }
-      console.error("❌ Motor Kamelon não encontrado. Procurei em:");
-      console.error(`   - ${searchPath}`);
-      console.error(`   - ${altPath}`);
-      console.error(`   - ${cwdPath}`);
-      return null;
     }
 
-    const req = createRequire(target + "/index.js");
-    return { docs: req(target) };
+    console.error("❌ Motor Kamelon não encontrado. Procurei em:");
+    console.error(`   - ${devPath}`);
+    console.error(`   - resolve("kamelon/lib/core/documents") a partir de ${HERE}`);
+    for (const cwdPath of cwdCandidates) console.error(`   - ${cwdPath}`);
+    return null;
   } catch (e) {
     console.error("❌ Erro ao carregar o motor Kamelon:", e.message);
     return null;
@@ -82,10 +92,12 @@ function resolveDocsDir() {
 const docsDir = resolveDocsDir();
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
+const MCP_VERSION = createRequire(import.meta.url)("./package.json").version;
+
 const server = new Server(
   {
     name: "kamelon-mcp",
-    version: "0.1.0",
+    version: MCP_VERSION,
   },
   {
     capabilities: {

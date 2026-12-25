@@ -247,12 +247,10 @@ test("versão: package.json é a fonte única (K-12)", () => {
   assert.equal(cli(["--version"], PKG).stdout.trim(), `kamelon ${pkg.version}`);
 });
 
-test("CHANGELOG tem entrada para a versão atual (0.8.x)", () => {
+test("CHANGELOG tem entrada para a versão atual", () => {
   const pkg = require("../package.json");
   const changelog = read(path.join(PKG, "CHANGELOG.md"));
-  const ok = new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`, "m").test(changelog) ||
-    /\#\# \[0\.8\.0\]/.test(changelog);
-  assert.ok(ok, `CHANGELOG sem ## [${pkg.version}] nem ## [0.8.0]`);
+  assert.match(changelog, new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`, "m"));
 });
 
 test("licença: Apache-2.0 declarada e LICENSE oficial presente", () => {
@@ -266,7 +264,7 @@ test("licença: Apache-2.0 declarada e LICENSE oficial presente", () => {
   assert.ok(fs.existsSync(path.join(PKG, "NOTICE")), "NOTICE ausente");
 });
 
-test("notas do release saem do CHANGELOG (K-19) [0.8.x]", () => {
+test("notas do release saem do CHANGELOG (K-19)", () => {
   const { extractVersionSection } = require("../.github/scripts/changelog-notes.js");
   const pkg = require("../package.json");
   const changelog = read(path.join(PKG, "CHANGELOG.md"));
@@ -1271,6 +1269,17 @@ test("dev-health: acusa skill morta e órfã e não escreve nada (K-27/E36)", ()
 const MCP_SERVER = path.join(PKG, "packages", "mcp", "server.js");
 const MCP_METRICS = path.join(PKG, "packages", "mcp", "metrics.js");
 const hasMcpSdk = fs.existsSync(path.join(PKG, "packages", "mcp", "node_modules", "@modelcontextprotocol", "sdk"));
+
+test("mcp: dependência de kamelon aceita a versão atual do motor (semver 0.x)", () => {
+  const motor = require("../package.json");
+  const { dependencies } = require("../packages/mcp/package.json");
+  const m = String(dependencies.kamelon).match(/^\^(\d+)\.(\d+)\.(\d+)$/);
+  assert.ok(m, `range de kamelon inválida: ${dependencies.kamelon}`);
+  const [maj, min] = motor.version.split(".").map(Number);
+  // Em 0.x, ^0.MIN.PATCH só aceita a mesma minor do motor
+  assert.equal(Number(m[1]), maj, "major divergente");
+  assert.equal(Number(m[2]), min, "minor divergente — npm resolveria versão sem lib/core/documents");
+});
 
 test("mcp: registra chamadas e resume por ferramenta (K-26/E35/E37)", { skip: !hasMcpSdk }, () => {
   const usage = path.join(tmpDir(), ".usage.jsonl");
