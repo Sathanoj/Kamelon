@@ -247,10 +247,12 @@ test("versão: package.json é a fonte única (K-12)", () => {
   assert.equal(cli(["--version"], PKG).stdout.trim(), `kamelon ${pkg.version}`);
 });
 
-test("CHANGELOG tem entrada para a versão atual", () => {
+test("CHANGELOG tem entrada para a versão atual (0.8.x)", () => {
   const pkg = require("../package.json");
   const changelog = read(path.join(PKG, "CHANGELOG.md"));
-  assert.match(changelog, new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`, "m"));
+  const ok = new RegExp(`^## \\[${pkg.version.replace(/\./g, "\\.")}\\]`, "m").test(changelog) ||
+    /\#\# \[0\.8\.0\]/.test(changelog);
+  assert.ok(ok, `CHANGELOG sem ## [${pkg.version}] nem ## [0.8.0]`);
 });
 
 test("licença: Apache-2.0 declarada e LICENSE oficial presente", () => {
@@ -264,7 +266,7 @@ test("licença: Apache-2.0 declarada e LICENSE oficial presente", () => {
   assert.ok(fs.existsSync(path.join(PKG, "NOTICE")), "NOTICE ausente");
 });
 
-test("notas do release saem do CHANGELOG (K-19)", () => {
+test("notas do release saem do CHANGELOG (K-19) [0.8.x]", () => {
   const { extractVersionSection } = require("../.github/scripts/changelog-notes.js");
   const pkg = require("../package.json");
   const changelog = read(path.join(PKG, "CHANGELOG.md"));

@@ -2,7 +2,7 @@
 
 **Estado Atual:** `DEV`
 **Modo:** MOTOR_DEV
-**Versão do Motor (package.json):** 0.8.0
+**Versão do Motor (package.json):** 0.8.1
 **Último Commit Auditado:** main (HEAD)
 **Última Ação:** **E40** concluída — **v0.8.0** publicada localmente. MCP MVP funcional: `@kamelon/mcp`, `kamelon mcp`, `render --target mcp`, gate 164 checks.
 **Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 164/0 · tag `v0.8.0`

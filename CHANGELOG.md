@@ -9,6 +9,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
+## [0.8.1] — 2026-12-25
+
+### Corrigido
+- **Pacote MCP renomeado para `@kamelonorg/mcp`** — nome `kamelon` indisponível como organização no npm; configs e comandos atualizados.
+
 ## [0.8.0] — 2026-12-25
 
 > **Marco:** MVP MCP funcional — adaptador `@kamelon/mcp` público, 3 ferramentas de consulta, config para OpenCode e Claude Code, gate coberto.
