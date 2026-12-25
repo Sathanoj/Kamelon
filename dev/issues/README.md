@@ -30,7 +30,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 | K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | corrigida (E37) |
 | K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | corrigida (E39) |
 | K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | corrigida (E38) |
-| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | em execução (E40) |
+| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | corrigida (E40) |
 
 ### Ciclo K-19 — histórico do roadmap (E28–E36 concluídas e arquivadas)
 
@@ -48,7 +48,7 @@ Pasta **versionada** (`dev/issues/`). Serve para trabalharmos as pendências do 
 
 > Decisões que governam a bateria: `dev/evolucao-MCP/DECISOES.md` (D1–D10). Ordem inegociável: baseline → refatoração → auditoria → contexto → escrita → MCP.
 
-**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0), K-18 (v0.8.0 — E27 aprovada em 2026-12-20), K-27 (E36 — dev-health executável, 2026-12-23), K-26 (E35 — avaliada e não implementada, 2026-12-23), K-19 (E28–E36 — ciclo concluído, 2026-12-25), K-28 (E37 — config 2 clientes, 2026-12-25), K-29 (E37 — pacote público, 2026-12-25), K-30 (E37 — tools renomeadas, 2026-12-25), K-31 (E39 — docs, 2026-12-25), K-32 (E38 — gate + protocolo, 2026-12-25).
+**Arquivadas (em `_arquivo/`):** K-01 a K-08, K-11, K-12, K-16, K-19, K-20, K-21 (até v0.5.1), K-22, K-23, K-24 (v0.6.x), K-10, K-13, K-14, K-15, K-26, K-09, K-25 (v0.7.0), K-17, K-27 (v0.7.0), K-18 (v0.8.0 — E27 aprovada em 2026-12-20), K-27 (E36 — dev-health executável, 2026-12-23), K-26 (E35 — avaliada e não implementada, 2026-12-23), K-19 (E28–E36 — ciclo concluído, 2026-12-25), K-28 (E37 — config 2 clientes, 2026-12-25), K-29 (E37 — pacote público, 2026-12-25), K-30 (E37 — tools renomeadas, 2026-12-25), K-31 (E39 — docs, 2026-12-25), K-32 (E38 — gate + protocolo, 2026-12-25), K-33 (E40 — release v0.8.0, 2026-12-25).
 
 ---
 
