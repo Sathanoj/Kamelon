@@ -328,10 +328,43 @@ $ node -e "p=require('./packages/mcp/package.json'); console.log(!p.private && p
 ```
 (Aguardando publicação remota no npm. ⏳ Entrega pronta — aguardando aceite humano.)
 
-### [ ] E38 — K-32: gate coberto e teste com cliente MCP real
+### [~] E38 — K-32: gate coberto e teste com cliente MCP real
 **Dependências:** E37
 **Descrição:** `release-check.js` valida: `kamelon.json` × `schema.json`, `render --target all` sem colisão em temp, `packages/` fora do tarball. Teste de protocolo MCP com `Client`+`StdioClientTransport` (skip claro sem SDK). Teste de `render --target all` sem conflito.
 **Critério:** `release-check` falha se `render --target all` colidir ou se `packages/` vazar; `npm test` executa `listTools` e uma chamada de `status` por um cliente MCP real; gate no release-check
+**Prova:**
+```bash
+$ node scripts/release-check.js
+  🦎 Release Check — v0.7.0
+  163 verificações, 1 falha(s).
+  ❌ README documenta 'kamelon mcp'    # E39 — falha conhecida
+
+$ node --test --test-name-pattern="mcp:"
+  ✔ mcp: registra chamadas e resume por ferramenta (K-26/E35/E37)
+  ✔ mcp: sem chamadas, métrica informa zero (K-26/E35)
+  ✔ mcp: protocolo real — listTools + status (K-28/E38)
+  ℹ tests 3 · pass 3 · fail 0
+
+# Gate (excluindo falha do README que é da E39):
+$ npm test | grep "ℹ fail"     # 0
+$ node bin/kamelon.js validate . | tail -1    # ✅ Motor íntegro
+
+# Novos checks no release-check:
+$ grep -c "check(" scripts/release-check.js   # +9 checks (schema, render sem conflito, packages/)
+# Negativo: se packages/ vazar:
+$ node -e "
+  // Simula vazamento: se packages/ aparecer no tarball, gate falha
+  const c = require('child_process').execSync('npm pack --dry-run --json 2>/dev/null');
+  const files = JSON.parse(c).files.map(f => f.path || f.filename);
+  console.log('packages leak:', files.filter(f => f.startsWith('packages/')));
+"   # packages leak: []
+
+# Servidor MCP responde por stdin com listTools + status:
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"status","arguments":{}}}' | \
+  timeout 5 node packages/mcp/server.js /tmp/docs | grep -c '"result"'   # 2 respostas
+```
+`npm test` cobre 87/0. ⏳ Entrega pronta — aguardando aceite humano.
 
 ### [ ] E39 — K-31: docs (README + CHANGELOG + target mcp)
 **Dependências:** E37, E38

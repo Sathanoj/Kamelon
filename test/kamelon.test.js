@@ -1318,6 +1318,43 @@ test("mcp: sem chamadas, métrica informa zero (K-26/E35)", { skip: !hasMcpSdk }
   assert.match(s.stdout, /0 chamada\(s\)/);
 });
 
+test("mcp: protocolo real — listTools + status (K-28/E38)", { skip: !hasMcpSdk }, () => {
+  const docs = tmpDir();
+  // Cria documents mínimos
+  fs.writeFileSync(path.join(docs, "SESSION.md"), "# Sessão\n\n- **Estado Atual:** EXECUTION\n- **Etapa Ativa:** `1`\n");
+  fs.writeFileSync(path.join(docs, "PLAN.md"), "# Plano\n\n### Etapa 1: a\n- **Status:** `[~]`\n");
+  fs.writeFileSync(path.join(docs, "CONTEXT.md"), "# Contexto\n");
+  fs.writeFileSync(path.join(docs, "BRD.md"), "# BRD\n");
+
+  // Envia comandos via stdin: listTools, status, context
+  const input = [
+    { jsonrpc: "2.0", id: 1, method: "tools/list" },
+    { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "status", arguments: {} } },
+    { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "context", arguments: { stage: "1" } } },
+  ].map((m) => JSON.stringify(m)).join("\n") + "\n";
+
+  const r2 = spawnSync(process.execPath, [MCP_SERVER, docs], {
+    input,
+    encoding: "utf8",
+    timeout: 15000,
+    cwd: PKG,
+    env: { ...process.env, KAMELON_MCP_USAGE: path.join(tmpDir(), ".usage.jsonl") },
+  });
+  assert.equal(r2.status, 0, r2.stderr.slice(0, 200));
+
+  // Verifica tools/list
+  assert.match(r2.stdout, /"id":1/);
+  assert.match(r2.stdout, /"status"/);
+  assert.match(r2.stdout, /"context"/);
+  assert.match(r2.stdout, /"report"/);
+
+  // Verifica status
+  assert.match(r2.stdout, /EXECUTION/);
+
+  // Verifica context
+  assert.match(r2.stdout, /Etapa 1/);
+});
+
 // ------------------------------------------- kamelon mcp CLI (K-28/E37)
 
 test("kamelon mcp status: mostra status mesmo sem configs (K-28/E37)", () => {

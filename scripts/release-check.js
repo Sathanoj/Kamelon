@@ -21,6 +21,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const cp = require("node:child_process");
+const os = require("node:os");
 
 const ROOT = path.resolve(__dirname, "..");
 const NETWORK = process.argv.includes("--network");
@@ -222,7 +223,7 @@ try {
   const packed = JSON.parse(cp.execSync("npm pack --dry-run --json", { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
   const entry = Array.isArray(packed) ? packed[0] : packed;
   const files = (entry.files || []).map((f) => f.path || f.filename || "");
-  for (const prefix of ["dev/", "test/", ".github/", "scripts/"]) {
+  for (const prefix of ["dev/", "test/", ".github/", "scripts/", "packages/"]) {
     const leaked = files.filter((f) => f.startsWith(prefix));
     check(leaked.length === 0, `pacote npm sem ${prefix}`, leaked.slice(0, 3).join(", "));
   }
@@ -240,6 +241,30 @@ if (cp.spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: ROOT }).s
   const attr = cp.spawnSync("git", ["check-attr", "export-ignore", "--", "dev"], { cwd: ROOT, encoding: "utf8" });
   check(/export-ignore:\s*set/.test(attr.stdout || ""), "dev/ com export-ignore no git", (attr.stdout || "").trim());
 }
+
+// -------------------------------------- J. schema JSON × config declarativa (K-28/E37)
+if (exists("integrations/kamelon.json") && exists("integrations/schema.json")) {
+  const config = JSON.parse(read("integrations/kamelon.json"));
+  const schema = JSON.parse(read("integrations/schema.json"));
+  const allowed = Object.keys(schema.properties.targets.properties);
+  for (const key of Object.keys(config.targets || {})) {
+    check(allowed.includes(key), `integrations/kamelon.json: target '${key}' definido no schema (${allowed.join(", ")})`);
+  }
+}
+
+// -------------------------------------- K. render --target all sem colisão (K-28/E37)
+(() => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kamelon-gate-render-"));
+  try {
+    const r = run(process.execPath, ["bin/kamelon.js", "render", "--target", "all", "--out", tmp]);
+    check(r.status === 0, "render --target all executa sem erro", r.stderr?.split("\n").slice(-3).join(" "));
+    const hasConflict = (r.stdout || "").includes("!! conflito");
+    check(!hasConflict, "render --target all sem conflitos", hasConflict ? "encontrado '!! conflito' no stdout" : "");
+  } finally {
+    // clean up
+    try { fs.rmSync(tmp, { recursive: true }); } catch {}
+  }
+})();
 
 // ------------------------------------------------------------- F. higiene
 const shipped = [

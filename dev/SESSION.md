@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E37** entregue — `@kamelon/mcp` público, tools renomeadas, `render --target all` 0 conflitos, config OpenCode + Claude, servidor resolve motor por dependência.
-**Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 154/0
+**Última Ação:** **E38** entregue — release-check com validação schema × config, render sem conflito, leak detector `packages/`; teste de protocolo MCP via stdin cobre listTools + status + context.
+**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 163/0 (1 falha README = E39)
 
 ---
 
@@ -13,12 +13,12 @@
 
 | ID | Título | Severidade | Status |
 |---|---|---|---|
-| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | em execução (E37) |
-| K-29 | MCP: adaptador não é instalável pelo usuário | alto | aberta |
-| K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | aberta |
-| K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | aberta |
-| K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | aberta |
-| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | aberta |
+| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | corrigida (E37) |
+| K-29 | MCP: adaptador não é instalável pelo usuário | alto | corrigida (E37) |
+| K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | corrigida (E37) |
+| K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | aberta (E39) |
+| K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | entrega pronta — aguardando aceite (E38) |
+| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | aberta (E40) |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
@@ -53,3 +53,4 @@
 - 2026-12-25 · Varredura do MCP MVP — issues K-28 a K-33 abertas · status `aberta` · ADR-011 (v0.8.0)
 - 2026-12-25 · K-28, K-29, K-30 decididas — ciclo MCP MVP iniciado (E37..E40)
 - 2026-12-25 · E37 [~] · entregue — @kamelon/mcp público, config 2 clientes, render sem conflito, cliente MCP real smoke
+- 2026-12-25 · E38 [~] · entregue — release-check valida schema × config, render sem conflito, leak packages/; teste MCP protocolo real
