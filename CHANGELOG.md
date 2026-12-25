@@ -9,7 +9,29 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 Bump acontece no **fechamento de um bloco de issues**, com tag anotada `vX.Y.Z`.
 
-## [0.7.0] — 2026-12-12
+## [0.8.0] — 2026-12-25
+
+> **Marco:** MVP MCP funcional — adaptador `@kamelon/mcp` público, 3 ferramentas de consulta, config para OpenCode e Claude Code, gate coberto.
+
+### Adicionado
+- **`@kamelon/mcp`** — pacote npm público com servidor MCP stdio; ferramentas `status`, `context`, `report`; resolve o motor Kamelon por dependência (K-28/K-29/K-30/E37).
+- **`kamelon mcp status|install|check`** — subcomando de gerenciamento do adaptador MCP (instalação global, diagnóstico por projeto) (E37).
+- **`render --target mcp`** — gera configs para OpenCode (`.opencode/mcp.json`, `mcp.servers.kamelon`) e Claude Code (`.mcp.json` no plugin); **0 conflitos** com `--target all` (K-28/E37).
+- **`kamelon init` separado de `kamelon mcp install`** — o MCP vira instalação global, não inicialização de projeto (E37).
+- **Gate do release-check** — valida schema `kamelon.json` × `schema.json`, `render --target all` sem colisão, `packages/` fora do tarball; +9 checks (E38).
+- **Teste de protocolo MCP real** — `listTools` + `status` + `context` via JSON-RPC/stdin (E38).
+- **`dev:health` executável** — `node scripts/dev-health.js` com `--json` e `--gate` (E36).
+
+### Alterado
+- **Tools renomeadas** — `kamelon_status` → `status`, `kamelon_context` → `context`, `kamelon_report` → `report` (sem prefixo duplo no cliente) (K-30/E37).
+- **`metrics.js`** — grava em `~/.kamelon/mcp-usage.jsonl` (fora do pacote) (E37).
+- **`integrations/schema.json`** — target `mcp` adicionado ao schema (E37).
+- **`lib/install.js`** — `installMcp()` função exportada para instalação global (E37).
+- **`scripts/release-check.js`** — valida índice de issues da oficina (E36).
+
+### Corrigido
+- **Config MCP não colide mais com o plugin do Claude** — `render --target all` não sobrescreve `skills` do `plugin.json` (K-28/E37).
+- **Servidor resolve motor por pacote** — `loadMotor()` busca `kamelon/lib/core/documents` via dependência npm, sem `--motor` (K-29/E37).
 
 ### Adicionado
 - **`kamelon cycle archive <nome>`** — arquiva BRD/TRD/PLAN do ciclo atual em `docs/archive/<AAAA-MM-DD>-<nome>/`; `SESSION.md` e `CONTEXT.md` atravessam ciclos (K-17/E22).
