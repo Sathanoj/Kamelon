@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E38** entregue — release-check com validação schema × config, render sem conflito, leak detector `packages/`; teste de protocolo MCP via stdin cobre listTools + status + context.
-**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 163/0 (1 falha README = E39)
+**Última Ação:** **E38** aprovada pelo humano. Liberada **E39** (docs — README + CHANGELOG + target MCP).
+**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 163/0
 
 ---
 

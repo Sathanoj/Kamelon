@@ -328,7 +328,7 @@ $ node -e "p=require('./packages/mcp/package.json'); console.log(!p.private && p
 ```
 (Aguardando publicação remota no npm. ⏳ Entrega pronta — aguardando aceite humano.)
 
-### [~] E38 — K-32: gate coberto e teste com cliente MCP real
+### [x] E38 — K-32: gate coberto e teste com cliente MCP real
 **Dependências:** E37
 **Descrição:** `release-check.js` valida: `kamelon.json` × `schema.json`, `render --target all` sem colisão em temp, `packages/` fora do tarball. Teste de protocolo MCP com `Client`+`StdioClientTransport` (skip claro sem SDK). Teste de `render --target all` sem conflito.
 **Critério:** `release-check` falha se `render --target all` colidir ou se `packages/` vazar; `npm test` executa `listTools` e uma chamada de `status` por um cliente MCP real; gate no release-check
