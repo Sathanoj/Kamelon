@@ -4,8 +4,8 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.8.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** **E39** concluída — README com seção MCP, target `mcp` na tabela, CHANGELOG 0.8.0. Liberada **E40** (release v0.8.0).
-**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 164/0
+**Última Ação:** **E40** concluída — **v0.8.0** publicada localmente. MCP MVP funcional: `@kamelon/mcp`, `kamelon mcp`, `render --target mcp`, gate 164 checks.
+**Prova:** `test` 87/0 · `validate` 45/0 · `release-check` 164/0 · tag `v0.8.0`
 
 ---
 
@@ -18,7 +18,8 @@
 | K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | corrigida (E37) |
 | K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | corrigida (E39) |
 | K-32 | MCP: gate não cobre o adaptador; falta teste com cliente real | médio | corrigida (E38) |
-| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | aberta (E40) |
+| K-33 | Fechamento v0.8.0 (K-18 + K-19 + MCP MVP) | médio | corrigida (E40) |
+| K-?? | (próximo ciclo) | — | — |
 | K-20 | `kamelon report` v0 — baseline (E29) | médio | corrigida e arquivada |
 | K-21 | Document Layer — extrair parsers (E30) | alto | corrigida e arquivada |
 | K-22 | `kamelon audit` — escopo × Git (E31) | alto | corrigida e arquivada |
@@ -56,3 +57,4 @@
 - 2026-12-25 · E38 [~] · entregue — release-check valida schema × config, render sem conflito, leak packages/; teste MCP protocolo real
 - 2026-12-25 · E38 [x] · validada — E39 liberada
 - 2026-12-25 · E39 [~] · entregue — README com seção MCP, CHANGELOG 0.8.0
+- 2026-12-25 · E40 [~] · entregue — bump v0.8.0, tag, gate 164/0

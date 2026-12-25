@@ -388,10 +388,33 @@ $ npm run check
 ```
 ✅ **Aprovada em 2026-12-25** — E40 liberada.
 
-### [ ] E40 — K-33: fechamento v0.8.0
+### [x] E40 — K-33: fechamento v0.8.0
 **Dependências:** E37, E38, E39
 **Descrição:** Bump `package.json` para 0.8.0, sincronizar `plugin.json`, `dev/SESSION.md`, `dev/PLAN.md`, README, CHANGELOG. Tag anotada `v0.8.0` (sem push). ADR-011 cumprido.
 **Critério:** `npm run check` verde com versão 0.8.0 · MCP funcional em projeto instalado via `kamelon init` + `render`
+**Prova:**
+```bash
+$ node -e "console.log(require('./package.json').version)"
+  0.8.0
+
+$ grep "## \[0\.8\.0\]" CHANGELOG.md
+  ## [0.8.0] — 2026-12-25
+
+$ grep "v0.8.0" README.md | head -1
+  · <a href="..."><code>v0.8.0</code></a>
+
+$ node -e "console.log(require('./.claude-plugin/plugins/kamelon/.claude-plugin/plugin.json').version)"
+  0.8.0
+
+$ git describe --tags --abbrev=0
+  v0.8.0
+
+$ npm run check
+  🦎 Release Check — v0.8.0
+  164 verificações, 0 falha(s).
+  ✅ Nenhuma divergência entre arquivos.
+```
+✅ **Aprovada em 2026-12-25** — ciclo MCP MVP concluído.
 
 ---
 
