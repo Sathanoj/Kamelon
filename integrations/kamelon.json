@@ -55,8 +55,11 @@
     "mcp": {
       "enabled": true,
       "pluginOutput": ".claude-plugin/plugins/kamelon/.claude-plugin/plugin.json",
-      "serverScript": "Kamelon/packages/mcp/server.js",
-      "pluginName": "kamelon-mcp"
+      "mcpPluginMerged": true,
+      "opencodeMcpName": "kamelon",
+      "opencodeMcpOutput": ".opencode/mcp.json",
+      "claudeMcpOutput": ".claude-plugin/plugins/kamelon/.mcp.json",
+      "npmPackage": "@kamelon/mcp"
     }
   }
 }

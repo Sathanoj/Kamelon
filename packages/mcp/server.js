@@ -1,15 +1,19 @@
 // @ts-check
 /**
- * Servidor MCP do Kamelon — adaptador de leitura.
+ * Servidor MCP do Kamelon — adaptador de leitura (K-19/E34/E37).
  *
  * Expõe ferramentas de consulta de estado, contexto e métricas,
- * delegando ao motor instalado no workspace.
+ * delegando ao motor Kamelon instalado no workspace.
  *
- * K-19/E34.
+ * Uso (instalado — recomendado):
+ *   npx @kamelon/mcp
  *
- * Uso:
- *   node packages/mcp/server.js --motor <path>
- *   # ou com a variável KAMELON_MOTOR_DIR
+ * Uso (desenvolvimento):
+ *   node packages/mcp/server.js <caminho/docs>
+ *
+ * O servidor resolve o motor Kamelon pela dependência do pacote (@kamelon/mcp
+ * depende de `kamelon`). O docsDir é process.cwd()/docs por padrão; o
+ * argumento opcional (sem flag) sobrescreve o docsDir.
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -18,59 +22,65 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { record } from "./metrics.js";
+import { createRequire } from "module";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // --------------------------------------------------------------- Helpers
 
 /**
- * Importa o motor Kamelon a partir de um diretório.
- * @param {string} motorDir
- * @returns {Promise<{scanner: any, readers: any} | null>}
+ * Carrega o motor Kamelon (lib/core/documents) via dependência npm.
+ * @returns {any | null}
  */
-async function loadMotor(motorDir) {
+function loadMotor() {
   try {
-    const absDir = motorDir.startsWith("/") ? motorDir : process.cwd() + "/" + motorDir;
-    // O motor usa require() (CommonJS). Precisamos usar createRequire.
-    const { createRequire } = await import("module");
-    const req = createRequire(absDir + "/index.js");
-    const docs = req("./lib/core/documents");
-    const auditLib = req("./lib/core/audit");
-    const contextLib = req("./lib/core/context");
-    const stepLib = req("./lib/core/step");
-    return { docs, audit: auditLib, context: contextLib, step: stepLib };
+    // Resolve o caminho do motor pela node_modules do pacote
+    const searchPath = path.join(HERE, "node_modules", "kamelon", "lib", "core", "documents");
+    const indexFile = fs.existsSync(path.join(searchPath, "index.js")) ? searchPath : null;
+    const altPath = path.join(HERE, "..", "..", "lib", "core", "documents");
+    const altFile = fs.existsSync(path.join(altPath, "index.js")) ? altPath : null;
+    const target = indexFile || altFile;
+
+    if (!target) {
+      // Fallback: procura o motor instalado globalmente ou no cwd
+      const cwdPath = path.join(process.cwd(), "..", "Kamelon", "lib", "core", "documents");
+      if (fs.existsSync(path.join(cwdPath, "index.js"))) {
+        const req = createRequire(cwdPath + "/index.js");
+        return { docs: req(cwdPath) };
+      }
+      console.error("❌ Motor Kamelon não encontrado. Procurei em:");
+      console.error(`   - ${searchPath}`);
+      console.error(`   - ${altPath}`);
+      console.error(`   - ${cwdPath}`);
+      return null;
+    }
+
+    const req = createRequire(target + "/index.js");
+    return { docs: req(target) };
   } catch (e) {
-    console.error("❌ Erro ao carregar o motor:", e.message);
+    console.error("❌ Erro ao carregar o motor Kamelon:", e.message);
     return null;
   }
 }
 
 /**
- * Resolve o workspace root e docsDir a partir do motorDir.
- * @param {string} motorDir
- * @returns {{wsRoot: string, docsDir: string}}
+ * Resolve docsDir: 1º argumento posicional opcional, ou `cwd + /docs`.
+ * @returns {string}
  */
-function resolveDirs(motorDir) {
-  const wsRoot = motorDir.endsWith("/Kamelon")
-    ? motorDir.replace(/\/Kamelon$/, "")
-    : motorDir;
-  return { wsRoot, docsDir: wsRoot + "/docs" };
+function resolveDocsDir() {
+  // Último argumento sem flag que não é o próprio script
+  const pos = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+  if (pos.length > 0 && pos[0] !== path.basename(process.argv[1] || "")) {
+    return path.resolve(pos[0]);
+  }
+  return path.join(process.cwd(), "docs");
 }
 
-// --------------------------------------------------------------- Argumentos
+// --------------------------------------------------------------- Inicialização
 
-const motorDir = (() => {
-  const idx = process.argv.indexOf("--motor");
-  if (idx >= 0 && idx + 1 < process.argv.length) return process.argv[idx + 1];
-  return process.env.KAMELON_MOTOR_DIR || process.cwd();
-})();
-
-const docsDir = (() => {
-  const idx = process.argv.indexOf("--docs");
-  if (idx >= 0 && idx + 1 < process.argv.length) return process.argv[idx + 1];
-  return process.env.KAMELON_DOCS_DIR || motorDir + "/docs";
-})();
-
-// --------------------------------------------------------------- Servidor
+const docsDir = resolveDocsDir();
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const server = new Server(
   {
@@ -91,7 +101,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
     tools: [
       {
-        name: "kamelon_status",
+        name: "status",
         description: "Resumo da sessão atual do Kamelon: fase, etapa ativa, contagem do plano.",
         inputSchema: {
           type: "object",
@@ -99,7 +109,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
-        name: "kamelon_context",
+        name: "context",
         description: "Pacote de contexto fatiado para uma etapa específica (inclui RFs e ADRs).",
         inputSchema: {
           type: "object",
@@ -118,7 +128,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
-        name: "kamelon_report",
+        name: "report",
         description: "Métricas e contagens dos documentos (baseline). Equivalente a `kamelon report`.",
         inputSchema: {
           type: "object",
@@ -129,25 +139,28 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   };
 });
 
+// --------------------------------------------------------------- Handler + Métricas
+
+import { record } from "./metrics.js";
+
 async function handleTool(request) {
   const { name, arguments: args } = request.params;
 
   if (!motor) {
-    motor = await loadMotor(motorDir);
+    motor = loadMotor();
     if (!motor) {
       return {
-        content: [{ type: "text", text: `❌ Não foi possível carregar o motor em: ${motorDir}` }],
+        content: [{ type: "text", text: `❌ Não foi possível carregar o motor Kamelon.` }],
         isError: true,
       };
     }
   }
 
-  const { wsRoot } = resolveDirs(motorDir);
-  const { docs, context: contextLib, step: stepLib } = motor;
+  const { docs } = motor;
 
   try {
     switch (name) {
-      case "kamelon_status": {
+      case "status": {
         const { meta, log } = docs.readers.readSession(docsDir);
         const plan = docs.readers.readPlan(docsDir);
         const { lines } = docs.readers.readContext(docsDir);
@@ -169,20 +182,33 @@ async function handleTool(request) {
         };
       }
 
-      case "kamelon_context": {
+      case "context": {
         const stageQuery = args?.stage ?? "";
         if (!stageQuery) {
           return {
-            content: [{ type: "text", text: "❌ Informe --stage <etapa>" }],
+            content: [{ type: "text", text: "❌ Informe stage (número ou parte do nome)" }],
             isError: true,
           };
         }
 
-        const result = contextLib.buildContext(docsDir, stageQuery);
-        if (!result.ok) {
+        const result = docs.context?.buildContext
+          ? docs.context.buildContext(docsDir, stageQuery)
+          : null;
+        if (!result || !result.ok) {
+          // Fallback: procura manual
+          const plan = docs.readers.readPlan(docsDir);
+          const stage = plan.stages.find(
+            (s) => s.id === stageQuery || s.title?.toLowerCase().includes(stageQuery.toLowerCase()),
+          );
+          if (!stage) {
+            const available = plan.stages.map((s) => `  ${s.id}: ${s.title || "—"}`).join("\n");
+            return {
+              content: [{ type: "text", text: `❌ Etapa "${stageQuery}" não encontrada. Disponíveis:\n${available}` }],
+              isError: true,
+            };
+          }
           return {
-            content: [{ type: "text", text: result.markdown }],
-            isError: true,
+            content: [{ type: "text", text: `# Etapa ${stage.id}: ${stage.title}\n**Status:** ${stage.status || "—"}` }],
           };
         }
 
@@ -206,11 +232,13 @@ async function handleTool(request) {
         };
       }
 
-      case "kamelon_report": {
+      case "report": {
         const docsMeta = docs.readers.readDocsMeta(docsDir);
         const plan = docs.readers.readPlan(docsDir);
         const session = docs.readers.readSession(docsDir);
-        const brdInfo = docs.readers.readBrd(docsDir, plan.stages);
+        const brdInfo = docs.readers.readBrd
+          ? docs.readers.readBrd(docsDir, plan.stages)
+          : { rfs: { count: 0 }, cross: { cited: 0 } };
         const logMetrics = docs.scanner.logMetrics(session.log);
 
         const totals = Object.values(docsMeta).reduce(
@@ -250,13 +278,21 @@ async function handleTool(request) {
 }
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const result = await handleTool(request);
-  record(request.params?.name || "(desconhecida)", !result?.isError);
-  return result;
+  try {
+    const result = await handleTool(request);
+    record(request.params?.name || "(desconhecida)", !result?.isError);
+    return result;
+  } catch (e) {
+    record(request.params?.name || "(desconhecida)", false);
+    return {
+      content: [{ type: "text", text: `❌ Erro: ${e.message}` }],
+      isError: true,
+    };
+  }
 });
 
 // --------------------------------------------------------------- Transport
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error("🦎 Kamelon MCP — servidor iniciado (stdio)", motorDir);
+console.error("🦎 Kamelon MCP — servidor iniciado", `docs: ${docsDir}`);

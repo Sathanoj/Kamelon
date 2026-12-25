@@ -1,11 +1,10 @@
 // @ts-check
 /**
- * Métricas locais de uso do adaptador MCP (K-26/E35).
+ * Métricas locais de uso do adaptador MCP (K-26/E35/E37).
  *
  * Cada chamada de ferramenta é registrada em JSON Lines num arquivo
- * local FORA do versionamento. Caminho: KAMELON_MCP_USAGE ou
- * `<pacote>/.usage.jsonl`. Append-only; falha de escrita nunca
- * interrompe a ferramenta.
+ * definido por KAMELON_MCP_USAGE ou ~/.kamelon/mcp-usage.jsonl.
+ * Append-only; falha de escrita nunca interrompe a ferramenta.
  *
  * Uso:
  *   node packages/mcp/metrics.js     # resumo das chamadas registradas
@@ -13,13 +12,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
 
 /** @returns {string} */
 export function usageFile() {
-  return process.env.KAMELON_MCP_USAGE || path.join(here, ".usage.jsonl");
+  if (process.env.KAMELON_MCP_USAGE) return process.env.KAMELON_MCP_USAGE;
+  const dir = path.join(os.homedir(), ".kamelon");
+  try { fs.mkdirSync(dir, { recursive: true }); } catch { /* fallback */ }
+  return path.join(dir, "mcp-usage.jsonl");
 }
 
 /**

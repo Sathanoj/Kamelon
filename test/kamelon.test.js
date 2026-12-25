@@ -1270,18 +1270,21 @@ const MCP_SERVER = path.join(PKG, "packages", "mcp", "server.js");
 const MCP_METRICS = path.join(PKG, "packages", "mcp", "metrics.js");
 const hasMcpSdk = fs.existsSync(path.join(PKG, "packages", "mcp", "node_modules", "@modelcontextprotocol", "sdk"));
 
-test("mcp: registra chamadas e resume por ferramenta (K-26/E35)", { skip: !hasMcpSdk }, () => {
+test("mcp: registra chamadas e resume por ferramenta (K-26/E35/E37)", { skip: !hasMcpSdk }, () => {
   const usage = path.join(tmpDir(), ".usage.jsonl");
   const docs = tmpDir();
+  // Cria docs/ mínimo para o motor ler
+  fs.writeFileSync(path.join(docs, "SESSION.md"), "# Sessão\n\n- **Estado Atual:** ANALYSIS\n");
+  fs.writeFileSync(path.join(docs, "PLAN.md"), "# Plano\n");
   const input =
     [
-      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "kamelon_status", arguments: {} } },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "kamelon_context", arguments: { stage: "99" } } },
+      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "status", arguments: {} } },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "context", arguments: { stage: "99" } } },
     ]
       .map((m) => JSON.stringify(m))
       .join("\n") + "\n";
 
-  const r = spawnSync(process.execPath, [MCP_SERVER, "--motor", PKG, "--docs", docs], {
+  const r = spawnSync(process.execPath, [MCP_SERVER, docs], {
     input,
     cwd: PKG,
     encoding: "utf8",
@@ -1292,7 +1295,7 @@ test("mcp: registra chamadas e resume por ferramenta (K-26/E35)", { skip: !hasMc
 
   const lines = read(usage).trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(lines.length, 2);
-  assert.deepEqual(lines.map((l) => l.tool), ["kamelon_status", "kamelon_context"]);
+  assert.deepEqual(lines.map((l) => l.tool), ["status", "context"]);
   assert.equal(lines[0].ok, true);
   assert.equal(lines[1].ok, false);
 
@@ -1302,7 +1305,7 @@ test("mcp: registra chamadas e resume por ferramenta (K-26/E35)", { skip: !hasMc
   });
   assert.equal(s.status, 0, s.stderr);
   assert.match(s.stdout, /2 chamada\(s\)/);
-  assert.match(s.stdout, /kamelon_status: 1/);
+  assert.match(s.stdout, /status: 1/);
 });
 
 test("mcp: sem chamadas, métrica informa zero (K-26/E35)", { skip: !hasMcpSdk }, () => {

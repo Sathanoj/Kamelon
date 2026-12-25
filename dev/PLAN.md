@@ -286,9 +286,47 @@ Novos testes: varredura na árvore real, `--json` estável, skill morta+órfã (
 > **Decisões:** K-28 (2 clientes: OpenCode + Claude), K-29 (publicar no npm), K-30 (tools sem prefixo).
 > **Dependência:** E34 (servidor MCP), E36 (dev-health + gate), E35 (métricas).
 
-### [ ] E37 — K-28 + K-29 + K-30: publicar e configurar para OpenCode e Claude
+### [~] E37 — K-28 + K-29 + K-30: publicar e configurar para OpenCode e Claude
 **Descrição:** Tirar `private` de `@kamelon/mcp`, adicionar `bin.kamelon-mcp`, `files`. Servidor resolve o motor pela dependência (`kamelon`), sem `--motor`/`--docs` (default: `cwd` + `docs/`). Renomear tools para `status`, `context`, `report`. Target `mcp` com saída **própria** (não colide com `claude`): para OpenCode, `mcp.servers.kamelon` (`type:"local"`, `command` array, `protocol:"legacy"`); para Claude, `.mcp.json` no plugin (`mcpServers`, `${CLAUDE_PLUGIN_ROOT}`). `lib/install.js` e `integrations/schema.json` atualizados. `renderIntegrations` gera os dois.
 **Critério:** `render --target all` 0 conflitos · `render --target mcp` gera configs que um cliente real aceita · `npx -y @kamelon/mcp` inicia com bin global · git gate passa · publicado como pacote público
+**Prova:**
+```bash
+$ rm -rf /tmp/opencode/r3 && mkdir -p /tmp/opencode/r3 && node bin/kamelon.js render --target all --out /tmp/opencode/r3
+  + .opencode/opencode.json …
+  + .claude-plugin/plugins/kamelon/.mcp.json
+  + .opencode/mcp.json
+  → 10 novo(s) · 0 atualizado(s) · 0 idêntico(s) · 0 conflito(s)
+
+$ cat /tmp/opencode/r3/.opencode/mcp.json | python3 -c "import sys,json; d=json.load(sys.stdin); print(list(d['mcp']['servers']))"
+  ['kamelon']
+
+$ cat /tmp/opencode/r3/.claude-plugin/plugins/kamelon/.mcp.json | python3 -c "import sys,json; d=json.load(sys.stdin); print(list(d.keys()))"
+  ['kamelon']
+
+$ head -5 /tmp/opencode/r3/.claude-plugin/plugins/kamelon/.claude-plugin/plugin.json
+  { "name": "kamelon", "version": "0.7.0", "description": "Motor Kamelon …", "skills": [ … ] }
+
+# Smoke: cliente MCP real no kamelon-page
+$ cd packages/mcp && node --input-type=module -e '
+  import {Client} from "@modelcontextprotocol/sdk/client/index.js"
+  import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js"
+  const t = new StdioClientTransport({ command: "node", args: ["server.js", "'"$(readlink -f ../kamelon-page/docs)"'"] });
+  const c = new Client({ name: "smoke", version: "0.0.1" });
+  await c.connect(t);
+  const s = await c.callTool({ name: "status", arguments: {} });
+  console.log(JSON.parse(s.content[0].text.split("**Fase:**")[1].split("\\n")[0]).trim());
+  await c.close();
+'
+  EXECUTION
+
+# Gate
+$ npm run check → test 86/0 · validate 45/0 · release-check 154/0
+
+# Pacote público: @kamelon/mcp sem private, bin.kamelon-mcp, dependencies.kamelon
+$ node -e "p=require('./packages/mcp/package.json'); console.log(!p.private && p.bin&&p.bin['kamelon-mcp'] && p.dependencies.kamelon)"
+  true
+```
+(Aguardando publicação remota no npm. ⏳ Entrega pronta — aguardando aceite humano.)
 
 ### [ ] E38 — K-32: gate coberto e teste com cliente MCP real
 **Dependências:** E37

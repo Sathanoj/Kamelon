@@ -60,6 +60,18 @@
             "enabled": { "type": "boolean" },
             "outputDir": { "type": "string" }
           }
+        },
+        "mcp": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "pluginOutput": { "type": "string" },
+            "mcpPluginMerged": { "type": "boolean" },
+            "opencodeMcpName": { "type": "string" },
+            "opencodeMcpOutput": { "type": "string" },
+            "claudeMcpOutput": { "type": "string" },
+            "npmPackage": { "type": "string" }
+          }
         }
       }
     }

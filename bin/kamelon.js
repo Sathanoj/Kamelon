@@ -1059,16 +1059,29 @@ async function main() {
             break;
           }
           case "mcp": {
-            // Gera ou atualiza o plugin.json do Claude Code com o servidor MCP
-            const mcpPlugin = {
-              name: tc.pluginName,
-              description: "MCP adaptador do Motor Kamelon — consulta estado e contexto sem ler arquivos",
-              server: {
-                command: "node",
-                args: [tc.serverScript, "--motor", path.join(wsRoot, "Kamelon"), "--docs", path.join(wsRoot, "docs")],
+            // Gera dois arquivos NOVOS sem tocar no plugin.json do Claude:
+            // 1. .mcp.json na raiz do plugin (Claude Code lê automaticamente)
+            // 2. .opencode/mcp.json (OpenCode V2)
+            const mcpServers = {
+              [tc.opencodeMcpName || "kamelon"]: {
+                command: "npx",
+                args: ["-y", tc.npmPackage],
               },
             };
-            writeTarget(path.join(wsRoot, tc.pluginOutput), JSON.stringify(mcpPlugin, null, 2));
+            writeTarget(path.join(wsRoot, tc.claudeMcpOutput), JSON.stringify(mcpServers, null, 2));
+
+            const opencodeConfig = {
+              mcp: {
+                servers: {
+                  [tc.opencodeMcpName || "kamelon"]: {
+                    type: "local",
+                    command: ["npx", "-y", tc.npmPackage],
+                    protocol: "legacy",
+                  },
+                },
+              },
+            };
+            writeTarget(path.join(wsRoot, tc.opencodeMcpOutput), JSON.stringify(opencodeConfig, null, 2));
             break;
           }
         }

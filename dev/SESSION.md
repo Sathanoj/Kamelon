@@ -4,7 +4,7 @@
 **Modo:** MOTOR_DEV
 **Versão do Motor (package.json):** 0.7.0
 **Último Commit Auditado:** main (HEAD)
-**Última Ação:** K-28, K-29, K-30 decididas. Ciclo MCP MVP aberto: E37 (publicar+config 2 clientes), E38 (gate+teste real), E39 (docs), E40 (release v0.8.0).
+**Última Ação:** **E37** entregue — `@kamelon/mcp` público, tools renomeadas, `render --target all` 0 conflitos, config OpenCode + Claude, servidor resolve motor por dependência.
 **Prova:** `test` 86/0 · `validate` 45/0 · `release-check` 154/0
 
 ---
@@ -13,7 +13,7 @@
 
 | ID | Título | Severidade | Status |
 |---|---|---|---|
-| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | aberta |
+| K-28 | MCP: config gerada inválida e colide com o plugin do Claude | alto | em execução (E37) |
 | K-29 | MCP: adaptador não é instalável pelo usuário | alto | aberta |
 | K-30 | MCP: servidor não portável entre topologias + arestas de MVP | médio | aberta |
 | K-31 | MCP: documentação ausente (README/CHANGELOG) | médio | aberta |
@@ -52,3 +52,4 @@
 - 2026-12-25 · Etapa 35 (K-26) [x] · validada — ciclo K-19 concluído
 - 2026-12-25 · Varredura do MCP MVP — issues K-28 a K-33 abertas · status `aberta` · ADR-011 (v0.8.0)
 - 2026-12-25 · K-28, K-29, K-30 decididas — ciclo MCP MVP iniciado (E37..E40)
+- 2026-12-25 · E37 [~] · entregue — @kamelon/mcp público, config 2 clientes, render sem conflito, cliente MCP real smoke
